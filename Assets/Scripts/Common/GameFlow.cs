@@ -2,10 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable]
 public class GuestResult
 {
     public GuestData guest;
-    public Decision decision;
+    public GuestData.Decision decision;
     public bool isCorrect;
 }
 
@@ -16,13 +17,12 @@ public class GameFlow : MonoBehaviour
     public int CurrentDay { get; private set; }
     public bool IsDayRunning { get; private set; }
 
-    public event Action<int, List<GuestData>> DayStarted;   // A가 받아서 심사 시작
-    public event Action<int, List<GuestResult>> DayEnded;   // C가 받아서 공연, 정산 표시
+    public event Action<int, List<GuestData>> DayStarted;
+    public event Action<int, List<GuestResult>> DayEnded;
 
     private readonly List<GuestResult> results = new List<GuestResult>();
     private int guestCount;
 
-    // 하루 시작
     public void StartDay(int day, List<GuestData> guests)
     {
         if (IsDayRunning || guests == null || guests.Count == 0)
@@ -35,14 +35,20 @@ public class GameFlow : MonoBehaviour
         guestCount = guests.Count;
         results.Clear();
         IsDayRunning = true;
-        DayStarted?.Invoke(day, guests);
+
+        DayStarted?.Invoke(day, new List<GuestData>(guests));
     }
 
-    // A가 손님 한 명의 심사가 끝날 때마다 호출
-    public void ReportResult(GuestData guest, Decision decision)
+    public void ReportResult(
+        GuestData guest,
+        GuestData.Decision decision)
     {
-        if (!IsDayRunning || guest == null) return;
-        if (results.Exists(r => r.guest == guest)) return; // 중복 보고 무시
+        if (!IsDayRunning || guest == null)
+            return;
+
+        // 같은 손님 결과가 두 번 들어오는 것을 방지
+        if (results.Exists(result => result.guest == guest))
+            return;
 
         results.Add(new GuestResult
         {
@@ -54,34 +60,71 @@ public class GameFlow : MonoBehaviour
         if (results.Count >= guestCount)
         {
             IsDayRunning = false;
-            DayEnded?.Invoke(CurrentDay, new List<GuestResult>(results));
+            DayEnded?.Invoke(
+                CurrentDay,
+                new List<GuestResult>(results)
+            );
         }
     }
 
-    public static bool IsCorrect(GuestType type, Decision decision)
+    public static bool IsCorrect(
+        GuestData.GuestType type,
+        GuestData.Decision decision)
     {
         switch (type)
         {
-            case GuestType.Human: return decision == Decision.Admit;
-            case GuestType.Monster: return decision == Decision.Capture;
-            case GuestType.Danger: return decision == Decision.Reject;
-            default: return false;
+            case GuestData.GuestType.Human:
+                return decision == GuestData.Decision.Admit;
+
+            case GuestData.GuestType.Monster:
+                return decision == GuestData.Decision.Capture;
+
+            case GuestData.GuestType.Danger:
+                return decision == GuestData.Decision.Reject;
+
+            default:
+                return false;
         }
     }
 
-    // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행
     [ContextMenu("테스트: 하루 진행")]
     private void TestDay()
     {
-        var human = new GuestData { id = "test1", type = GuestType.Human };
-        var monster = new GuestData { id = "test2", type = GuestType.Monster };
+        if (IsDayRunning)
+        {
+            Debug.LogWarning("이미 하루가 진행 중임");
+            return;
+        }
+
+        GuestData human =
+            ScriptableObject.CreateInstance<GuestData>();
+        human.id = "test1";
+        human.type = GuestData.GuestType.Human;
+
+        GuestData monster =
+            ScriptableObject.CreateInstance<GuestData>();
+        monster.id = "test2";
+        monster.type = GuestData.GuestType.Monster;
+
         Action<int, List<GuestResult>> log = (day, list) =>
-            Debug.Log($"{day}일차 종료, {list.Count}명 중 정답 {list.FindAll(r => r.isCorrect).Count}명");
+        {
+            int correctCount = list.FindAll(result => result.isCorrect).Count;
+            Debug.Log($"{day}일차 종료, {list.Count}명 중 정답 {correctCount}명");
+        };
 
         DayEnded += log;
+
         StartDay(1, new List<GuestData> { human, monster });
-        ReportResult(human, Decision.Admit);
-        ReportResult(monster, Decision.Reject);
+
+        if (IsDayRunning)
+        {
+            ReportResult(human, GuestData.Decision.Admit);
+            ReportResult(monster, GuestData.Decision.Reject);
+        }
+
         DayEnded -= log;
+
+        Destroy(human);
+        Destroy(monster);
     }
 }
