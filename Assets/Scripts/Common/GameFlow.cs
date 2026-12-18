@@ -16,6 +16,9 @@ public class GameFlow : MonoBehaviour
     public int CurrentDay { get; private set; }
     public bool IsDayRunning { get; private set; }
 
+    // 신문으로 열린 질문 id. 다음 날에도 유지됨
+    public HashSet<string> UnlockedQuestionIds { get; } = new HashSet<string>();
+
     public event Action<int, List<GuestData>> DayStarted;   // A가 받아서 심사 시작
     public event Action<int, List<GuestResult>> DayEnded;   // C가 받아서 공연, 정산 표시
 
@@ -64,7 +67,6 @@ public class GameFlow : MonoBehaviour
         {
             case GuestType.Human: return decision == Decision.Admit;
             case GuestType.Monster: return decision == Decision.Capture;
-            case GuestType.Danger: return decision == Decision.Reject;
             default: return false;
         }
     }

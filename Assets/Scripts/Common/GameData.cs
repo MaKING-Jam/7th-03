@@ -7,17 +7,18 @@ public class QuestionData
 {
     public string id;
     public string text;
-    public string requiredId; // 추가 질문이면 먼저 물어봐야 하는 질문 id. 공통 질문이면 비움
+    public bool isDefault; // true면 처음부터 열림. false면 신문으로 열림
 }
 
-// 신문 기사. 하루에 여러 개 가능
+// 신문 기사
 [Serializable]
 public class NewsData
 {
     public string id;
-    public int day;
-    public string title;
-    public string body;
+    public string articleText;
+    public string unlockQuestionId; // 이 기사로 열리는 질문. 없으면 비움
+    public string bonusMonsterId;   // 공연에 올리면 추가 점수를 주는 괴물. 없으면 비움
+    public string category;
 }
 
 // 하루 구성
@@ -26,21 +27,28 @@ public class DayData
 {
     public int day;
     public List<string> guestIds = new List<string>();
-    public List<string> newQuestionIds = new List<string>(); // 이날 새로 열리는 공통 질문
+    public List<string> requiredNewsIds = new List<string>(); // 반드시 나오는 기사
+    public List<string> newsPool = new List<string>();        // 랜덤으로 뽑을 기사 후보
 }
 
-// 숫자 조절용. 점수는 임시값이고 규칙이 정해지면 바꿈
+// 숫자 조절용. 점수는 모두 임시값이고 규칙이 정해지면 바꿈
 [Serializable]
 public class BalanceData
 {
-    public int startPatience = 5;
-    public int warningPatience = 1; // 남은 인내심이 이 값이면 이탈 경고 (질문 4번)
+    // 인내심 (단위: %)
+    public float startPatience = 100f;
+    public float timeDecay = 0.5f;        // 1초마다 감소
+    public float questionCost = 20f;      // 질문 1회마다 감소
+    public float warningThreshold = 20f;  // 이 값 이하면 경고
 
-    public int correctScore = 10;       // 맞게 판정
-    public int monsterAdmitScore = -10; // 괴물이나 위험 개체를 입장시킴
-    public int wrongCaptureScore = -10; // 인간이나 위험 개체를 포획함
-    public int wrongRejectScore = 0;    // 인간이나 일반 괴물을 거절함
-    public int leftScore = 0;           // 인내심 소진으로 떠남
+    // 점수. 괴물을 입장시키면 점수와 상관없이 배드엔딩
+    public int humanAdmitScore = 10;
+    public int monsterCaptureScore = 10;
+    public int newsBonusScore = 5;
+    public int humanRejectScore = -5;
+    public int humanCaptureScore = -10;
+    public int monsterRejectScore = 0;    // 감점 여부 미정
+    public int leftScore = -5;
 
     public List<GradeData> grades = new List<GradeData>();
 }
@@ -80,14 +88,12 @@ public class GameData
     }
 
     // 지금 이 손님에게 보여줄 질문 목록
-    // 공통 질문은 그날까지 열린 것, 추가 질문은 관련 질문을 이미 한 것만. 이미 물어본 질문은 빠짐
-    public List<QuestionData> GetAvailableQuestions(int day, GuestData guest, ICollection<string> askedIds)
+    // unlockedIds: 신문으로 열린 질문, askedIds: 이 손님에게 이미 한 질문
+    public List<QuestionData> GetAvailableQuestions(GuestData guest, ICollection<string> unlockedIds, ICollection<string> askedIds)
     {
         return questions.FindAll(q =>
-        {
-            if (askedIds.Contains(q.id) || guest.GetAnswer(q.id) == null) return false;
-            if (!string.IsNullOrEmpty(q.requiredId)) return askedIds.Contains(q.requiredId);
-            return days.Exists(d => d.day <= day && d.newQuestionIds.Contains(q.id));
-        });
+            (q.isDefault || unlockedIds.Contains(q.id))
+            && !askedIds.Contains(q.id)
+            && guest.GetAnswer(q.id) != null);
     }
 }

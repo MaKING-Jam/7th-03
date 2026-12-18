@@ -7,9 +7,9 @@ public static class SampleData
     {
         var data = new GameData();
 
-        data.questions.Add(new QuestionData { id = "q_name", text = "이름이 무엇인가요?" });
-        data.questions.Add(new QuestionData { id = "q_from", text = "어디에서 오셨나요?" });
-        data.questions.Add(new QuestionData { id = "q_from_more", text = "그곳은 어떤 곳인가요?", requiredId = "q_from" });
+        data.questions.Add(new QuestionData { id = "Q001", text = "어떻게 이곳까지 오셨나요?", isDefault = true });
+        data.questions.Add(new QuestionData { id = "Q003", text = "쉬는 날에는 주로 무엇을 하시나요?", isDefault = true });
+        data.questions.Add(new QuestionData { id = "Q005", text = "최근에 몸이 아프거나 다친 적이 있으신가요?" });
 
         data.guests.Add(new GuestData
         {
@@ -17,36 +17,47 @@ public static class SampleData
             type = GuestType.Human,
             ticketName = "임시 손님",
             firstLine = "안녕하세요. 공연 보러 왔어요.",
+            warningLine = "저기, 아직 멀었나요?",
+            exitLine = "됐어요. 그냥 갈게요.",
             dialogues = new List<DialogueData>
             {
-                new DialogueData { questionId = "q_name", answer = "티켓에 적힌 그대로예요." },
-                new DialogueData { questionId = "q_from", answer = "옆 마을에서 왔어요." },
-                new DialogueData { questionId = "q_from_more", answer = "강이 흐르는 조용한 마을이에요." }
+                new DialogueData { questionId = "Q001", answer = "마차를 타고 왔어요." },
+                new DialogueData { questionId = "Q003", answer = "강가에서 낚시를 해요." },
+                new DialogueData { questionId = "Q005", answer = "지난주에 감기를 앓았어요." }
             }
         });
 
         data.guests.Add(new GuestData
         {
-            id = "sample_mimic",
+            id = "sample_harry",
             type = GuestType.Monster,
-            ticketName = "임시 괴물",
-            firstLine = "공연... 보러 왔어요.",
-            monsterName = "흉내쟁이",
+            monsterId = "harry",
+            ticketName = "해리",
+            firstLine = "아, 안녕하세요... 입장권 여기 있어요.",
+            warningLine = "저, 이제 들어가도 될까요...?",
+            exitLine = "죄송해요. 돌아갈게요.",
             dialogues = new List<DialogueData>
             {
-                new DialogueData { questionId = "q_name", answer = "이름이 무엇인가요?" },
-                new DialogueData { questionId = "q_from", answer = "어디에서 오셨나요?" }
+                new DialogueData { questionId = "Q001", answer = "걸어서 왔어요. 다리는 멀쩡해요." },
+                new DialogueData { questionId = "Q003", answer = "가만히 앉아서 기다려요." },
+                new DialogueData { questionId = "Q005", answer = "손가락이 빠졌는데 다시 끼웠어요." }
             }
+        });
+
+        data.news.Add(new NewsData
+        {
+            id = "N001",
+            articleText = "망가진 몸을 스스로 다시 조립하는 인형이 목격되었다.",
+            unlockQuestionId = "Q005",
+            bonusMonsterId = "harry"
         });
 
         data.days.Add(new DayData
         {
             day = 1,
-            guestIds = new List<string> { "sample_human", "sample_mimic" },
-            newQuestionIds = new List<string> { "q_name", "q_from" }
+            guestIds = new List<string> { "sample_human", "sample_harry" },
+            requiredNewsIds = new List<string> { "N001" }
         });
-
-        data.news.Add(new NewsData { id = "news_1", day = 1, title = "임시 기사", body = "말을 그대로 따라 하는 손님을 조심하세요." });
 
         return data;
     }
