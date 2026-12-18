@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 
-// 손님의 정체: 인간, 일반 괴물, 위험 개체
-public enum GuestType { Human, Monster, Danger }
+// 손님의 정체
+public enum GuestType { Human, Monster }
 
-// 심사 결과: 입장, 포획, 거절, 인내심 소진으로 떠남
+// 심사 결과: 입장 허용, 포획, 입장 거부, 자발적 이탈
 public enum Decision { Admit, Capture, Reject, Left }
+
+// 정체 공개 방식: 공연에서 공개, 포획 직후 특수 연출로 공개
+public enum RevealType { Normal, Special }
 
 // 손님 한 명
 [Serializable]
@@ -13,11 +16,14 @@ public class GuestData
 {
     public string id;
     public GuestType type;
-    public string spriteName;
-    public string ticketName;     // 비어 있을 수 있음 (그림자 군주)
-    public string firstLine;      // 등장 첫 대사 (무료)
-    public string monsterName;    // 괴물 이름. 인간이면 비움
-    public string trueSpriteName; // 공연에서 공개할 본모습 이미지. 인간이면 비움
+    public string monsterId;      // 괴물 종류. 인간이면 비움
+    public string spriteName;     // 시민 외형 (괴물은 위장 외형)
+    public string trueSpriteName; // 괴물 본모습. 인간이면 비움
+    public string ticketName;
+    public string firstLine;      // 첫인사
+    public string warningLine;    // 인내심 경고 대사
+    public string exitLine;       // 이탈 대사
+    public RevealType revealType;
     public List<DialogueData> dialogues = new List<DialogueData>();
 
     // 이 손님의 답변. 해당 질문에 답이 없으면 null
@@ -34,4 +40,5 @@ public class DialogueData
 {
     public string questionId;
     public string answer;
+    public string clueType; // 기획 검수용. 게임에서는 쓰지 않음
 }
