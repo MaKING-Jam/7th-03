@@ -13,8 +13,11 @@ public sealed class GameManager : MonoBehaviour
     private Button chapterButton;
     private TextMeshProUGUI chapterLabel;
     private Action chapterAction;
+    private TextMeshProUGUI dayLabel;
+    private string dayCard; // 까만 화면에 잠깐 보여 줄 글. 없으면 null
     private bool busy;
     private const float FadeSeconds = 0.7f;
+    private const float DayCardSeconds = 1.3f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -68,6 +71,12 @@ public sealed class GameManager : MonoBehaviour
 
     public static bool IsTransitioning => Manager.busy;
 
+    // 화면 전환 중에 부르면, 다시 밝아지기 전에 까만 화면에 DAY 1처럼 보여 줌
+    public static void ShowDayCard(int day)
+    {
+        if (Manager.busy) Manager.dayCard = $"DAY {day}";
+    }
+
     public static bool ShowChapterContinue(Action whenBlack)
     {
         var manager = Manager;
@@ -97,6 +106,7 @@ public sealed class GameManager : MonoBehaviour
         }
         yield return null;
         SetChapterFont();
+        yield return PlayDayCard();
         yield return Fade(0f);
         busy = false;
     }
@@ -108,6 +118,7 @@ public sealed class GameManager : MonoBehaviour
         yield return null;
         whenBlack?.Invoke();
         yield return null;
+        yield return PlayDayCard();
         yield return Fade(0f);
         busy = false;
     }
@@ -134,8 +145,32 @@ public sealed class GameManager : MonoBehaviour
     {
         action?.Invoke();
         yield return null;
+        yield return PlayDayCard();
         yield return Fade(0f);
         busy = false;
+    }
+
+    private IEnumerator PlayDayCard()
+    {
+        if (string.IsNullOrEmpty(dayCard)) yield break;
+        dayLabel.font = chapterLabel.font;
+        dayLabel.text = dayCard;
+        dayCard = null;
+        dayLabel.gameObject.SetActive(true);
+        yield return FadeDayLabel(0f, 1f);
+        yield return new WaitForSecondsRealtime(DayCardSeconds);
+        yield return FadeDayLabel(1f, 0f);
+        dayLabel.gameObject.SetActive(false);
+    }
+
+    private IEnumerator FadeDayLabel(float from, float to)
+    {
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / FadeSeconds)
+        {
+            dayLabel.alpha = Mathf.Lerp(from, to, t);
+            yield return null;
+        }
+        dayLabel.alpha = to;
     }
 
     private IEnumerator Fade(float target)
@@ -199,6 +234,20 @@ public sealed class GameManager : MonoBehaviour
         label.raycastTarget = false;
         SetChapterFont();
         buttonObject.SetActive(false);
+
+        var dayObject = new GameObject("Day", typeof(RectTransform), typeof(TextMeshProUGUI));
+        dayObject.transform.SetParent(black.transform, false);
+        var dayRect = (RectTransform)dayObject.transform;
+        dayRect.anchorMin = Vector2.zero;
+        dayRect.anchorMax = Vector2.one;
+        dayRect.offsetMin = dayRect.offsetMax = Vector2.zero;
+        dayLabel = dayObject.GetComponent<TextMeshProUGUI>();
+        dayLabel.fontSize = 120f;
+        dayLabel.characterSpacing = 8f;
+        dayLabel.alignment = TextAlignmentOptions.Center;
+        dayLabel.color = label.color;
+        dayLabel.raycastTarget = false;
+        dayObject.SetActive(false);
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => SetChapterFont();
@@ -207,11 +256,9 @@ public sealed class GameManager : MonoBehaviour
     {
         foreach (var text in FindObjectsOfType<TMP_Text>(true))
         {
-            if (text != chapterLabel && text.font != null && text.font.HasCharacter('장'))
-            {
-                chapterLabel.font = text.font;
-                break;
-            }
+            if (text == chapterLabel || text == dayLabel || text.font == null || !text.font.HasCharacter('장')) continue;
+            chapterLabel.font = text.font;
+            if (text.font.name.StartsWith("SongMyung")) break; // 게임 제목 글씨와 같은 글꼴을 먼저 씀
         }
     }
 

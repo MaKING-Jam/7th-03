@@ -16,6 +16,7 @@ public class NewspaperView : MonoBehaviour
     [SerializeField] private TMP_Text dayText;
     [SerializeField] private TMP_Text headlineText;
     [SerializeField] private TMP_Text articleText;
+    [SerializeField] private Image photo; // Resources/NewsPhoto의 괴물 ID와 같은 이름의 그림. 없으면 빈 칸
     [SerializeField] private TMP_Text guideText;
     [SerializeField] private TMP_Text sideTitleText;
     [SerializeField] private TMP_Text sideText;
@@ -128,12 +129,26 @@ public class NewspaperView : MonoBehaviour
         return $"18XX년 10월 {FirstDate + day - 1}일";
     }
 
+    // 사진 비율이 달라도 칸을 꽉 채우고, 넘치는 부분은 잘림. 실패 뉴스에서도 씀
+    public static void FitPhoto(Image photo, Sprite sprite)
+    {
+        photo.sprite = sprite;
+        photo.enabled = sprite != null;
+        if (sprite == null) return;
+
+        Rect frame = ((RectTransform)photo.transform.parent).rect;
+        float scale = Mathf.Max(frame.width / sprite.rect.width, frame.height / sprite.rect.height);
+        photo.rectTransform.sizeDelta = sprite.rect.size * scale;
+    }
+
     // 첫 번째 기사는 왼쪽에 크게, 나머지는 오른쪽 아래 상자에 표시
     private void ShowArticles(IReadOnlyList<NewsData> articles)
     {
         dayText.text = GetDateText(newspaper.Day);
         headlineText.text = articles[0].title;
         articleText.text = articles[0].articleText;
+        string monsterId = articles[0].targetMonsterId;
+        FitPhoto(photo, string.IsNullOrEmpty(monsterId) ? null : Resources.Load<Sprite>("NewsPhoto/" + monsterId));
 
         var guides = new List<string>();
         var sides = new List<string>();

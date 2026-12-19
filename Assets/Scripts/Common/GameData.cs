@@ -39,7 +39,7 @@ public class DayData
     public int randomNewsCount = 1; // 후보에서 뽑을 기사 수
 }
 
-// 숫자 조절용. 점수는 모두 임시값이고 규칙이 정해지면 바꿈
+// 숫자 조절용. 실제 값은 Balance.csv에서 읽음
 [Serializable]
 public class BalanceData
 {
@@ -49,23 +49,22 @@ public class BalanceData
     public float questionCost = 20f;      // 질문 1회마다 감소
     public float warningThreshold = 20f;  // 이 값 이하면 경고
 
-    // 점수. 괴물을 입장시키면 점수와 상관없이 배드엔딩
+    // 점수. Balance.csv가 비어 있을 때 씀. 괴물을 입장시키면 점수와 상관없이 배드엔딩
     public int humanAdmitScore = 10;
-    public int monsterCaptureScore = 10;
-    public int newsBonusScore = 5;
-    public int humanRejectScore = -5;
-    public int humanCaptureScore = -10;
-    public int monsterRejectScore = 0;    // 감점 여부 미정
-    public int leftScore = -5;
+    public int monsterCaptureScore = 20;
+    public int newsBonusScore = 10;         // 신문에 나온 괴물을 공연에 올리면 포획 점수에 더함 (20 + 10 = 30)
+    public int humanRejectScore = 0;
+    public int humanCaptureScore = -20;
+    public int monsterRejectScore = 0;
+    public int leftScore = -10;              // 인내심 고갈
 
-    // 3일 동안 모은 총 박수로 정하는 최종 등급. 기준은 임시값이고, 하나도 안 틀리면 240~255점
+    // 3일 동안 모은 총 박수로 정하는 최종 등급. 만점은 330점(70 + 110 + 150)이고, F는 배드엔딩
     public List<GradeData> grades = new List<GradeData>
     {
-        new GradeData { grade = "S", minScore = 230 },
-        new GradeData { grade = "A", minScore = 200 },
-        new GradeData { grade = "B", minScore = 160 },
+        new GradeData { grade = "S", minScore = 330 },
+        new GradeData { grade = "A", minScore = 280 },
+        new GradeData { grade = "B", minScore = 200 },
         new GradeData { grade = "C", minScore = 120 },
-        new GradeData { grade = "D", minScore = 80 },
         new GradeData { grade = "F", minScore = 0 }
     };
 }

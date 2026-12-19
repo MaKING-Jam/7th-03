@@ -232,7 +232,7 @@ public static class GameDataLoader
 
     private static bool IsInterviewNews(NewsData news)
     {
-        return news.unlockQuestionId == "Q005" || news.unlockQuestionId == "Q006" || news.unlockQuestionId == "Q007";
+        return !string.IsNullOrEmpty(news.unlockQuestionId);
     }
 
     private static List<GuestData> PickGuests(GameData data, int day, GuestData.GuestType type, int count)
@@ -296,10 +296,10 @@ public static class GameDataLoader
         return balance;
     }
 
-    // 낮은 등급부터 ; 로 구분한 기준 점수 6개. 예: 0;15;25;35;45;55
+    // 낮은 등급부터 ; 로 구분한 기준 점수 5개. 예: 0;120;200;280;330
     private static void SetGrades(BalanceData balance, string value)
     {
-        string[] names = { "F", "D", "C", "B", "A", "S" };
+        string[] names = { "F", "C", "B", "A", "S" };
         string[] parts = value.Split(';');
         var grades = new List<GradeData>();
         foreach (string part in parts)
@@ -307,7 +307,7 @@ public static class GameDataLoader
                 grades.Add(new GradeData { grade = names[grades.Count], minScore = score });
 
         if (parts.Length == names.Length && grades.Count == names.Length) balance.grades = grades;
-        else Debug.LogWarning($"Balance: 등급 기준은 F, D, C, B, A, S 순서로 숫자 6개여야 함. 임시값을 사용함: {value}");
+        else Debug.LogWarning($"Balance: 등급 기준은 F, C, B, A, S 순서로 숫자 5개여야 함. 임시값을 사용함: {value}");
     }
 
     private static List<Row> Read(string fileName)

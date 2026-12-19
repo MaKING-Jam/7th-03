@@ -74,7 +74,8 @@ public class ResultView : MonoBehaviour
         // 배드엔딩은 결과 화면 없이 실패 뉴스에서 끝남
         FailNewsView failNews = FindObjectOfType<FailNewsView>();
         DaySettlement last = session.GetComponent<Settlement>().Last;
-        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, last.failReason);
+        FailReason reason = last.IsFailed ? last.failReason : FailReason.LowScore; // 3일을 다 마쳤는데 배드엔딩이면 점수 부족
+        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, reason);
         else ShowResult();
     }
 

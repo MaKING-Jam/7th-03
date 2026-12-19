@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 하루 공연 실패 이유. None이면 성공
-public enum FailReason { None, MonsterAdmitted, NoAudience, NoPerformer }
+// LowScore는 하루가 아니라 3일을 마친 뒤 최종 등급이 F일 때
+public enum FailReason { None, MonsterAdmitted, NoAudience, NoPerformer, LowScore }
 
 // 하루 정산 결과
 [Serializable]
@@ -15,7 +16,7 @@ public class DaySettlement
     public int performerCount; // 포획한 괴물
     public int audienceScore;
     public int performerScore;
-    public int newsBonus;      // 무대에 올린 괴물이 오늘 보너스 기사와 맞을 때만
+    public int newsBonus;      // 무대에 올린 괴물이 오늘 신문에 나왔을 때만
     public int penalty;        // 0 또는 음수
     public int total;          // 총 박수. 0보다 작아지지 않음
 
@@ -25,7 +26,7 @@ public class DaySettlement
     public int leftCount;         // 기다리다 떠난 손님
 
     public GuestData performer;  // 무대에 올린 괴물. 실패한 날은 null
-    public bool matchesNews;     // 무대에 올린 괴물이 오늘 보너스 기사와 맞는지
+    public bool matchesNews;     // 무대에 올린 괴물이 오늘 신문에 나왔는지
 
     public FailReason failReason;
     public bool IsFailed => failReason != FailReason.None; // true면 배드엔딩
@@ -178,12 +179,12 @@ public class Settlement : MonoBehaviour
         return settlement;
     }
 
-    // 필수 기사는 그날 나온 괴물이 모두 실려서, 고르는 의미가 있게 보너스 기사만 봄
+    // 큰 기사든 작은 기사든 오늘 신문에 나온 괴물이면 보너스. 큰 기사의 괴물은 그날 꼭 나오므로 매일 받을 수 있음
     private static bool IsInNews(string monsterId, IReadOnlyList<NewsData> todayNews)
     {
         if (string.IsNullOrEmpty(monsterId)) return false;
         foreach (NewsData news in todayNews)
-            if (news.category == "Bonus" && news.bonusMonsterId == monsterId) return true;
+            if (news.targetMonsterId == monsterId || news.bonusMonsterId == monsterId) return true;
         return false;
     }
 

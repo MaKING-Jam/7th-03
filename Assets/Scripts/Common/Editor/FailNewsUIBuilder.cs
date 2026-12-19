@@ -69,14 +69,7 @@ public static class FailNewsUIBuilder
         B.CreateText("MasterTitle", sheet, B.title, "마스터의 한마디", 48f, Blood, 1290f, 256f, 552f, 68f, TextAlignmentOptions.Center);
         Set(view, "masterText", B.CreateText("MasterText", sheet, B.title, "마스터의 한마디", 36f, Ink, 1296f, 338f, 540f, 235f, TextAlignmentOptions.Top));
 
-        // 사진 칸. 칸보다 큰 사진은 잘려서 보임
-        Image frame = B.CreateImage("PhotoFrame", sheet, Color.white, 60f, 240f, 1158f, 556f);
-        frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-        Image photo = B.CreateImage("Photo", frame.transform, Color.white, 0f, 0f, 100f, 100f);
-        photo.rectTransform.anchorMin = photo.rectTransform.anchorMax = photo.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        photo.rectTransform.anchoredPosition = Vector2.zero;
-
-        Set(view, "photo", photo);
+        Set(view, "photo", B.BuildPhoto(sheet, 60f, 240f, 1158f, 556f));
         Set(view, "monsterAdmittedPhoto", B.LoadSprite("Assets/Sprites/FailPhoto_Monster.png"));
         Set(view, "noAudiencePhoto", B.LoadSprite("Assets/Sprites/FailPhoto_NoAudience.png"));
         Set(view, "noPerformerPhoto", B.LoadSprite("Assets/Sprites/FailPhoto_NoPerformer.png"));

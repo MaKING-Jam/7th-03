@@ -73,6 +73,7 @@ public class GameSession : MonoBehaviour
         gameFlow.CapturedMonsterIds.Clear();
         settlement.ResetTotal();
         newspaper.StartMorning(GameDataLoader.Load(), 1);
+        GameManager.ShowDayCard(1);
     }
 
     // 공연이 끝나면 부름. 다음 날로 가거나 엔딩을 알림. 엔딩이면 결과 화면이 뜸
@@ -87,8 +88,13 @@ public class GameSession : MonoBehaviour
         if (HasEnded || settlement.Last == null || IsBusy) return; // 중복 클릭 무시
 
         if (settlement.Last.IsFailed) End(EndingType.Bad);
-        else if (settlement.Last.day >= GameFlow.LastDay) End(EndingType.Normal);
-        else newspaper.StartMorning(newspaper.Data, settlement.Last.day + 1);
+        else if (settlement.Last.day >= GameFlow.LastDay) End(settlement.FinalGrade == "F" ? EndingType.Bad : EndingType.Normal);
+        else
+        {
+            int nextDay = settlement.Last.day + 1;
+            newspaper.StartMorning(newspaper.Data, nextDay);
+            GameManager.ShowDayCard(nextDay);
+        }
     }
 
     private void End(EndingType ending)
