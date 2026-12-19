@@ -1,0 +1,281 @@
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// 메뉴 ADMIT ONE > 신문 화면 만들기
+// 신문 화면 프리팹을 만들고 Main 씬에 올림. 위치와 크기는 1920x1080 화면 기준
+public static class NewspaperUIBuilder
+{
+    private const string PrefabPath = "Assets/Prefabs/NewspaperUI.prefab";
+    private const string PaperPath = "Assets/Sprites/newspaper.png";
+    private const string RegularFontPath = "Assets/Fonts/Hahmlet-Regular SDF.asset";
+    private const string BoldFontPath = "Assets/Fonts/Hahmlet-Bold SDF.asset";
+
+    // 신문 그림의 원래 크기와 화면에 보여 줄 배율
+    private const float PaperWidth = 1352f;
+    private const float PaperHeight = 1103f;
+    private const float PaperScale = 0.852f;
+
+    private static readonly Color Wine = new Color32(60, 9, 10, 255);
+    private static readonly Color Cream = new Color32(248, 209, 165, 255);
+    private static readonly Color Gold = new Color32(217, 164, 65, 255);
+    private static readonly Color Muted = new Color32(176, 148, 124, 255);
+    private static readonly Color Back = new Color32(29, 17, 21, 255);
+    private static readonly Color Bar = new Color32(18, 9, 11, 255);
+    private static readonly Color Box = new Color32(46, 28, 26, 255);
+    private static readonly Color BoxLine = new Color32(96, 62, 50, 255);
+
+    private static TMP_FontAsset regular;
+    private static TMP_FontAsset bold;
+
+    [MenuItem("ADMIT ONE/신문 화면 만들기")]
+    private static void Build()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlaying || scene.name != "Main")
+        {
+            EditorUtility.DisplayDialog("신문 화면", "Play를 끄고 Scenes/Main 씬을 연 다음 다시 눌러 주세요.", "확인");
+            return;
+        }
+
+        regular = LoadFont(RegularFontPath);
+        bold = LoadFont(BoldFontPath);
+        Sprite paperSprite = LoadSprite(PaperPath);
+        if (regular == null || bold == null || paperSprite == null)
+        {
+            EditorUtility.DisplayDialog("신문 화면", "Hahmlet SDF 폰트 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
+            return;
+        }
+
+        NewspaperView[] oldViews = Object.FindObjectsOfType<NewspaperView>(true);
+        bool hasOldPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null;
+        if (oldViews.Length > 0 || hasOldPrefab)
+        {
+            if (!EditorUtility.DisplayDialog("신문 화면", "이미 만든 신문 화면이 있어요. 지우고 새로 만들까요? 직접 고친 내용은 사라져요.", "새로 만들기", "취소")) return;
+            foreach (NewspaperView oldView in oldViews) Object.DestroyImmediate(oldView.gameObject);
+            if (hasOldPrefab) AssetDatabase.DeleteAsset(PrefabPath);
+        }
+
+        KeepKoreanWords();
+        GameObject root = CreateCanvas();
+        var view = new SerializedObject(root.AddComponent<NewspaperView>());
+
+        // 뒤 배경. 클릭이 뒤로 넘어가지 않게 막음
+        Image background = CreateImage("Panel", root.transform, Back, 0f, 0f, 1920f, 1080f);
+        Transform panel = background.transform;
+        var panelRect = (RectTransform)panel;
+        panelRect.anchorMin = Vector2.zero;
+        panelRect.anchorMax = Vector2.one;
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+
+        BuildPaper(panel, paperSprite, view);
+        GameObject morningGroup = BuildJournal(panel, view);
+
+        Button closeButton = CreateButton("CloseButton", panel, "매표소 열기", 1290f, 905f, 570f, 105f, 40f);
+        Button reopenButton = CreateButton("ReopenButton", root.transform, "신문 보기", 1480f, 7f, 180f, 48f, 26f);
+
+        Set(view, "panel", panel.gameObject);
+        Set(view, "background", background);
+        Set(view, "morningGroup", morningGroup);
+        Set(view, "closeButton", closeButton);
+        Set(view, "closeLabel", closeButton.GetComponentInChildren<TMP_Text>());
+        Set(view, "reopenButton", reopenButton);
+        view.ApplyModifiedPropertiesWithoutUndo();
+        panel.gameObject.SetActive(false);
+
+        PrefabUtility.SaveAsPrefabAssetAndConnect(root, PrefabPath, InteractionMode.AutomatedAction);
+
+        // 버튼 클릭에 필요한 EventSystem이 없으면 추가
+        if (Object.FindObjectOfType<EventSystem>() == null)
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(scene);
+        Selection.activeGameObject = root;
+        Debug.Log("신문 화면을 만들었어요. Command + S로 씬을 저장해 주세요.");
+    }
+
+    // 왼쪽 신문. 글자 위치는 신문 그림의 픽셀 위치로 적음
+    private static void BuildPaper(Transform panel, Sprite sprite, SerializedObject view)
+    {
+        float width = PaperWidth * PaperScale;
+        float height = PaperHeight * PaperScale;
+        Image paper = CreateImage("Paper", panel, Color.white, 0f, 0f, width, height);
+        paper.sprite = sprite;
+
+        RectTransform rect = paper.rectTransform;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(50f + width / 2f, -571f);
+        rect.localEulerAngles = new Vector3(0f, 0f, 1.5f);
+
+        Transform p = paper.transform;
+        PaperText("Title", p, bold, "한밤의 전령", 84f, 60f, 18f, 1232f, 108f, TextAlignmentOptions.Center);
+        Set(view, "dayText", PaperText("DayText", p, regular, "제1일", 26f, 40f, 128f, 400f, 40f, TextAlignmentOptions.Left));
+        PaperText("ExtraText", p, regular, "호외", 26f, 912f, 128f, 400f, 40f, TextAlignmentOptions.Right);
+        Set(view, "headlineText", PaperText("HeadlineText", p, bold, "기사 제목", 56f, 38f, 198f, 800f, 145f, TextAlignmentOptions.Left));
+        PaperText("PhotoPlaceholder", p, regular, "사진 자리", 30f, 40f, 356f, 792f, 368f, TextAlignmentOptions.Center).alpha = 0.35f;
+        Set(view, "articleText", PaperText("ArticleText", p, regular, "기사 내용", 36f, 40f, 748f, 796f, 325f, TextAlignmentOptions.TopLeft));
+        PaperText("GuideTitle", p, bold, "오늘의 판별 지침", 40f, 908f, 238f, 390f, 60f, TextAlignmentOptions.Left);
+        Set(view, "guideText", PaperText("GuideText", p, regular, "판별 지침", 30f, 908f, 312f, 390f, 355f, TextAlignmentOptions.TopLeft));
+        Set(view, "sideTitleText", PaperText("SideTitleText", p, bold, "작은 기사 제목", 34f, 905f, 728f, 396f, 60f, TextAlignmentOptions.Center));
+        Set(view, "sideText", PaperText("SideText", p, regular, "작은 기사 내용", 26f, 908f, 800f, 390f, 222f, TextAlignmentOptions.Top));
+    }
+
+    // 위쪽 줄과 오른쪽 업무 일지
+    private static GameObject BuildJournal(Transform panel, SerializedObject view)
+    {
+        var group = new GameObject("MorningGroup", typeof(RectTransform));
+        group.transform.SetParent(panel, false);
+        var groupRect = (RectTransform)group.transform;
+        groupRect.anchorMin = Vector2.zero;
+        groupRect.anchorMax = Vector2.one;
+        groupRect.offsetMin = Vector2.zero;
+        groupRect.offsetMax = Vector2.zero;
+        Transform g = group.transform;
+
+        CreateImage("TopBar", g, Bar, 0f, 0f, 1920f, 62f);
+        CreateImage("TopBarLine", g, Gold, 0f, 60f, 1920f, 2f);
+        CreateText("GameTitle", g, bold, "ADMIT ONE", 30f, Gold, 50f, 0f, 400f, 60f, TextAlignmentOptions.Left);
+        Set(view, "morningTitleText", CreateText("MorningTitleText", g, regular, "제1일, 개장 전 업무 준비", 26f, Cream, 660f, 0f, 600f, 60f, TextAlignmentOptions.Center));
+        Set(view, "summaryText", CreateText("SummaryText", g, regular, "오늘의 손님 5명, 질문 4종", 24f, Muted, 1370f, 0f, 500f, 60f, TextAlignmentOptions.Right));
+
+        CreateText("JournalTitle", g, bold, "업무 일지", 46f, Gold, 1290f, 100f, 570f, 70f, TextAlignmentOptions.Left);
+
+        CreateBox("QuestionBox", g, 1290f, 185f, 570f, 470f);
+        CreateText("QuestionHeader", g, regular, "오늘 사용할 수 있는 질문", 24f, Muted, 1320f, 208f, 510f, 36f, TextAlignmentOptions.Left);
+        TMP_Text questionText = CreateText("QuestionText", g, regular, "질문 목록", 28f, Cream, 1320f, 258f, 510f, 375f, TextAlignmentOptions.TopLeft);
+        questionText.paragraphSpacing = 25f;
+        Set(view, "questionText", questionText);
+
+        CreateBox("PatienceBox", g, 1290f, 675f, 570f, 200f);
+        CreateText("PatienceHeader", g, regular, "인내심 규칙", 24f, Muted, 1320f, 698f, 510f, 36f, TextAlignmentOptions.Left);
+        CreateText("PatienceText", g, regular, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1320f, 745f, 510f, 115f, TextAlignmentOptions.TopLeft);
+        return group;
+    }
+
+    private static void Set(SerializedObject view, string field, Object value)
+    {
+        view.FindProperty(field).objectReferenceValue = value;
+    }
+
+    // 한글 줄바꿈을 글자 단위가 아니라 띄어쓰기 단위로 바꿈. 모든 TextMeshPro 글자에 적용됨
+    private static void KeepKoreanWords()
+    {
+        if (TMP_Settings.instance == null) return;
+        var settings = new SerializedObject(TMP_Settings.instance);
+        SerializedProperty modern = settings.FindProperty("m_UseModernHangulLineBreakingRules");
+        if (modern == null || modern.boolValue) return;
+        modern.boolValue = true;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(TMP_Settings.instance);
+    }
+
+    // 한글은 글자 수가 많아서 글자판을 여러 장 쓰도록 켬. 꺼져 있으면 일부 글자가 네모로 나옴
+    private static TMP_FontAsset LoadFont(string path)
+    {
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+        if (font == null) return null;
+
+        var serialized = new SerializedObject(font);
+        SerializedProperty multiAtlas = serialized.FindProperty("m_IsMultiAtlasTexturesEnabled");
+        if (multiAtlas != null && !multiAtlas.boolValue)
+        {
+            multiAtlas.boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(font);
+        }
+        return font;
+    }
+
+    // 그림을 UI에 쓸 수 있는 Sprite로 설정하고 불러옴
+    private static Sprite LoadSprite(string path)
+    {
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null) return null;
+        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    private static GameObject CreateCanvas()
+    {
+        var root = new GameObject("NewspaperUI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var canvas = root.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10; // 심사 화면보다 위
+
+        var scaler = root.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        return root;
+    }
+
+    // 왼쪽 위를 (0, 0)으로 보고 위치를 정함
+    private static void Place(RectTransform rect, float x, float y, float width, float height)
+    {
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(x, -y);
+        rect.sizeDelta = new Vector2(width, height);
+    }
+
+    private static Image CreateImage(string name, Transform parent, Color color, float x, float y, float width, float height)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Place((RectTransform)go.transform, x, y, width, height);
+        var image = go.GetComponent<Image>();
+        image.color = color;
+        return image;
+    }
+
+    private static void CreateBox(string name, Transform parent, float x, float y, float width, float height)
+    {
+        Image line = CreateImage(name, parent, BoxLine, x, y, width, height);
+        CreateImage("Fill", line.transform, Box, 2f, 2f, width - 4f, height - 4f);
+    }
+
+    private static TMP_Text PaperText(string name, Transform parent, TMP_FontAsset font, string text, float size, float x, float y, float width, float height, TextAlignmentOptions alignment)
+    {
+        return CreateText(name, parent, font, text, size * PaperScale, Wine, x * PaperScale, y * PaperScale, width * PaperScale, height * PaperScale, alignment);
+    }
+
+    // 글이 칸보다 길면 원래 크기의 60%까지 자동으로 작아짐
+    private static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, string text, float size, Color color, float x, float y, float width, float height, TextAlignmentOptions alignment)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        Place((RectTransform)go.transform, x, y, width, height);
+
+        var label = go.AddComponent<TextMeshProUGUI>();
+        label.font = font;
+        label.text = text;
+        label.fontSize = size;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = size * 0.6f;
+        label.fontSizeMax = size;
+        label.color = color;
+        label.alignment = alignment;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private static Button CreateButton(string name, Transform parent, string text, float x, float y, float width, float height, float fontSize)
+    {
+        Image image = CreateImage(name, parent, Cream, x, y, width, height);
+        var button = image.gameObject.AddComponent<Button>();
+        CreateText("Label", image.transform, bold, text, fontSize, Wine, 0f, 0f, width, height, TextAlignmentOptions.Center);
+        return button;
+    }
+}
