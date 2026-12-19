@@ -12,6 +12,12 @@ public class Newspaper : MonoBehaviour
     // 열려 있는 동안 질문과 심사는 막고, 인내심은 계속 줄어듦
     public bool IsOpen { get; private set; }
 
+    public int Day { get; private set; }
+    public GameData Data { get; private set; }
+
+    // 하루 시작 전 첫 신문이면 true, 영업 중 다시 본 거면 false
+    public bool IsMorning => isWaitingFirstRead;
+
     // 오늘 기사만 들어 있음. 다음 날이 되면 바뀌어서 이전 신문은 볼 수 없음
     public IReadOnlyList<NewsData> TodayNews => todayNews;
 
@@ -20,8 +26,6 @@ public class Newspaper : MonoBehaviour
     public event Action<List<string>> QuestionsUnlocked; // 새로 열린 질문 id 전달
 
     private List<NewsData> todayNews = new List<NewsData>();
-    private GameData data;
-    private int day;
     private bool isWaitingFirstRead;
 
     // 하루의 시작. 기사를 정하고 신문을 펼침
@@ -40,8 +44,8 @@ public class Newspaper : MonoBehaviour
             return;
         }
 
-        data = gameData;
-        day = newDay;
+        Data = gameData;
+        Day = newDay;
         todayNews = PickNews(gameData, dayData, randomNewsCount);
         isWaitingFirstRead = true;
 
@@ -78,7 +82,7 @@ public class Newspaper : MonoBehaviour
         }
         if (newIds.Count > 0) QuestionsUnlocked?.Invoke(newIds);
 
-        gameFlow.StartDay(day, data.GetGuests(day));
+        gameFlow.StartDay(Day, Data.GetGuests(Day));
     }
 
     // 필수 기사는 모두 넣고, 랜덤 후보에서 count개를 겹치지 않게 뽑음
@@ -103,6 +107,13 @@ public class Newspaper : MonoBehaviour
         NewsData news = gameData.news.Find(n => n.id == id);
         if (news == null) Debug.LogError($"신문 기사 id를 찾을 수 없음: {id}");
         else if (!result.Contains(news)) result.Add(news);
+    }
+
+    // 확인용: 임시 데이터로 1일차 신문을 펼친 채 둠. 화면에서 직접 닫아 보기
+    [ContextMenu("테스트: 1일차 신문 펼치기")]
+    private void TestOpen()
+    {
+        StartMorning(SampleData.Create(), 1);
     }
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 임시 데이터로 1, 2일차를 진행

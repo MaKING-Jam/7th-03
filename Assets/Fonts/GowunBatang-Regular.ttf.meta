@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: dba9620e1f2844d4e823815d7bf00c17
+guid: 357235ca938ac472792f3fca4dd056b5
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Hahmlet
+  - Gowun Batang
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
