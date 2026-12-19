@@ -21,8 +21,7 @@ public static class TutorialUIBuilder
     private const string BackgroundPath = "Assets/Sprites/TicketScene_Background_Dark.png";
     private const string WindowPath = "Assets/Sprites/TicketScene_Window.png";
 
-    private static readonly Color Wine = new Color32(60, 9, 10, 255);
-    private static Sprite box;
+    internal static readonly Color Wine = new Color32(60, 9, 10, 255);
 
     [MenuItem("ADMIT ONE/튜토리얼 화면 만들기")]
     private static void Build()
@@ -35,7 +34,7 @@ public static class TutorialUIBuilder
             return;
         }
 
-        box = B.LoadSprite(BoxPath, new Vector4(170f, 170f, 170f, 170f));
+        Sprite box = LoadBox();
         Sprite ticket = B.LoadSprite(TicketPath);
         Sprite human = B.LoadSprite(HumanPath);
         Sprite monster = B.LoadSprite(MonsterPath);
@@ -210,17 +209,22 @@ public static class TutorialUIBuilder
         Set(view, "newsNote", n.gameObject);
     }
 
-    private static Transform CreatePanel(string name, Transform parent, float x, float y, float width, float height)
+    private static Sprite LoadBox()
+    {
+        return B.LoadSprite(BoxPath, new Vector4(170f, 170f, 170f, 170f));
+    }
+
+    internal static Transform CreatePanel(string name, Transform parent, float x, float y, float width, float height)
     {
         Image image = B.CreateImage(name, parent, Color.white, x, y, width, height);
-        image.sprite = box;
+        image.sprite = LoadBox();
         image.type = Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = 4.2f;
         return image.transform;
     }
 
     // Sprites/UI의 그림을 쓰는 버튼
-    private static Button CreateArtButton(string name, Transform parent, string text, string art, float side, Color textColor, float x, float y, float width, float height, float fontSize)
+    internal static Button CreateArtButton(string name, Transform parent, string text, string art, float side, Color textColor, float x, float y, float width, float height, float fontSize)
     {
         Button button = B.CreateButton(name, parent, text, x, y, width, height, fontSize);
         B.SetArt(button.GetComponent<Image>(), B.LoadUI(art, side));
@@ -228,7 +232,7 @@ public static class TutorialUIBuilder
         return button;
     }
 
-    private static Button AddButton(Image image)
+    internal static Button AddButton(Image image)
     {
         var button = image.gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;

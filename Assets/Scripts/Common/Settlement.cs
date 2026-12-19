@@ -15,10 +15,13 @@ public class DaySettlement
     public int performerCount; // 포획한 괴물
     public int audienceScore;
     public int performerScore;
-    public int newsBonus;
+    public int newsBonus;      // 무대에 올린 괴물이 오늘 보너스 기사와 맞을 때만
     public int penalty;        // 0 또는 음수
     public int total;          // 총 박수. 0보다 작아지지 않음
     public string grade;
+
+    public GuestData performer;  // 무대에 올린 괴물. 실패한 날은 null
+    public bool matchesNews;     // 무대에 올린 괴물이 오늘 보너스 기사와 맞는지
 
     public FailReason failReason;
     public bool IsFailed => failReason != FailReason.None; // true면 배드엔딩
@@ -31,9 +34,15 @@ public class Settlement : MonoBehaviour
     public DaySettlement Last { get; private set; } // 가장 최근 하루의 정산
     public int TotalApplause { get; private set; }  // 1일차부터 쌓인 박수
 
-    public event Action<DaySettlement> Settled; // 정산이 끝나면 결과 전달
+    public bool IsChoosingPerformer { get; private set; } // 백스테이지에서 고르는 중
+
+    public event Action<List<GuestData>> PerformerNeeded; // 포획한 괴물 중 무대에 올릴 한 명을 골라야 할 때
+    public event Action<DaySettlement> Settled; // 정산이 끝나면 결과 전달. 공연 화면은 여기서 시작
 
     private GameFlow gameFlow;
+    private List<GuestResult> dayResults;
+    private IReadOnlyList<NewsData> dayNews;
+    private BalanceData dayBalance;
 
     private void OnEnable()
     {
@@ -58,15 +67,52 @@ public class Settlement : MonoBehaviour
         // 신문 없이 시작한 날(테스트)은 보너스 없이 기본 점수로 계산
         Newspaper newspaper = GetComponent<Newspaper>();
         bool hasNews = newspaper != null && newspaper.Data != null && newspaper.Day == day;
-        IReadOnlyList<NewsData> news = hasNews ? newspaper.TodayNews : new List<NewsData>();
-        BalanceData balance = hasNews ? newspaper.Data.balance : new BalanceData();
+        dayNews = hasNews ? newspaper.TodayNews : new List<NewsData>();
+        dayBalance = hasNews ? newspaper.Data.balance : new BalanceData();
 
-        Last = Calculate(day, results, news, balance);
+        dayResults = results;
+
+        // 실패한 날은 공연이 없으므로 바로 정산
+        Last = Calculate(day, dayResults, null, dayNews, dayBalance);
+        List<GuestData> monsters = GetCapturedMonsters(results);
+        if (Last.IsFailed)
+        {
+            Finish();
+        }
+        else if (PerformerNeeded == null)
+        {
+            SetPerformer(monsters.Find(m => IsInNews(m.monsterId, dayNews)) ?? monsters[0]); // 백스테이지가 없으면 자동으로 고름
+        }
+        else
+        {
+            IsChoosingPerformer = true;
+            PerformerNeeded.Invoke(monsters);
+        }
+    }
+
+    // 무대에 올릴 괴물이 정해지면 보너스를 더해 정산을 끝냄
+    public void SetPerformer(GuestData performer)
+    {
+        IsChoosingPerformer = false;
+        Last = Calculate(Last.day, dayResults, performer, dayNews, dayBalance);
+        Finish();
+    }
+
+    private void Finish()
+    {
         TotalApplause += Last.total;
         Settled?.Invoke(Last);
     }
 
-    public static DaySettlement Calculate(int day, List<GuestResult> results, IReadOnlyList<NewsData> todayNews, BalanceData balance)
+    private static List<GuestData> GetCapturedMonsters(List<GuestResult> results)
+    {
+        var monsters = new List<GuestData>();
+        foreach (GuestResult result in results)
+            if (result.guest.type == GuestData.GuestType.Monster && result.decision == GuestData.Decision.Capture) monsters.Add(result.guest);
+        return monsters;
+    }
+
+    public static DaySettlement Calculate(int day, List<GuestResult> results, GuestData performer, IReadOnlyList<NewsData> todayNews, BalanceData balance)
     {
         var settlement = new DaySettlement { day = day };
         bool monsterAdmitted = false;
@@ -88,7 +134,6 @@ public class Settlement : MonoBehaviour
                         break;
                     }
                     settlement.performerCount++;
-                    if (IsInNews(result.guest.monsterId, todayNews)) settlement.newsBonus += balance.newsBonusScore;
                     break;
 
                 case GuestData.Decision.Reject:
@@ -100,6 +145,10 @@ public class Settlement : MonoBehaviour
                     break;
             }
         }
+
+        settlement.performer = performer;
+        settlement.matchesNews = performer != null && IsInNews(performer.monsterId, todayNews);
+        if (settlement.matchesNews) settlement.newsBonus = balance.newsBonusScore;
 
         settlement.audienceScore = settlement.audienceCount * balance.humanAdmitScore;
         settlement.performerScore = settlement.performerCount * balance.monsterCaptureScore;
@@ -113,12 +162,12 @@ public class Settlement : MonoBehaviour
         return settlement;
     }
 
-    // 같은 괴물이 기사 여러 개에 나와도 보너스는 한 번
+    // 필수 기사는 그날 나온 괴물이 모두 실려서, 고르는 의미가 있게 보너스 기사만 봄
     private static bool IsInNews(string monsterId, IReadOnlyList<NewsData> todayNews)
     {
         if (string.IsNullOrEmpty(monsterId)) return false;
         foreach (NewsData news in todayNews)
-            if (news.bonusMonsterId == monsterId) return true;
+            if (news.category == "Bonus" && news.bonusMonsterId == monsterId) return true;
         return false;
     }
 
@@ -140,7 +189,7 @@ public class Settlement : MonoBehaviour
         GuestData monster = ScriptableObject.CreateInstance<GuestData>();
         monster.type = GuestData.GuestType.Monster;
         monster.monsterId = "test";
-        var news = new List<NewsData> { new NewsData { bonusMonsterId = "test" } };
+        var news = new List<NewsData> { new NewsData { category = "Bonus", bonusMonsterId = "test" } };
 
         var success = new List<GuestResult>
         {
@@ -156,8 +205,8 @@ public class Settlement : MonoBehaviour
             new GuestResult { guest = monster, decision = GuestData.Decision.Admit }
         };
 
-        LogSettlement("성공 예시", Calculate(1, success, news, new BalanceData()));
-        LogSettlement("실패 예시", Calculate(1, fail, news, new BalanceData()));
+        LogSettlement("성공 예시", Calculate(1, success, monster, news, new BalanceData()));
+        LogSettlement("실패 예시", Calculate(1, fail, null, news, new BalanceData()));
 
         Destroy(human);
         Destroy(monster);

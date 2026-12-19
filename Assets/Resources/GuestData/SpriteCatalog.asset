@@ -17,3 +17,13 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: de9d695839b29604a87f9415306aee5f, type: 3}
   - id: CIT_02
     sprite: {fileID: 21300000, guid: 03b59441b114c35468b61f8cfa2af246, type: 3}
+  - id: TRUE_HARRY
+    sprite: {fileID: 21300000, guid: cc042d7de22f74b688efc99709ab8411, type: 3}
+  - id: TRUE_PENESIA
+    sprite: {fileID: 21300000, guid: e63a18c51899040e8abb5f5e09ac21b3, type: 3}
+  - id: TRUE_FLINT
+    sprite: {fileID: 21300000, guid: 65f5676fb29b74306b2afc47f5835c26, type: 3}
+  - id: MASTER_HUMAN
+    sprite: {fileID: 21300000, guid: 1ceefa307a0f643f2851ac6a67d1f9d3, type: 3}
+  - id: MASTER_MONSTER
+    sprite: {fileID: 21300000, guid: 8a38d808e87ed4df3afc1bab219bb17b, type: 3}

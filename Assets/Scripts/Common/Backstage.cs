@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 백스테이지 대사. Resources/CSV/Backstage.csv에서 읽음
+[Serializable]
+public class BackstageLine
+{
+    public string monsterId;
+    public string line;       // 카드에 보이는 말
+    public string pickedLine; // 골랐을 때 카드에 보이는 말
+    public int height;        // 카드 안 그림의 높이. 크게 하면 얼굴이 더 크게 보임
+}
+
+// 하루 심사가 끝나면 포획한 괴물 중 한 명을 골라 무대에 올림. GameFlow와 같은 오브젝트에 붙임
+// 흐름: 심사 끝 -> 백스테이지 -> Pick -> Settlement.Settled (고른 괴물은 settlement.Last.performer)
+[RequireComponent(typeof(Settlement))]
+public class Backstage : MonoBehaviour
+{
+    public bool IsOpen { get; private set; }
+
+    public event Action<IReadOnlyList<GuestData>> Opened; // 고를 수 있는 괴물 전달
+    public event Action Closed;
+
+    private Settlement settlement;
+    private List<GuestData> candidates = new List<GuestData>();
+    private bool isPreview;
+
+    private void Awake()
+    {
+        settlement = GetComponent<Settlement>();
+        settlement.PerformerNeeded += Open;
+    }
+
+    private void OnDestroy()
+    {
+        if (settlement != null) settlement.PerformerNeeded -= Open;
+    }
+
+    private void Open(List<GuestData> monsters)
+    {
+        candidates = monsters;
+        IsOpen = true;
+        Opened?.Invoke(candidates);
+    }
+
+    public void Pick(GuestData performer)
+    {
+        if (!IsOpen || !candidates.Contains(performer)) return;
+
+        IsOpen = false;
+        Closed?.Invoke();
+        if (isPreview) Debug.Log($"미리보기: {performer.guestName} 선택");
+        else settlement.SetPerformer(performer);
+        isPreview = false;
+    }
+
+    // 확인용: 점수에 영향 없이 화면만 띄워 봄. 이어서 눌러도 바로 바뀜
+    [ContextMenu("테스트: 괴물 1명 미리보기")]
+    private void TestOne()
+    {
+        Preview(1);
+    }
+
+    [ContextMenu("테스트: 괴물 2명 미리보기")]
+    private void TestTwo()
+    {
+        Preview(2);
+    }
+
+    [ContextMenu("테스트: 괴물 3명 미리보기")]
+    private void TestThree()
+    {
+        Preview(3);
+    }
+
+    private void Preview(int count)
+    {
+        if (IsOpen && !isPreview) return; // 실제로 고르는 중이면 방해하지 않음
+
+        List<GuestData> monsters = GameDataLoader.Load().guests.FindAll(g => g.type == GuestData.GuestType.Monster);
+        isPreview = true;
+        Open(monsters.GetRange(0, Mathf.Min(count, monsters.Count)));
+    }
+}
