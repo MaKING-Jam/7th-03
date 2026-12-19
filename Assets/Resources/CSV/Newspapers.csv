@@ -1,8 +1,7 @@
-﻿NewsID,Category,TargetMonsterID,Headline,ArticleText,UnlockQuestionID,BonusMonsterID,Memo
-N_HARRY_01,Required,M_HARRY,빠진 팔을 스스로 끼워 넣는 ‘인형 소년’ 목격,"밤거리에서 넘어진 소년이 빠진 팔을 아무렇지 않게 다시 끼우고 걸어갔다는 제보가 이어졌다. 목격자는 “아파하지도, 눈을 뜨지도 않았다”고 말했다.",Q005,M_HARRY,
-N_PEN_01,Required,M_PENESIA,폐쇄된 종탑에서 거대한 깃털 발견,계단이 무너져 아무도 오를 수 없는 종탑 꼭대기에서 사람 팔 길이만 한 깃털이 발견됐다.,Q006,M_PENESIA,
-N_FLINT_01,Required,M_FLINT,"화재 생존자, 물을 맞자 증기를 뿜어","불길 속에서 멀쩡히 걸어 나온 남자에게 물을 뿌리자, 그의 몸에서 하얀 증기가 피어올랐다.",Q007,M_FLINT,
-N_ROSALIN_01,Required,M_ROSALIN,"소원을 들어준다는 여인, 서명한 이들은 사라져","낯선 여인이 건넨 계약서에 서명한 시민들이 잇따라 자취를 감췄다. 여인은 “바라는 건 무엇이든 들어주겠다”고 속삭였다고 한다.",Q011,M_ROSALIN,임시
-N_BONUS_01,Bonus,,“날개 달린 곡예를 보고 싶다” 시민들 사이에 소문,공중을 나는 곡예사에 대한 소문이 돌며 서커스 기대감이 높아지고 있다.,,M_PENESIA,판별 단서 없음 · 공연 보너스만
-N_BONUS_02,Bonus,,"인형극장 폐관, 아이들 “움직이는 인형 또 보고 싶어”",오랜 인형극장이 문을 닫자 아쉬워하는 목소리가 크다.,,M_HARRY,판별 단서 없음 · 공연 보너스만
-N_BONUS_03,Bonus,,한파 속 ‘불꽃 공연’ 문의 급증,추위가 이어지며 따뜻한 불꽃 공연을 찾는 시민이 늘었다.,,M_FLINT,판별 단서 없음 · 공연 보너스만
+NewsID,Category,TargetMonsterID,Headline,ArticleText,UnlockQuestionID,BonusMonsterID,Memo
+N_HARRY_01,Required,M_HARRY,버려진 인형 스스로 걸어가는 모습 목격,쓰레기장에 버려진 인형이 스스로 일어나 걸어갔다는 제보가 들어왔다. 목격자는 인형의 팔 한쪽이 부서져 있었다고 증언했다.,Q005,M_HARRY,
+N_PEN_01,Required,M_PENESIA,새벽 종탑 위의 사람 그림자,새벽마다 마을 종탑 꼭대기에 사람 실루엣이 앉아 있다는 목격담이 이어지고 있다. 종탑으로 오르는 계단은 오래전 무너져 아무도 오를 수 없다.,Q006,M_PENESIA,
+N_FLINT_01,Required,M_FLINT,화재 생존자 물 맞자 증기 뿜으며 버럭,불길 속에서 멀쩡히 걸어 나온 남자에게 소방대가 물을 뿌리자 몸에서 하얀 증기가 피어올랐다. 남자는 크게 화를 내며 자리를 떠났다.,Q007,M_FLINT,
+N_MARGO_01,Required,M_MARGO,마약 밀매 일당 잡아낸 용감한 시민,항구에서 마약 밀매 일당이 붙잡혔다. 신고한 여성은 상자 속 냄새를 멀리서 맡고 알아챘다고 말했다.,Q010,M_MARGO,
+N_JACK_01,Required,M_JACK,한 달째 밥을 먹지 않는 세입자,하숙집 주인에 따르면 한 세입자가 한 달 동안 식사를 한 번도 하지 않았다. 얼굴은 창백했지만 건강에는 이상이 없어 보였다고 한다.,Q008,M_JACK,
+N_ROSALIN_01,Required,M_ROSALIN,‘소원 들어준다’ 계약 사기 기승,소원을 들어주겠다며 계약서에 서명을 받아 가는 여성이 나타났다. 서명한 사람들은 하나같이 그 계약을 무를 수 없었다고 호소했다.,Q009,M_ROSALIN,
