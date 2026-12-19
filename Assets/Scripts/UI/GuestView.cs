@@ -27,6 +27,8 @@ public sealed class GuestView : MonoBehaviour
     private Coroutine walkRoutine;
     private AudioSource footsteps;
 
+    private Color originalImageColor = Color.white;
+    private Color originalRendererColor = Color.white;
     private float imageVisibleAlpha = 1f;
     private float spriteRendererVisibleAlpha = 1f;
     private bool imageRaycastTarget = true;
@@ -55,12 +57,16 @@ public sealed class GuestView : MonoBehaviour
 
         if (image != null)
         {
+            originalImageColor = image.color;
             imageVisibleAlpha = image.color.a > 0f ? image.color.a : 1f;
             imageRaycastTarget = image.raycastTarget;
         }
 
         if (spriteRenderer != null)
+        {
+            originalRendererColor = spriteRenderer.color;
             spriteRendererVisibleAlpha = spriteRenderer.color.a > 0f ? spriteRenderer.color.a : 1f;
+        }
 
         if (image != null && spriteRenderer != null) spriteRenderer.enabled = false;
 
@@ -141,6 +147,7 @@ public sealed class GuestView : MonoBehaviour
         float nextStep = 0f;
         float stepInterval = 1f / Mathf.Max(1f, bobsPerSecond);
         walkRect.anchoredPosition = from;
+        SetWalkTint(entering ? 0f : 1f);
         while (elapsed < duration)
         {
             yield return null;
@@ -151,12 +158,15 @@ public sealed class GuestView : MonoBehaviour
                 nextStep = elapsed + stepInterval;
             }
             float t = Mathf.Clamp01(elapsed / duration);
+            float visibility = Mathf.SmoothStep(0f, 1f, entering ? t : 1f - t);
+            SetWalkTint(visibility);
             float bob = Mathf.Sin(elapsed * bobsPerSecond * Mathf.PI * 2f)
                 * bobHeight * Mathf.Sin(t * Mathf.PI);
             walkRect.anchoredPosition = Vector2.Lerp(from, to, t) + Vector2.up * bob;
         }
 
         walkRoutine = null;
+        RestoreGuestColor();
         if (footsteps != null) footsteps.Stop();
         if (entering)
             walkRect.anchoredPosition = restPosition;
@@ -165,9 +175,37 @@ public sealed class GuestView : MonoBehaviour
         onComplete?.Invoke();
     }
 
+    private void SetWalkTint(float visibility)
+    {
+        if (image != null)
+        {
+            Color color = Color.Lerp(Color.black, originalImageColor, visibility);
+            color.a = imageVisibleAlpha;
+            image.color = color;
+        }
+        if (spriteRenderer != null)
+        {
+            Color color = Color.Lerp(Color.black, originalRendererColor, visibility);
+            color.a = spriteRendererVisibleAlpha;
+            spriteRenderer.color = color;
+        }
+    }
+
+    private void RestoreGuestColor()
+    {
+        if (image != null)
+        {
+            Color color = originalImageColor;
+            color.a = image.color.a;
+            image.color = color;
+        }
+        if (spriteRenderer != null) spriteRenderer.color = originalRendererColor;
+    }
+
     private void StopWalk()
     {
         if (footsteps != null) footsteps.Stop();
+        RestoreGuestColor();
         if (walkRoutine != null)
         {
             StopCoroutine(walkRoutine);
@@ -252,7 +290,7 @@ public sealed class GuestView : MonoBehaviour
 
         if (image != null)
         {
-            Color color = image.color;
+            Color color = originalImageColor;
             color.a = visible ? imageVisibleAlpha : 0f;
             image.color = color;
             image.raycastTarget = visible && imageRaycastTarget;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 하루 공연 실패 이유. None이면 성공
-public enum FailReason { None, MonsterAdmitted, NoAudience, NoPerformer }
+public enum FailReason { None, MonsterAdmitted, NoAudience, NoPerformer, ExcessHumanCapture }
 
 // 하루 정산 결과
 [Serializable]
@@ -172,8 +172,9 @@ public class Settlement : MonoBehaviour
         settlement.total = Mathf.Max(0, settlement.audienceScore + settlement.performerScore + settlement.newsBonus + settlement.penalty);
 
         if (monsterAdmitted) settlement.failReason = FailReason.MonsterAdmitted;
-        else if (settlement.audienceCount == 0) settlement.failReason = FailReason.NoAudience;
+        else if (settlement.wrongCaptureCount >= Mathf.Max(1, balance.humanCaptureLimit)) settlement.failReason = FailReason.ExcessHumanCapture;
         else if (settlement.performerCount == 0) settlement.failReason = FailReason.NoPerformer;
+        else if (settlement.audienceCount == 0) settlement.failReason = FailReason.NoAudience;
 
         return settlement;
     }

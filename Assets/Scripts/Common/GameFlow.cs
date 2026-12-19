@@ -15,6 +15,20 @@ public class GameFlow : MonoBehaviour
     public const int LastDay = 3;
 
     public int CurrentDay { get; private set; }
+    public HashSet<string> CapturedMonsterIds { get; } = new HashSet<string>();
+    public List<QuestionData> ActiveQuestions { get; private set; } = new List<QuestionData>();
+
+    public void ConfigureQuestions(GameData data, string featuredNewsId)
+    {
+        ActiveQuestions = data.questions.FindAll(q => q.isDefault
+            && (q.id == "Q001" || q.id == "Q002" || q.id == "Q003" || q.id == "Q004"));
+        ActiveQuestions.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        NewsData article = data.news.Find(n => n.id == featuredNewsId);
+        if (article == null || string.IsNullOrEmpty(article.unlockQuestionId)) return;
+        QuestionData question = data.questions.Find(q => q.id == article.unlockQuestionId);
+        if (question != null) ActiveQuestions.Add(question);
+    }
+
     public bool IsDayRunning { get; private set; }
 
     // 신문으로 열린 질문 id. 다음 날에도 유지됨
@@ -80,6 +94,9 @@ public class GameFlow : MonoBehaviour
             isCorrect = IsCorrect(guest.type, decision)
         };
         results.Add(result);
+        if (guest.type == GuestData.GuestType.Monster && decision == GuestData.Decision.Capture
+            && !string.IsNullOrEmpty(guest.monsterId))
+            CapturedMonsterIds.Add(guest.monsterId);
 
         if (results.Count >= guestCount)
         {

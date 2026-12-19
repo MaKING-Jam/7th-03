@@ -25,9 +25,7 @@ public static class NewspaperUIBuilder
     private static readonly Color Wine = new Color32(60, 9, 10, 255);
     internal static readonly Color Cream = new Color32(248, 209, 165, 255);
     internal static readonly Color Gold = new Color32(217, 164, 65, 255);
-    private static readonly Color Muted = new Color32(176, 148, 124, 255);
     internal static readonly Color Back = new Color32(29, 17, 21, 255);
-    private static readonly Color Bar = new Color32(18, 9, 11, 255);
 
     internal static TMP_FontAsset body;
     internal static TMP_FontAsset title;
@@ -70,17 +68,18 @@ public static class NewspaperUIBuilder
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
 
-        BuildPaper(panel, paperSprite, view, 50f + PaperWidth * PaperScale / 2f);
-        GameObject morningGroup = BuildJournal(panel, view);
-
-        Button closeButton = CreateButton("CloseButton", panel, "매표소 열기", 1290f, 905f, 570f, 105f, 40f);
+        // 위치와 크기는 열릴 때 NewspaperView가 다시 정함
+        Transform paper = BuildPaper(panel, paperSprite, view, 960f);
+        Button paperButton = paper.gameObject.AddComponent<Button>();
+        paperButton.transition = Selectable.Transition.None;
+        TMP_Text dayLabel = CreateText("DayLabel", panel, title, "DAY 1", 72f, Gold, 64f, 40f, 400f, 100f, TextAlignmentOptions.Left);
         Button reopenButton = CreateButton("ReopenButton", root.transform, "신문 보기", 0f, 0f, 180f, 48f, 26f);
 
         Set(view, "panel", panel.gameObject);
         Set(view, "background", background);
-        Set(view, "morningGroup", morningGroup);
-        Set(view, "closeButton", closeButton);
-        Set(view, "closeLabel", closeButton.GetComponentInChildren<TMP_Text>());
+        Set(view, "paper", paper);
+        Set(view, "dayLabel", dayLabel);
+        Set(view, "paperButton", paperButton);
         Set(view, "reopenButton", reopenButton);
         PutArt(root, view);
         view.ApplyModifiedPropertiesWithoutUndo();
@@ -128,13 +127,11 @@ public static class NewspaperUIBuilder
         Transform reopen = root.transform.Find("ReopenButton");
         if (reopen != null) PutFoldedNewspaper(reopen.gameObject);
 
-        Transform close = root.transform.Find("Panel/CloseButton");
-        if (close != null) SetArt(close.GetComponent<Image>(), LoadUI("button_cream", 75f));
-
-        Transform panel = root.transform.Find("Panel");
+        // 신문 오른쪽 위에 붙여서 신문과 같이 움직이게 함
+        Transform paper = root.transform.Find("Panel/Paper");
         Sprite x = LoadUI("button_close");
-        if (panel == null || x == null || panel.Find("XButton") != null) return;
-        Image image = CreateImage("XButton", panel, Color.white, 1216f, 104f, 120f, 81f);
+        if (paper == null || x == null || paper.Find("XButton") != null) return;
+        Image image = CreateImage("XButton", paper, Color.white, 1166f, 3f, 120f, 81f);
         SetArt(image, x);
         Set(view, "xButton", image.gameObject.AddComponent<Button>());
     }
@@ -209,38 +206,6 @@ public static class NewspaperUIBuilder
     internal static Image CreatePaperImage(string name, Transform paper, float x, float y, float width, float height)
     {
         return CreateImage(name, paper, Color.white, x * PaperScale, y * PaperScale, width * PaperScale, height * PaperScale);
-    }
-
-    // 위쪽 줄과 오른쪽 업무 일지
-    private static GameObject BuildJournal(Transform panel, SerializedObject view)
-    {
-        var group = new GameObject("MorningGroup", typeof(RectTransform));
-        group.transform.SetParent(panel, false);
-        var groupRect = (RectTransform)group.transform;
-        groupRect.anchorMin = Vector2.zero;
-        groupRect.anchorMax = Vector2.one;
-        groupRect.offsetMin = Vector2.zero;
-        groupRect.offsetMax = Vector2.zero;
-        Transform g = group.transform;
-
-        CreateImage("TopBar", g, Bar, 0f, 0f, 1920f, 62f);
-        CreateImage("TopBarLine", g, Gold, 0f, 60f, 1920f, 2f);
-        CreateText("GameTitle", g, title, "ADMIT ONE", 30f, Gold, 50f, 0f, 400f, 60f, TextAlignmentOptions.Left);
-        Set(view, "morningTitleText", CreateText("MorningTitleText", g, body, "제1일, 개장 전 업무 준비", 26f, Cream, 660f, 0f, 600f, 60f, TextAlignmentOptions.Center));
-        Set(view, "summaryText", CreateText("SummaryText", g, body, "오늘의 손님 5명, 질문 4종", 24f, Muted, 1370f, 0f, 500f, 60f, TextAlignmentOptions.Right));
-
-        CreateText("JournalTitle", g, title, "업무 일지", 46f, Gold, 1290f, 100f, 570f, 70f, TextAlignmentOptions.Left);
-
-        CreateBox("QuestionBox", g, 1280f, 180f, 590f, 482f);
-        CreateText("QuestionHeader", g, body, "오늘 사용할 수 있는 질문", 24f, Gold, 1324f, 212f, 510f, 36f, TextAlignmentOptions.Left);
-        TMP_Text questionText = CreateText("QuestionText", g, body, "질문 목록", 28f, Cream, 1324f, 260f, 510f, 375f, TextAlignmentOptions.TopLeft);
-        questionText.paragraphSpacing = 25f;
-        Set(view, "questionText", questionText);
-
-        CreateBox("PatienceBox", g, 1280f, 674f, 590f, 206f);
-        CreateText("PatienceHeader", g, body, "인내심 규칙", 24f, Gold, 1324f, 704f, 510f, 36f, TextAlignmentOptions.Left);
-        CreateText("PatienceText", g, body, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1324f, 748f, 510f, 115f, TextAlignmentOptions.TopLeft);
-        return group;
     }
 
     private static void Set(SerializedObject view, string field, Object value)
@@ -345,14 +310,6 @@ public static class NewspaperUIBuilder
         var image = go.GetComponent<Image>();
         image.color = color;
         return image;
-    }
-
-    private static void CreateBox(string name, Transform parent, float x, float y, float width, float height)
-    {
-        Image box = CreateImage(name, parent, Color.white, x, y, width, height);
-        box.sprite = LoadSprite("Assets/Sprites/UI/journal_panel.png", new Vector4(170f, 170f, 170f, 170f));
-        box.type = Image.Type.Sliced;
-        box.pixelsPerUnitMultiplier = 4.2f;
     }
 
     private static TMP_Text PaperText(string name, Transform parent, TMP_FontAsset font, string text, float size, float x, float y, float width, float height, TextAlignmentOptions alignment)

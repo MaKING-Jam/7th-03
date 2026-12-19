@@ -29,6 +29,10 @@ public class NewsData
 public class DayData
 {
     public int day;
+    public int monsterCount;
+    public int citizenCount;
+    public int requiredNewsPerMonster = 1;
+    public string featuredNewsId; // 다섯 번째 질문과 고정 손님을 결정하는 기사
     public List<string> guestIds = new List<string>();
     public List<string> requiredNewsIds = new List<string>(); // 반드시 나오는 기사
     public List<string> newsPool = new List<string>();        // 랜덤으로 뽑을 기사 후보
@@ -51,6 +55,7 @@ public class BalanceData
     public int newsBonusScore = 5;
     public int humanRejectScore = -5;
     public int humanCaptureScore = -10;
+    public int humanCaptureLimit = 2; // 하루 인간 오포획 배드엔딩 기준
     public int monsterRejectScore = 0;    // 감점 여부 미정
     public int leftScore = -5;
 

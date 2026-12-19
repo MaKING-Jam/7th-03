@@ -109,7 +109,23 @@ public static class GameDataLoader
             else if (!questionIds.Contains(row.Get("QuestionID"))) Debug.LogError($"Dialogues: 질문 id를 찾을 수 없음: {row.Get("QuestionID")}");
             else guest.dialogues.Add(new DialogueData { questionId = row.Get("QuestionID"), answer = row.Get("Answer"), clueType = row.Get("ClueType") });
         }
+        // 새 괴물은 별도 대사 CSV가 준비될 때까지 기존 대사를 사용한다.
+        CopyDialogueTemplate(guests, "G_MARGO", "G_PENESIA");
+        CopyDialogueTemplate(guests, "G_JACK", "G_HARRY");
+        CopyDialogueTemplate(guests, "G_ROSALIN", "G_FLINT");
         return guests;
+    }
+
+    private static void CopyDialogueTemplate(List<GuestData> guests, string targetId, string sourceId)
+    {
+        GuestData target = guests.Find(g => g.id == targetId);
+        GuestData source = guests.Find(g => g.id == sourceId);
+        if (target == null || source == null) return;
+        foreach (DialogueData line in source.dialogues)
+        {
+            if (target.dialogues.Exists(d => d.questionId == line.questionId)) continue;
+            target.dialogues.Add(new DialogueData { questionId = line.questionId, answer = line.answer, clueType = line.clueType });
+        }
     }
 
     private static GuestData CreateGuest(Row row)
@@ -120,6 +136,7 @@ public static class GameDataLoader
         guest.type = row.Get("Truth") == "Monster" ? GuestData.GuestType.Monster : GuestData.GuestType.Human;
         guest.guestName = row.Get("Name");
         guest.monsterId = row.Get("MonsterID");
+        guest.monsterKind = row.Get("MonsterKind");
         guest.minDay = row.GetInt("MinDay", 1);
         guest.spriteName = row.Get("DisguiseSpriteID");
         guest.trueSpriteName = row.Get("TrueSpriteID");
@@ -156,24 +173,69 @@ public static class GameDataLoader
     // 그날의 괴물과 시민을 정해진 수만큼 겹치지 않게 뽑고, 뽑힌 괴물의 기사를 필수 기사로 넣음
     private static DayData CreateDay(Row row, GameData data)
     {
-        var day = new DayData { day = row.GetInt("DayID", 0), randomNewsCount = row.GetInt("BonusNewsCount", 1) };
+        return new DayData
+        {
+            day = row.GetInt("DayID", 0),
+            monsterCount = row.GetInt("MonsterCount", 0),
+            citizenCount = row.GetInt("CitizenCount", 0),
+            requiredNewsPerMonster = row.GetInt("RequiredNewsPerMonster", 1),
+            randomNewsCount = row.GetInt("BonusNewsCount", 1)
+        };
+    }
 
-        List<GuestData> monsters = PickGuests(data, day.day, GuestData.GuestType.Monster, row.GetInt("MonsterCount", 0));
-        List<GuestData> humans = PickGuests(data, day.day, GuestData.GuestType.Human, row.GetInt("CitizenCount", 0));
+    // 아침마다 실제 포획 기록을 반영해 손님과 기사를 고른다.
+    public static void PrepareDay(GameData data, DayData day, ICollection<string> captured)
+    {
+        if (day.monsterCount <= 0 && day.citizenCount <= 0) return;
+        day.guestIds.Clear();
+        day.requiredNewsIds.Clear();
+        day.newsPool.Clear();
+        day.featuredNewsId = null;
+
+        var available = data.guests.FindAll(g => g.type == GuestData.GuestType.Monster
+            && g.minDay <= day.day && !captured.Contains(g.monsterId));
+        var articles = data.news.FindAll(n => n.category == "Required" && IsInterviewNews(n)
+            && available.Exists(g => g.monsterId == n.targetMonsterId));
+        var monsters = new List<GuestData>();
+        if (day.monsterCount > 0 && articles.Count > 0)
+        {
+            NewsData featured = articles[UnityEngine.Random.Range(0, articles.Count)];
+            GuestData fixedGuest = available.Find(g => g.monsterId == featured.targetMonsterId);
+            monsters.Add(fixedGuest);
+            day.featuredNewsId = featured.id;
+            day.requiredNewsIds.Add(featured.id);
+        }
+        else if (day.monsterCount > 0)
+            Debug.LogError($"{day.day}일차: 출연 가능한 괴물의 단서 기사가 없습니다.");
+
+        // 별도 기사가 없는 괴물을 우선 뽑아 이후 날짜의 단서 기사 대상을 남긴다.
+        var others = available.FindAll(g => !monsters.Contains(g));
+        var withoutArticle = others.FindAll(g => !data.news.Exists(n =>
+            n.category == "Required" && IsInterviewNews(n) && n.targetMonsterId == g.monsterId));
+        monsters.AddRange(PickRandom(withoutArticle, day.monsterCount - monsters.Count));
+        others.RemoveAll(g => monsters.Contains(g));
+        monsters.AddRange(PickRandom(others, day.monsterCount - monsters.Count));
+        if (monsters.Count < day.monsterCount)
+            Debug.LogError($"{day.day}일차 괴물 부족: {monsters.Count}/{day.monsterCount}");
+
+        var humans = PickGuests(data, day.day, GuestData.GuestType.Human, day.citizenCount);
         foreach (GuestData guest in monsters) day.guestIds.Add(guest.id);
         foreach (GuestData guest in humans) day.guestIds.Add(guest.id);
-
-        int newsPerMonster = row.GetInt("RequiredNewsPerMonster", 1);
         foreach (GuestData monster in monsters)
         {
-            List<NewsData> articles = data.news.FindAll(n => n.category == "Required" && n.targetMonsterId == monster.monsterId);
-            if (articles.Count < newsPerMonster) Debug.LogError($"{day.day}일차: {monster.id}의 필수 기사가 부족함");
-            foreach (NewsData news in PickRandom(articles, newsPerMonster)) day.requiredNewsIds.Add(news.id);
+            if (day.featuredNewsId != null && data.news.Exists(n =>
+                n.id == day.featuredNewsId && n.targetMonsterId == monster.monsterId)) continue;
+            var matching = data.news.FindAll(n => n.category == "Required" && n.targetMonsterId == monster.monsterId);
+            foreach (NewsData news in PickRandom(matching, day.requiredNewsPerMonster))
+                if (!day.requiredNewsIds.Contains(news.id)) day.requiredNewsIds.Add(news.id);
         }
-
         foreach (NewsData news in data.news)
             if (news.category == "Bonus") day.newsPool.Add(news.id);
-        return day;
+    }
+
+    private static bool IsInterviewNews(NewsData news)
+    {
+        return news.unlockQuestionId == "Q005" || news.unlockQuestionId == "Q006" || news.unlockQuestionId == "Q007";
     }
 
     private static List<GuestData> PickGuests(GameData data, int day, GuestData.GuestType type, int count)
@@ -229,6 +291,7 @@ public static class GameDataLoader
                 case "ScorePerformer": balance.monsterCaptureScore = score; break;
                 case "ScoreNewsBonus": balance.newsBonusScore = score; break;
                 case "PenaltyWrongCapture": balance.humanCaptureScore = -Math.Abs(score); break;
+                case "HumanCaptureLimit": balance.humanCaptureLimit = Mathf.Max(1, score); break;
                 case "PenaltyHumanReject": balance.humanRejectScore = -Math.Abs(score); break;
                 case "PenaltyLeave": balance.leftScore = -Math.Abs(score); break;
                 default: Debug.LogWarning($"Balance: 모르는 항목이라 건너뜀: {key}"); break;

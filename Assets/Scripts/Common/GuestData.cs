@@ -19,7 +19,8 @@ public class GuestData : ScriptableObject
     public bool isMaster; // Master is displayed by the tutorial scene.
     public GuestType type;
     public string guestName;      // 손님 이름. 시민은 직업
-    public string monsterId;      // 괴물 종류. 인간이면 비움
+    public string monsterId;
+    public string monsterKind;      // 괴물 종류. 인간이면 비움
     public string spriteName;     // 시민 외형 (괴물은 위장 외형)
     public string trueSpriteName; // 괴물 본모습. 인간이면 비움
     public string firstLine;      // 첫인사

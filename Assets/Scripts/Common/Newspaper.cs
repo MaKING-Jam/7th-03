@@ -13,6 +13,8 @@ public class Newspaper : MonoBehaviour
     public int Day { get; private set; }
     public GameData Data { get; private set; }
 
+    public bool IsTutorial => isTutorial;
+
     // 하루 시작 전 첫 신문이면 true, 영업 중 다시 본 거면 false
     public bool IsMorning => isWaitingFirstRead;
 
@@ -55,6 +57,7 @@ public class Newspaper : MonoBehaviour
             return;
         }
 
+        GameDataLoader.PrepareDay(gameData, dayData, GetComponent<GameFlow>().CapturedMonsterIds);
         Data = gameData;
         Day = newDay;
         todayNews = PickNews(gameData, dayData, dayData.randomNewsCount);
@@ -113,6 +116,8 @@ public class Newspaper : MonoBehaviour
         isWaitingFirstRead = false;
         GameFlow gameFlow = GetComponent<GameFlow>();
 
+        DayData dayData = Data.days.Find(d => d.day == Day);
+        gameFlow.ConfigureQuestions(Data, dayData != null ? dayData.featuredNewsId : null);
         var newIds = new List<string>();
         foreach (NewsData news in todayNews)
         {

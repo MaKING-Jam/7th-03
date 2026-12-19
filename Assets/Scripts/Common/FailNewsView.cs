@@ -36,6 +36,8 @@ public class FailNewsView : MonoBehaviour
     [SerializeField] private Sprite noPerformerPhoto;
 
     private Action onNext;
+    private Sprite desertedCircus;
+    private Sprite emptyRing;
 
     private void Awake()
     {
@@ -74,10 +76,26 @@ public class FailNewsView : MonoBehaviour
     {
         switch (reason)
         {
+            case FailReason.ExcessHumanCapture: return LoadPressPhoto(ref desertedCircus, "DesertedCircus", noAudiencePhoto);
             case FailReason.NoAudience: return noAudiencePhoto;
-            case FailReason.NoPerformer: return noPerformerPhoto;
+            case FailReason.NoPerformer: return LoadPressPhoto(ref emptyRing, "EmptyRing", noPerformerPhoto);
             default: return monsterAdmittedPhoto;
         }
+    }
+
+    private static Sprite LoadPressPhoto(ref Sprite cached, string name, Sprite fallback)
+    {
+        if (cached != null) return cached;
+        Texture2D texture = Resources.Load<Texture2D>("FailNewsArt/" + name);
+        if (texture == null) return fallback;
+        cached = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+        return cached;
+    }
+
+    private void OnDestroy()
+    {
+        if (desertedCircus != null) Destroy(desertedCircus);
+        if (emptyRing != null) Destroy(emptyRing);
     }
 
     private void Next()
@@ -87,6 +105,12 @@ public class FailNewsView : MonoBehaviour
     }
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행
+    [ContextMenu("테스트: 인간 과다 포획 뉴스")]
+    private void TestExcessCapture()
+    {
+        Show(2, FailReason.ExcessHumanCapture, null);
+    }
+
     [ContextMenu("테스트: 괴물 입장 뉴스")]
     private void TestMonster()
     {
