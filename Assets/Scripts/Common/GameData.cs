@@ -52,7 +52,16 @@ public class BalanceData
     public int monsterRejectScore = 0;    // 감점 여부 미정
     public int leftScore = -5;
 
-    public List<GradeData> grades = new List<GradeData>();
+    // 등급 기준도 임시값. 1일차를 모두 맞히면 55점
+    public List<GradeData> grades = new List<GradeData>
+    {
+        new GradeData { grade = "S", minScore = 55 },
+        new GradeData { grade = "A", minScore = 45 },
+        new GradeData { grade = "B", minScore = 35 },
+        new GradeData { grade = "C", minScore = 25 },
+        new GradeData { grade = "D", minScore = 15 },
+        new GradeData { grade = "F", minScore = 0 }
+    };
 }
 
 // 등급 기준. 예: grade = "S", minScore = 90
