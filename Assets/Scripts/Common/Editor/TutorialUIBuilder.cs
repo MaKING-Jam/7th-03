@@ -18,7 +18,7 @@ public static class TutorialUIBuilder
     private const string HumanPath = "Assets/Sprites/Master_Human.png";
     private const string MonsterPath = "Assets/Sprites/Master_Monster.png";
 
-    private const string BackgroundPath = "Assets/Sprites/TicketScene_Background.png";
+    private const string BackgroundPath = "Assets/Sprites/TicketScene_Background_Dark.png";
     private const string WindowPath = "Assets/Sprites/TicketScene_Window.png";
 
     private static readonly Color Wine = new Color32(60, 9, 10, 255);
@@ -69,14 +69,21 @@ public static class TutorialUIBuilder
         portrait.preserveAspect = true;
         Image windowImage = B.CreateImage("Window", p, Color.white, 0f, 0f, 1920f, 1080f);
         windowImage.sprite = window;
+        windowImage.color = new Color(0.85f, 0.85f, 0.85f); // 마스터가 돋보이게 살짝 어둡게
         B.Stretch(windowImage.rectTransform);
+
+        Image desk = B.CreateImage("TicketOnDesk", p, Color.white, 66f, 802f, 309f, 94f);
+        desk.sprite = B.LoadUI("ticket_flat");
+        desk.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        desk.rectTransform.anchoredPosition = new Vector2(220.5f, -849f);
+        Set(view, "ticketOnDesk", desk.rectTransform);
 
         BuildPatience(p, view);
         BuildDialogue(p, view);
         BuildQuestion(p, view);
         BuildDecision(p, view);
 
-        // 티켓은 창구 구멍 앞에 나타났다가 왼쪽으로 옮겨짐
+        // 티켓은 창구 구멍 앞에 나타났다가 왼쪽에 눕혀짐
         Image ticketImage = B.CreateImage("Ticket", p, Color.white, 0f, 0f, 224f, 83f);
         ticketImage.sprite = ticket;
         ticketImage.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -99,7 +106,6 @@ public static class TutorialUIBuilder
         Set(view, "humanSprite", human);
         Set(view, "monsterSprite", monster);
         Set(view, "ticketButton", AddButton(ticketImage));
-        view.FindProperty("ticketKeepPosition").vector2Value = new Vector2(205f, -824f);
         Set(view, "flash", flash);
         BuildNewsNote(root.transform, view);
         view.ApplyModifiedPropertiesWithoutUndo();
@@ -159,19 +165,19 @@ public static class TutorialUIBuilder
         Set(view, "patienceText", B.CreateText("Value", value.transform, B.title, "100%", 26f, B.Cream, 0f, 0f, 130f, 50f, TextAlignmentOptions.Center));
     }
 
-    // 오른쪽 액자. 위는 질문, 아래는 대화 요약
+    // 오른쪽 액자. 질문
     private static void BuildQuestion(Transform p, SerializedObject view)
     {
         Image area = B.CreateImage("QuestionPanel", p, Color.clear, 1465f, 138f, 405f, 574f);
         Transform q = area.transform;
-        B.CreateText("Title", q, B.title, "질문", 34f, Wine, 22f, 17f, 361f, 50f, TextAlignmentOptions.Center);
+        Image titlePlate = B.CreateImage("TitlePlate", q, Color.white, 132f, 12f, 141f, 54f);
+        B.SetArt(titlePlate, B.LoadUI("plate_cream", 45f));
+        B.CreateText("Title", titlePlate.transform, B.title, "질문", 30f, Wine, 0f, 0f, 141f, 54f, TextAlignmentOptions.Center);
         Button button = CenterPivot(CreateArtButton("QuestionButton", q, "평소 식사는 어떻게 하시나요?", "question_bar", 100f, Wine, 12f, 76f, 381f, 54f, 24f));
         KeepColorWhenDisabled(button);
-        B.CreateText("SummaryTitle", q, B.title, "대화 요약", 34f, Wine, 22f, 257f, 361f, 50f, TextAlignmentOptions.Center);
-        Set(view, "summaryText", B.CreateText("SummaryText", q, B.title, "", 24f, Wine, 22f, 317f, 361f, 235f, TextAlignmentOptions.TopLeft));
+
         Set(view, "questionPanel", area.gameObject);
         Set(view, "questionButton", button);
-        Set(view, "questionText", button.GetComponentInChildren<TMP_Text>());
         Set(view, "questionGroup", button.gameObject.AddComponent<CanvasGroup>());
     }
 

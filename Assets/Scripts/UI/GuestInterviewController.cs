@@ -257,7 +257,7 @@ public sealed class GuestInterviewController : MonoBehaviour
     {
         float normalizedPatience = Mathf.Clamp01(patience / 100f);
         if (patienceFill != null)
-            patienceFill.fillAmount = normalizedPatience/ 100f;
+            patienceFill.fillAmount = normalizedPatience;
         if (patiencePercentText != null)
             patiencePercentText.text = Mathf.CeilToInt(patience) + "%";
 
