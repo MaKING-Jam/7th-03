@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -29,6 +30,9 @@ public class NewspaperView : MonoBehaviour
     [SerializeField] private Button xButton;      // 영업 중 신문 닫기
     [SerializeField] private Button reopenButton; // 영업 중 오늘 신문 다시 보기
 
+    [Header("포획")]
+    [SerializeField] private float shutterSeconds = 4.2f; // GuestShutter가 내려갔다 올라오는 시간과 맞춤. 그동안 접힌 신문을 숨김
+
     private Newspaper newspaper;
     private GameFlow gameFlow;
 
@@ -52,6 +56,7 @@ public class NewspaperView : MonoBehaviour
         newspaper.Closed += Hide;
         newspaper.AvailableChanged += ShowReopenButton;
         gameFlow.DayEnded += HideAll;
+        gameFlow.ResultReported += HideBehindShutter;
     }
 
     private void ShowReopenButton(bool available)
@@ -67,7 +72,24 @@ public class NewspaperView : MonoBehaviour
             newspaper.Closed -= Hide;
             newspaper.AvailableChanged -= ShowReopenButton;
         }
-        if (gameFlow != null) gameFlow.DayEnded -= HideAll;
+        if (gameFlow == null) return;
+        gameFlow.DayEnded -= HideAll;
+        gameFlow.ResultReported -= HideBehindShutter;
+    }
+
+    // 접힌 신문은 심사 화면보다 앞에 있어서, 포획 셔터가 움직이는 동안 잠깐 숨김
+    private void HideBehindShutter(GuestResult result)
+    {
+        if (result.decision != GuestData.Decision.Capture || !gameFlow.IsDayRunning) return;
+        StopAllCoroutines();
+        StartCoroutine(HideReopenButton());
+    }
+
+    private IEnumerator HideReopenButton()
+    {
+        reopenButton.gameObject.SetActive(false);
+        yield return new WaitForSecondsRealtime(shutterSeconds);
+        if (gameFlow.IsDayRunning && !panel.activeSelf) reopenButton.gameObject.SetActive(newspaper.ShowsReopenButton);
     }
 
     private void Show(IReadOnlyList<NewsData> articles)
