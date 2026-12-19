@@ -40,6 +40,13 @@ public class Applause : MonoBehaviour
         for (int i = 0; i < hands.Count; i++) Move(i, time);
     }
 
+    // 지금 박수 치고 있는 관객의 비율 (0~1). 박수 소리 크기에 씀
+    public float GetClappingRatio(float time)
+    {
+        if (hands.Count == 0) return 0f;
+        return (float)hands.FindAll(h => time > h.appearSeconds).Count / hands.Count;
+    }
+
     private void Move(int i, float time)
     {
         Hands hand = hands[i];

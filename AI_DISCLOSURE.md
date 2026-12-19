@@ -27,3 +27,6 @@ ADMIT ONE 팀은 기획과 연출을 함께 정하고, 제작 과정에서 생�
 | Song Myung | The SongMyung Project Authors | https://fonts.google.com/specimen/Song+Myung | SIL OFL 1.1 | 제목, 버튼 글자 |
 | Warehouse Shutter Door Pulled Shut | Jochi SFX | Uppbeat, https://uppbeat.io/sfx/warehouse-shutter-door-pulled-shut/6599/21859 | Uppbeat 무료 이용 | 셔터 효과음 |
 | 사람 발자국 효과음 | 블로그 운영자 라일락 | 무료 소리 창고, https://pgtd.tistory.com/149 | 무료 공개 (저작자 표시) | 손님 발소리 |
+| Dark Carnival | Machine | https://opengameart.org/content/dark-carnival | CC BY 3.0 | 백스테이지와 공연 음악 |
+| 100 applause | leo153 | https://freesound.org/people/leo153/sounds/338259/ | CC0 1.0 | 공연 중 관객 박수 (크기 조절) |
+| Rustling a newspaper | freesound_community | Pixabay | Pixabay Content License | 아침 신문 소리 (일부만 잘라 씀) |

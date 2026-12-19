@@ -112,6 +112,7 @@ public class BackstageView : MonoBehaviour
         messageText.text = count == 1 ? onlyOneMessage : chooseMessage;
         Refresh();
         panel.SetActive(true);
+        StageSound.PlayMusic(); // 공연이 끝날 때까지 이어짐
 
         Newspaper newspaper = backstage.GetComponent<Newspaper>();
         if (newspaper != null) newspaper.HideReopenButton(); // 창구에 놓인 신문이 괴물을 가리지 않게 함

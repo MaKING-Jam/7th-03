@@ -27,6 +27,12 @@ public static class GameAudio
         source.Play();
     }
 
+    public static void PlayNewspaper(AudioSource source)
+    {
+        AudioClip clip = Resources.Load<AudioClip>("Audio/newspaper_rustle");
+        if (source != null && clip != null) source.PlayOneShot(clip, StageSound.SfxSetting);
+    }
+
     public static void PlayStep(AudioSource source)
     {
         if (source == null) return;
