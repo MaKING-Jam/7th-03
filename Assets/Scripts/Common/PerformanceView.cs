@@ -99,8 +99,10 @@ public class PerformanceView : MonoBehaviour
         if (newspaper != null) newspaper.HideReopenButton(); // 창구에 놓인 신문이 무대를 가리지 않게 함
 
         panel.SetActive(true);
+        StageSound.PlayPerformanceMusic();
         for (float time = 0f; time < totalSeconds; time += Time.deltaTime)
         {
+            StageSound.SetPerformanceFade((totalSeconds - time) / Mathf.Max(0.8f, fadeSeconds));
             bool isFirst = (int)(time / switchSeconds) % 2 == 0;
             actImage.sprite = isFirst ? act.first : act.second;
             if (spotlight != null) MoveSpotlight(act, isFirst, time);

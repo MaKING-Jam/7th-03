@@ -18,7 +18,7 @@ public class GameFlow : MonoBehaviour
     public HashSet<string> CapturedMonsterIds { get; } = new HashSet<string>();
     public List<QuestionData> ActiveQuestions { get; private set; } = new List<QuestionData>();
 
-    public void ConfigureQuestions(GameData data, string featuredNewsId)
+    public void ConfigureQuestions(GameData data)
     {
         ActiveQuestions = new List<QuestionData>();
         string[] basicIds = { "Q001", "Q002", "Q003", "Q004" };
@@ -28,21 +28,23 @@ public class GameFlow : MonoBehaviour
             if (question == null)
             {
                 Debug.LogError("기본 질문을 찾을 수 없습니다: " + id);
-                return; // 신문 질문이 기본 질문 자리를 차지하지 않도록 한다.
+                return;
             }
             ActiveQuestions.Add(question);
         }
-        NewsData article = data.news.Find(n => n.id == featuredNewsId);
-        if (article == null || string.IsNullOrEmpty(article.unlockQuestionId))
-        {
-            Debug.LogWarning("오늘의 기사 질문이 연결되지 않았습니다: " + featuredNewsId);
-            return;
-        }
-        QuestionData extra = data.questions.Find(q => q.id == article.unlockQuestionId);
-        if (extra != null && !ActiveQuestions.Exists(q => q.id == extra.id))
-            ActiveQuestions.Add(extra);
-    }
 
+        // 이전 날짜에 해금한 질문도 유지한다.
+        var unlocked = new List<string>(UnlockedQuestionIds);
+        unlocked.Sort(StringComparer.Ordinal);
+        foreach (string id in unlocked)
+        {
+            QuestionData question = data.questions.Find(q => q.id == id);
+            if (question != null && !ActiveQuestions.Exists(q => q.id == id))
+                ActiveQuestions.Add(question);
+            else if (question == null)
+                Debug.LogWarning("신문 질문을 찾을 수 없습니다: " + id);
+        }
+    }
     public bool IsDayRunning { get; private set; }
 
     // 신문으로 열린 질문 id. 다음 날에도 유지됨

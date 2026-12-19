@@ -181,7 +181,7 @@ public static class GameDataLoader
     }
 
     // 아침마다 실제 포획 기록을 반영해 손님과 기사를 고른다.
-    public static void PrepareDay(GameData data, DayData day, ICollection<string> captured)
+    public static void PrepareDay(GameData data, DayData day, ICollection<string> captured, ICollection<string> unlockedQuestions)
     {
         if (day.monsterCount <= 0 && day.citizenCount <= 0) return;
         day.guestIds.Clear();
@@ -192,7 +192,8 @@ public static class GameDataLoader
         var available = data.guests.FindAll(g => g.type == GuestData.GuestType.Monster
             && g.minDay <= day.day && !captured.Contains(g.monsterId));
         var articles = data.news.FindAll(n => n.category == "Required" && IsInterviewNews(n)
-            && available.Exists(g => g.monsterId == n.targetMonsterId));
+            && available.Exists(g => g.monsterId == n.targetMonsterId)
+            && (unlockedQuestions == null || !unlockedQuestions.Contains(n.unlockQuestionId)));
         var monsters = new List<GuestData>();
         if (day.monsterCount > 0 && articles.Count > 0)
         {

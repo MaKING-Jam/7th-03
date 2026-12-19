@@ -80,7 +80,7 @@ public class GameSession : MonoBehaviour
     public void GoNext()
     {
         if (HasEnded || settlement.Last == null || IsBusy) return;
-        GameManager.ShowChapterContinue(AdvanceChapter);
+        if (!GameManager.FadeAction(AdvanceChapter)) isGoingNext = true;
     }
 
     private void AdvanceChapter()

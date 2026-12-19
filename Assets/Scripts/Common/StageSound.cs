@@ -1,28 +1,28 @@
 using UnityEngine;
 
-// 백스테이지가 열릴 때부터 공연이 끝날 때까지 이어지는 음악과, 공연 중 관객 박수
-// 씬에 놓지 않아도 게임이 켜질 때 저절로 생김
+// 백스테이지 음악, 공연 음악과 관객 박수를 부드럽게 전환한다.
 public class StageSound : MonoBehaviour
 {
     private const string MusicPath = "Audio/stage_music";
     private const string ClapPath = "Audio/stage_applause";
-
-    // 설정이 최대일 때의 크기
     private const float MusicVolume = 0.5f;
     private const float ClapVolume = 1f;
     private const float FadeSeconds = 0.8f;
 
     private static StageSound instance;
-
     private AudioSource music;
+    private AudioSource performanceMusic;
     private AudioSource claps;
     private float musicLevel;
+    private float performanceLevel;
     private float clapLevel;
     private float musicTarget;
+    private float performanceTarget;
     private float clapTarget;
+    private bool performanceActive;
 
-    // 백스테이지와 공연 중이면 true. 이때 다른 배경음악은 멈춰야 겹치지 않음
-    public static bool IsPlaying => instance != null && instance.musicTarget > 0f;
+    public static bool IsPlaying => instance != null &&
+        (instance.musicTarget > 0f || instance.performanceActive);
 
     private static float BgmSetting => AudioManager.Instance != null ? AudioManager.Instance.BGMVolume : PlayerPrefs.GetFloat("BGMVolume", 1f);
     public static float SfxSetting => AudioManager.Instance != null ? AudioManager.Instance.SFXVolume : PlayerPrefs.GetFloat("SFXVolume", 1f);
@@ -38,18 +38,22 @@ public class StageSound : MonoBehaviour
 
     private void Awake()
     {
-        music = AddSource(MusicPath, true);
-        claps = AddSource(ClapPath, false);
+        music = AddSource(Resources.Load<AudioClip>(MusicPath), true);
+        performanceMusic = AddSource(AudioManager.CircusMusic, true);
+        claps = AddSource(Resources.Load<AudioClip>(ClapPath), false);
+        if (music.clip == null) Debug.LogError("백스테이지 음악을 찾을 수 없습니다.");
+        if (performanceMusic.clip == null) Debug.LogWarning("MusicLibrary의 Circus Music이 비어 있습니다.");
+        if (claps.clip == null) Debug.LogError("공연 박수 소리를 찾을 수 없습니다.");
     }
 
-    private AudioSource AddSource(string path, bool loop)
+    private AudioSource AddSource(AudioClip clip, bool loop)
     {
         AudioSource source = gameObject.AddComponent<AudioSource>();
-        source.clip = Resources.Load<AudioClip>(path);
+        source.clip = clip;
         source.loop = loop;
         source.playOnAwake = false;
+        source.spatialBlend = 0f;
         source.volume = 0f;
-        if (source.clip == null) Debug.LogError($"소리 파일을 찾을 수 없음: Resources/{path}");
         return source;
     }
 
@@ -57,6 +61,7 @@ public class StageSound : MonoBehaviour
     {
         float step = Time.unscaledDeltaTime / FadeSeconds;
         musicLevel = Fade(music, musicLevel, musicTarget, step, BgmSetting);
+        performanceLevel = Fade(performanceMusic, performanceLevel, performanceTarget, step, BgmSetting);
         clapLevel = Fade(claps, clapLevel, clapTarget, step, SfxSetting);
     }
 
@@ -68,19 +73,42 @@ public class StageSound : MonoBehaviour
         return level;
     }
 
-    // 백스테이지가 열릴 때. 이미 나오는 중이면 그대로 이어짐
     public static void PlayMusic()
     {
         if (instance == null) return;
+        instance.performanceActive = false;
+        instance.performanceTarget = 0f;
         instance.musicTarget = MusicVolume;
-        if (!instance.music.isPlaying) instance.music.Play();
+        if (!instance.music.isPlaying && instance.music.clip != null) instance.music.Play();
     }
 
-    // amount는 박수 치는 관객의 비율. 0이면 아직 없음, 1이면 모두 침
+    public static void PlayPerformanceMusic()
+    {
+        if (instance == null) return;
+        instance.performanceActive = true;
+        if (instance.performanceMusic.clip == null)
+        {
+            instance.musicTarget = MusicVolume;
+            if (!instance.music.isPlaying && instance.music.clip != null) instance.music.Play();
+            return;
+        }
+        instance.musicTarget = 0f;
+        instance.performanceTarget = MusicVolume;
+        if (!instance.performanceMusic.isPlaying) instance.performanceMusic.Play();
+    }
+
+    public static void SetPerformanceFade(float amount)
+    {
+        if (instance == null || !instance.performanceActive) return;
+        float target = MusicVolume * Mathf.Clamp01(amount);
+        if (instance.performanceMusic.clip != null) instance.performanceTarget = target;
+        else instance.musicTarget = target;
+    }
+
     public static void SetClaps(float amount)
     {
         if (instance == null) return;
-        if (amount > 0f && instance.clapTarget <= 0f)
+        if (amount > 0f && instance.clapTarget <= 0f && instance.claps.clip != null)
         {
             instance.claps.Stop();
             instance.claps.Play();
@@ -88,11 +116,12 @@ public class StageSound : MonoBehaviour
         instance.clapTarget = amount > 0f ? ClapVolume * Mathf.Lerp(0.25f, 1f, amount) : 0f;
     }
 
-    // 공연이 끝나면 둘 다 서서히 작아짐
     public static void End()
     {
         if (instance == null) return;
+        instance.performanceActive = false;
         instance.musicTarget = 0f;
+        instance.performanceTarget = 0f;
         instance.clapTarget = 0f;
     }
 }

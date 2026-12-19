@@ -17,3 +17,4 @@ MonoBehaviour:
   mixer: {fileID: 24100000, guid: 768ab6b0b87d4d54fb371a01eadbdf06, type: 2}
   badEnding: {fileID: 8300000, guid: 0ed901e816cd4e0439edc18a79362279, type: 3}
   scoreResult: {fileID: 8300000, guid: a63181592c4bd6a47b0dea7b9b15ff95, type: 3}
+  circusMusic: {fileID: 8300000, guid: 45a4d70779f54a7ba7d7fd0da4a33e64, type: 3}
