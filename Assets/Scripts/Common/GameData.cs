@@ -20,7 +20,8 @@ public class NewsData
     public string guide;           // 오늘의 판별 지침에 들어갈 글. 없으면 비움
     public string unlockQuestionId; // 이 기사로 열리는 질문. 없으면 비움
     public string bonusMonsterId;   // 공연에 올리면 추가 점수를 주는 괴물. 없으면 비움
-    public string category;
+    public string category;        // Required: 괴물 단서 기사, Bonus: 랜덤 기사
+    public string targetMonsterId; // 단서가 가리키는 괴물. 없으면 비움
 }
 
 // 하루 구성
@@ -31,6 +32,7 @@ public class DayData
     public List<string> guestIds = new List<string>();
     public List<string> requiredNewsIds = new List<string>(); // 반드시 나오는 기사
     public List<string> newsPool = new List<string>();        // 랜덤으로 뽑을 기사 후보
+    public int randomNewsCount = 1; // 후보에서 뽑을 기사 수
 }
 
 // 숫자 조절용. 점수는 모두 임시값이고 규칙이 정해지면 바꿈

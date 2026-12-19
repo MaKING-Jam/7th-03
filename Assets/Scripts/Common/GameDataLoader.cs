@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+// Resources/AdmitOneData의 CSV를 읽어서 GameData로 만듦
+// 내용은 CSV만 바꾸면 되고, 첫 줄의 칸 이름과 파일 이름은 바꾸면 안 됨
+// 괴물과 시민을 랜덤으로 뽑으므로 새 게임을 시작할 때마다 한 번 불러야 함
+public static class GameDataLoader
+{
+    private const string Folder = "AdmitOneData/";
+
+    public static GameData Load()
+    {
+        var data = new GameData { balance = LoadBalance() };
+
+        foreach (Row row in Read("Questions"))
+            data.questions.Add(new QuestionData
+            {
+                id = row.Get("QuestionID"),
+                text = row.Get("Text"),
+                isDefault = row.Get("IsDefault").ToUpperInvariant() == "TRUE"
+            });
+
+        foreach (Row row in Read("Guests")) data.guests.Add(CreateGuest(row));
+
+        foreach (Row row in Read("Dialogues"))
+        {
+            GuestData guest = data.guests.Find(g => g.id == row.Get("GuestID"));
+            if (guest == null) Debug.LogError($"Dialogues: 손님 id를 찾을 수 없음: {row.Get("GuestID")}");
+            else if (!data.questions.Exists(q => q.id == row.Get("QuestionID"))) Debug.LogError($"Dialogues: 질문 id를 찾을 수 없음: {row.Get("QuestionID")}");
+            else guest.dialogues.Add(new DialogueData { questionId = row.Get("QuestionID"), answer = row.Get("Answer"), clueType = row.Get("ClueType") });
+        }
+
+        foreach (Row row in Read("Newspapers")) data.news.Add(CreateNews(row, data));
+        foreach (Row row in Read("Days")) data.days.Add(CreateDay(row, data));
+        return data;
+    }
+
+    private static GuestData CreateGuest(Row row)
+    {
+        GuestData guest = ScriptableObject.CreateInstance<GuestData>();
+        guest.name = row.Get("GuestID");
+        guest.id = row.Get("GuestID");
+        guest.type = row.Get("Truth") == "Monster" ? GuestData.GuestType.Monster : GuestData.GuestType.Human;
+        guest.guestName = row.Get("Name");
+        guest.monsterId = row.Get("MonsterID");
+        guest.minDay = row.GetInt("MinDay", 1);
+        guest.spriteName = row.Get("DisguiseSpriteID");
+        guest.trueSpriteName = row.Get("TrueSpriteID");
+        guest.revealType = row.Get("RevealType") == "Special" ? GuestData.RevealType.Special : GuestData.RevealType.Normal;
+        guest.firstLine = row.Get("Intro");
+        guest.warningLine = row.Get("Warning");
+        guest.exitLine = row.Get("Exit");
+        guest.revealLine = row.Get("RevealLine");
+        guest.defaultAnswer = row.Get("DefaultAnswer");
+        return guest;
+    }
+
+    private static NewsData CreateNews(Row row, GameData data)
+    {
+        var news = new NewsData
+        {
+            id = row.Get("NewsID"),
+            category = row.Get("Category"),
+            targetMonsterId = row.Get("TargetMonsterID"),
+            title = row.Get("Headline"),
+            articleText = row.Get("ArticleText"),
+            unlockQuestionId = row.Get("UnlockQuestionID"),
+            bonusMonsterId = row.Get("BonusMonsterID"),
+            guide = row.Get("Guide") // 아직 CSV에 없는 칸. 추가하면 자동으로 읽음
+        };
+        if (news.unlockQuestionId == "") return news;
+
+        QuestionData question = data.questions.Find(q => q.id == news.unlockQuestionId);
+        if (question == null) Debug.LogError($"Newspapers: 질문 id를 찾을 수 없음: {news.unlockQuestionId}");
+        else if (news.guide == "") news.guide = $"수상한 손님에게 이렇게 물어볼 것.\n“{question.text}”";
+        return news;
+    }
+
+    // 그날의 괴물과 시민을 정해진 수만큼 겹치지 않게 뽑고, 뽑힌 괴물의 기사를 필수 기사로 넣음
+    private static DayData CreateDay(Row row, GameData data)
+    {
+        var day = new DayData { day = row.GetInt("DayID", 0), randomNewsCount = row.GetInt("BonusNewsCount", 1) };
+
+        List<GuestData> monsters = PickGuests(data, day.day, GuestData.GuestType.Monster, row.GetInt("MonsterCount", 0));
+        List<GuestData> humans = PickGuests(data, day.day, GuestData.GuestType.Human, row.GetInt("CitizenCount", 0));
+        foreach (GuestData guest in monsters) day.guestIds.Add(guest.id);
+        foreach (GuestData guest in humans) day.guestIds.Add(guest.id);
+
+        int newsPerMonster = row.GetInt("RequiredNewsPerMonster", 1);
+        foreach (GuestData monster in monsters)
+        {
+            List<NewsData> articles = data.news.FindAll(n => n.category == "Required" && n.targetMonsterId == monster.monsterId);
+            if (articles.Count < newsPerMonster) Debug.LogError($"{day.day}일차: {monster.id}의 필수 기사가 부족함");
+            foreach (NewsData news in PickRandom(articles, newsPerMonster)) day.requiredNewsIds.Add(news.id);
+        }
+
+        foreach (NewsData news in data.news)
+            if (news.category == "Bonus") day.newsPool.Add(news.id);
+        return day;
+    }
+
+    private static List<GuestData> PickGuests(GameData data, int day, GuestData.GuestType type, int count)
+    {
+        List<GuestData> candidates = data.guests.FindAll(g => g.type == type && g.minDay <= day);
+        if (candidates.Count < count) Debug.LogError($"{day}일차: 뽑을 손님이 부족함 ({type} {count}명 필요, {candidates.Count}명 있음)");
+        return PickRandom(candidates, count);
+    }
+
+    private static List<T> PickRandom<T>(List<T> source, int count)
+    {
+        var pool = new List<T>(source);
+        var result = new List<T>();
+        while (pool.Count > 0 && result.Count < count)
+        {
+            int index = UnityEngine.Random.Range(0, pool.Count);
+            result.Add(pool[index]);
+            pool.RemoveAt(index);
+        }
+        return result;
+    }
+
+    // 빈칸은 BalanceData의 임시값을 그대로 씀. 감점은 양수로 적어도 음수로 바꿈
+    private static BalanceData LoadBalance()
+    {
+        var balance = new BalanceData();
+        foreach (Row row in Read("Balance"))
+        {
+            string value = row.Get("Value");
+            if (value == "") continue;
+
+            string key = row.Get("Key");
+            if (key == "GradeThresholds")
+            {
+                SetGrades(balance, value);
+                continue;
+            }
+
+            if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number))
+            {
+                Debug.LogError($"Balance: {key}의 값이 숫자가 아님: {value}");
+                continue;
+            }
+
+            int score = Mathf.RoundToInt(number);
+            switch (key)
+            {
+                case "PatienceStart": balance.startPatience = number; break;
+                case "TimeDecayPerSec": balance.timeDecay = number; break;
+                case "QuestionCost": balance.questionCost = number; break;
+                case "WarningThreshold": balance.warningThreshold = number; break;
+                case "ScoreAudience": balance.humanAdmitScore = score; break;
+                case "ScorePerformer": balance.monsterCaptureScore = score; break;
+                case "ScoreNewsBonus": balance.newsBonusScore = score; break;
+                case "PenaltyWrongCapture": balance.humanCaptureScore = -Math.Abs(score); break;
+                case "PenaltyHumanReject": balance.humanRejectScore = -Math.Abs(score); break;
+                case "PenaltyLeave": balance.leftScore = -Math.Abs(score); break;
+                default: Debug.LogWarning($"Balance: 모르는 항목이라 건너뜀: {key}"); break;
+            }
+        }
+        return balance;
+    }
+
+    // 낮은 등급부터 ; 로 구분한 기준 점수 6개. 예: 0;15;25;35;45;55
+    private static void SetGrades(BalanceData balance, string value)
+    {
+        string[] names = { "F", "D", "C", "B", "A", "S" };
+        string[] parts = value.Split(';');
+        var grades = new List<GradeData>();
+        foreach (string part in parts)
+            if (int.TryParse(part.Trim(), out int score) && grades.Count < names.Length)
+                grades.Add(new GradeData { grade = names[grades.Count], minScore = score });
+
+        if (parts.Length == names.Length && grades.Count == names.Length) balance.grades = grades;
+        else Debug.LogWarning($"Balance: 등급 기준은 F, D, C, B, A, S 순서로 숫자 6개여야 함. 임시값을 사용함: {value}");
+    }
+
+    private static List<Row> Read(string fileName)
+    {
+        var asset = Resources.Load<TextAsset>(Folder + fileName);
+        if (asset == null)
+        {
+            Debug.LogError($"CSV 파일을 찾을 수 없음: Resources/{Folder}{fileName}.csv");
+            return new List<Row>();
+        }
+        return ParseRows(asset.text);
+    }
+
+    private static List<Row> ParseRows(string text)
+    {
+        var rows = new List<Row>();
+        List<List<string>> lines = ParseCsv(text.TrimStart('\uFEFF'));
+        if (lines.Count == 0) return rows;
+
+        for (int i = 1; i < lines.Count; i++)
+        {
+            var row = new Row();
+            bool hasValue = false;
+            for (int c = 0; c < lines[0].Count; c++)
+            {
+                string value = c < lines[i].Count ? lines[i][c].Trim() : "";
+                row.values[lines[0][c].Trim()] = value;
+                if (value != "") hasValue = true;
+            }
+            if (hasValue) rows.Add(row);
+        }
+        return rows;
+    }
+
+    // 따옴표로 묶인 칸 안의 쉼표, 줄바꿈, 겹따옴표까지 처리
+    private static List<List<string>> ParseCsv(string text)
+    {
+        var lines = new List<List<string>>();
+        var line = new List<string>();
+        var cell = new StringBuilder();
+        bool inQuotes = false;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (inQuotes)
+            {
+                if (c != '"') cell.Append(c);
+                else if (i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
+                else inQuotes = false;
+            }
+            else if (c == '"') inQuotes = true;
+            else if (c == ',') { line.Add(cell.ToString()); cell.Clear(); }
+            else if (c == '\n') { line.Add(cell.ToString()); cell.Clear(); lines.Add(line); line = new List<string>(); }
+            else if (c != '\r') cell.Append(c);
+        }
+        if (cell.Length > 0 || line.Count > 0) { line.Add(cell.ToString()); lines.Add(line); }
+        return lines;
+    }
+
+    private class Row
+    {
+        public readonly Dictionary<string, string> values = new Dictionary<string, string>();
+
+        public string Get(string column)
+        {
+            return values.TryGetValue(column, out string value) ? value : "";
+        }
+
+        public int GetInt(string column, int defaultValue)
+        {
+            return int.TryParse(Get(column), out int number) ? number : defaultValue;
+        }
+    }
+}
