@@ -4,12 +4,12 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Resources/AdmitOneData의 CSV를 읽어서 GameData로 만듦
+// Resources/CSV의 CSV를 읽어서 GameData로 만듦
 // 내용은 CSV만 바꾸면 되고, 첫 줄의 칸 이름과 파일 이름은 바꾸면 안 됨
 // 괴물과 시민을 랜덤으로 뽑으므로 새 게임을 시작할 때마다 한 번 불러야 함
 public static class GameDataLoader
 {
-    private const string Folder = "AdmitOneData/";
+    private const string Folder = "CSV/";
 
     public static GameData Load()
     {
