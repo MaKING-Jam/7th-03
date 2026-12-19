@@ -13,9 +13,9 @@ using T = TutorialUIBuilder;
 public static class FailNewsUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/FailNewsUI.prefab";
-    private const string PaperPath = "Assets/Sprites/newspaper_dark.png"; // 검게 그을린 신문. 마스터 그림도 들어 있음
-    private static readonly Color Light = new Color32(222, 208, 192, 255);
-    private static readonly Color Blood = new Color32(206, 40, 38, 255);
+    private const string PaperPath = "Assets/Sprites/newspaper_dark.png"; // 빛바래고 그을린 신문. 마스터 그림도 들어 있음
+    private static readonly Color Ink = new Color32(34, 12, 11, 255);
+    private static readonly Color Blood = new Color32(122, 14, 16, 255);
 
     [MenuItem("ADMIT ONE/실패 뉴스 화면 만들기")]
     private static void Build()
@@ -62,15 +62,15 @@ public static class FailNewsUIBuilder
         rect.localScale = Vector3.one * NewspaperView.PaperScale;
         Transform sheet = sheetImage.transform;
 
-        B.CreateText("Title", sheet, B.title, "한밤의 전령", 104f, Light, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center);
-        Set(view, "dayText", B.CreateText("DayText", sheet, B.title, "18XX년 10월 13일", 32f, Light, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
-        Set(view, "headlineText", B.CreateText("HeadlineText", sheet, B.title, "기사 제목", 62f, Blood, 60f, 230f, 1160f, 98f, TextAlignmentOptions.Left));
-        Set(view, "articleText", B.CreateText("ArticleText", sheet, B.body, "기사 내용", 36f, Light, 64f, 868f, 1156f, 165f, TextAlignmentOptions.TopLeft));
+        B.CreateText("EndingText", sheet, B.title, "배드엔딩", 32f, Blood, 1356f, 164f, 500f, 46f, TextAlignmentOptions.Right);
+        Set(view, "dayText", B.CreateText("DayText", sheet, B.title, "18XX년 10월 13일", 32f, Ink, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
+        Set(view, "headlineText", B.CreateText("HeadlineText", sheet, B.title, "기사 제목", 100f, Blood, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center));
+        Set(view, "articleText", B.CreateText("ArticleText", sheet, B.body, "기사 내용", 40f, Ink, 64f, 820f, 1156f, 212f, TextAlignmentOptions.TopLeft));
         B.CreateText("MasterTitle", sheet, B.title, "마스터의 한마디", 48f, Blood, 1290f, 256f, 552f, 68f, TextAlignmentOptions.Center);
-        Set(view, "masterText", B.CreateText("MasterText", sheet, B.title, "마스터의 한마디", 36f, Light, 1296f, 338f, 540f, 235f, TextAlignmentOptions.Top));
+        Set(view, "masterText", B.CreateText("MasterText", sheet, B.title, "마스터의 한마디", 36f, Ink, 1296f, 338f, 540f, 235f, TextAlignmentOptions.Top));
 
         // 사진 칸. 칸보다 큰 사진은 잘려서 보임
-        Image frame = B.CreateImage("PhotoFrame", sheet, Color.white, 60f, 342f, 1158f, 510f);
+        Image frame = B.CreateImage("PhotoFrame", sheet, Color.white, 60f, 240f, 1158f, 556f);
         frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         Image photo = B.CreateImage("Photo", frame.transform, Color.white, 0f, 0f, 100f, 100f);
         photo.rectTransform.anchorMin = photo.rectTransform.anchorMax = photo.rectTransform.pivot = new Vector2(0.5f, 0.5f);

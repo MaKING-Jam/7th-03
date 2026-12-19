@@ -675,6 +675,15 @@ MonoBehaviour:
   - monsterId: M_HARRY
     first: {fileID: 21300000, guid: 92d0c21a8539943eaa7cab25643bb6dc, type: 3}
     second: {fileID: 21300000, guid: 6c093ba3e104f40c3bd79239b8a32fdd, type: 3}
+  - monsterId: M_MARGO
+    first: {fileID: 21300000, guid: 3bd03fcd830a47eaa0b4215cffbe3433, type: 3}
+    second: {fileID: 21300000, guid: 82f87f20b60540d4be9b9e162dd69a77, type: 3}
+  - monsterId: M_JACK
+    first: {fileID: 21300000, guid: 61b5d65a89bd4e12a4b7d2ad395b23f9, type: 3}
+    second: {fileID: 21300000, guid: 51cc0943af994f00987ca20ad40858f0, type: 3}
+  - monsterId: M_ROSALIN
+    first: {fileID: 21300000, guid: a08d89596cb64419aebb982c3d590f76, type: 3}
+    second: {fileID: 21300000, guid: 8c6d161c98b24400a4537786aaac061b, type: 3}
   spotlight: {fileID: 3675861939218282059}
   spots:
   - act: {fileID: 21300000, guid: 3db8767f76034412b971ddfbd4fde8b6, type: 3}
@@ -689,6 +698,18 @@ MonoBehaviour:
     x: 950
   - act: {fileID: 21300000, guid: 6c093ba3e104f40c3bd79239b8a32fdd, type: 3}
     x: 955
+  - act: {fileID: 21300000, guid: 3bd03fcd830a47eaa0b4215cffbe3433, type: 3}
+    x: 1140
+  - act: {fileID: 21300000, guid: 82f87f20b60540d4be9b9e162dd69a77, type: 3}
+    x: 850
+  - act: {fileID: 21300000, guid: 61b5d65a89bd4e12a4b7d2ad395b23f9, type: 3}
+    x: 1080
+  - act: {fileID: 21300000, guid: 51cc0943af994f00987ca20ad40858f0, type: 3}
+    x: 990
+  - act: {fileID: 21300000, guid: a08d89596cb64419aebb982c3d590f76, type: 3}
+    x: 960
+  - act: {fileID: 21300000, guid: 8c6d161c98b24400a4537786aaac061b, type: 3}
+    x: 960
   spotMoveSeconds: 0.25
   totalSeconds: 10
   switchSeconds: 2.5

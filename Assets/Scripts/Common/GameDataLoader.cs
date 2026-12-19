@@ -288,7 +288,6 @@ public static class GameDataLoader
                 case "ScorePerformer": balance.monsterCaptureScore = score; break;
                 case "ScoreNewsBonus": balance.newsBonusScore = score; break;
                 case "PenaltyWrongCapture": balance.humanCaptureScore = -Math.Abs(score); break;
-                case "HumanCaptureLimit": balance.humanCaptureLimit = Mathf.Max(1, score); break;
                 case "PenaltyHumanReject": balance.humanRejectScore = -Math.Abs(score); break;
                 case "PenaltyLeave": balance.leftScore = -Math.Abs(score); break;
                 default: Debug.LogWarning($"Balance: 모르는 항목이라 건너뜀: {key}"); break;

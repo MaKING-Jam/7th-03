@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,8 +14,6 @@ public class FailNews
 public class FailNewsView : MonoBehaviour
 {
     private const string TitleScene = "TitleScene";
-    private const float WaitSeconds = 1.5f; // 마스터의 한마디가 나오기까지
-    private const float FadeSeconds = 2f;   // 서서히 떠오르는 시간
 
     [SerializeField] private GameObject panel;
     [SerializeField] private Button titleButton;
@@ -33,8 +30,6 @@ public class FailNewsView : MonoBehaviour
     [SerializeField] private Sprite noAudiencePhoto;
     [SerializeField] private Sprite noPerformerPhoto;
 
-    private Sprite desertedCircus; // 시민을 너무 많이 포획했을 때 쓰는 사진
-
     private void Awake()
     {
         panel.SetActive(false);
@@ -50,24 +45,6 @@ public class FailNewsView : MonoBehaviour
         masterText.text = news.masterWords;
         panel.SetActive(true);
         ShowPhoto(GetPhoto(reason));
-        StartCoroutine(Reveal());
-    }
-
-    // 기사를 먼저 읽게 한 다음, 마스터의 한마디가 천천히 떠오르고 버튼이 나옴
-    private IEnumerator Reveal()
-    {
-        masterText.alpha = 0f;
-        titleButton.gameObject.SetActive(false);
-        while (GameManager.IsTransitioning) yield return null;
-        yield return new WaitForSecondsRealtime(WaitSeconds);
-
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / FadeSeconds)
-        {
-            masterText.alpha = t;
-            yield return null;
-        }
-        masterText.alpha = 1f;
-        titleButton.gameObject.SetActive(true);
     }
 
     // 사진 비율이 달라도 칸을 꽉 채우고, 넘치는 부분은 잘림
@@ -86,25 +63,10 @@ public class FailNewsView : MonoBehaviour
     {
         switch (reason)
         {
-            case FailReason.ExcessHumanCapture: return LoadPressPhoto(ref desertedCircus, "DesertedCircus", noAudiencePhoto);
             case FailReason.NoAudience: return noAudiencePhoto;
             case FailReason.NoPerformer: return noPerformerPhoto;
             default: return monsterAdmittedPhoto;
         }
-    }
-
-    private static Sprite LoadPressPhoto(ref Sprite cached, string name, Sprite fallback)
-    {
-        if (cached != null) return cached;
-        Texture2D texture = Resources.Load<Texture2D>("FailNewsArt/" + name);
-        if (texture == null) return fallback;
-        cached = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
-        return cached;
-    }
-
-    private void OnDestroy()
-    {
-        if (desertedCircus != null) Destroy(desertedCircus);
     }
 
     private void GoTitle()
@@ -113,12 +75,6 @@ public class FailNewsView : MonoBehaviour
     }
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행
-    [ContextMenu("테스트: 인간 과다 포획 뉴스")]
-    private void TestExcessCapture()
-    {
-        Show(2, FailReason.ExcessHumanCapture);
-    }
-
     [ContextMenu("테스트: 괴물 입장 뉴스")]
     private void TestMonster()
     {

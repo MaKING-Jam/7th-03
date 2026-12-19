@@ -25,17 +25,14 @@ public class NewspaperView : MonoBehaviour
     [SerializeField] private Button xButton;      // 영업 중 신문 닫기
     [SerializeField] private Button reopenButton; // 영업 중 오늘 신문 다시 보기
 
-    // 포획 셔터(GuestShutter)가 내려갔다 올라오는 시간. 씬이나 프리팹에 옛날 값이 남지 않게 코드에 고정함
-    private const float ShutterSeconds = 4.2f;
-
     public const float PaperScale = 0.84f; // 신문 크기. 1이면 화면을 꽉 채움. 실패 뉴스 화면을 만들 때도 씀
-
-    public Transform ReopenButton => reopenButton.transform; // 튜토리얼에서 눌러야 할 때 움직이게 함
 
     private const int FirstDate = 13; // 1일차가 10월 13일. 하루 지날 때마다 1씩 늘어남
 
     private Newspaper newspaper;
     private GameFlow gameFlow;
+    private GuestQueueController guestQueue;
+    private string masterNote; // 튜토리얼에서 광고 대신 보여 줄 마스터의 말. 없으면 null
     private float hoverTime; // 신문에 마우스를 올리고 있던 시간
 
     private void Awake()
@@ -50,6 +47,7 @@ public class NewspaperView : MonoBehaviour
             return;
         }
         gameFlow = newspaper.GetComponent<GameFlow>();
+        guestQueue = FindObjectOfType<GuestQueueController>();
 
         paperButton.onClick.AddListener(newspaper.Close);
         xButton.onClick.AddListener(newspaper.Close);
@@ -102,7 +100,8 @@ public class NewspaperView : MonoBehaviour
     private IEnumerator HideReopenButton()
     {
         reopenButton.gameObject.SetActive(false);
-        yield return new WaitForSecondsRealtime(ShutterSeconds);
+        yield return null;
+        while (guestQueue != null && guestQueue.IsShutterMoving) yield return null;
         if (gameFlow.IsDayRunning && !panel.activeSelf) reopenButton.gameObject.SetActive(newspaper.ShowsReopenButton);
     }
 
@@ -149,6 +148,21 @@ public class NewspaperView : MonoBehaviour
         bool hasSide = sides.Count > 0;
         sideTitleText.text = hasSide ? articles[1].title : "서커스 ADMIT ONE";
         sideText.text = hasSide ? string.Join("\n\n", sides) : "오늘 밤 막이 오릅니다.\n평생 본 적 없는 단원들이 기다립니다.";
+        ShowMasterNote();
+    }
+
+    // 튜토리얼에서 신문을 읽는 동안 오른쪽 아래 칸에 마스터의 말을 보여 줌
+    public void SetMasterNote(string text)
+    {
+        masterNote = text;
+        if (panel.activeSelf) ShowMasterNote();
+    }
+
+    private void ShowMasterNote()
+    {
+        if (string.IsNullOrEmpty(masterNote)) return;
+        sideTitleText.text = "마스터의 한마디";
+        sideText.text = masterNote;
     }
 
     private void Hide()
