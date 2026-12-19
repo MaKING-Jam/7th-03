@@ -21,6 +21,7 @@ public class Newspaper : MonoBehaviour
 
     public event Action<IReadOnlyList<NewsData>> Opened; // 신문 화면 띄우기
     public event Action Closed;                          // 신문 화면 닫기
+    public event Action<bool> AvailableChanged;          // 영업 전후에 신문 보기 버튼을 켜고 끔
     public event Action<List<string>> QuestionsUnlocked; // 새로 열린 질문 id 전달
 
     private List<NewsData> todayNews = new List<NewsData>();
@@ -49,6 +50,21 @@ public class Newspaper : MonoBehaviour
 
         if (todayNews.Count > 0) Open();
         else FinishFirstRead(); // 기사가 없는 날은 바로 심사 시작
+    }
+
+    // 튜토리얼용. 하루를 시작하지 않고 신문 보기 버튼만 켬
+    public void PrepareTutorialNews(NewsData news)
+    {
+        Day = 1;
+        todayNews = new List<NewsData> { news };
+        AvailableChanged?.Invoke(true);
+    }
+
+    public void ClearTutorialNews()
+    {
+        Close();
+        todayNews = new List<NewsData>();
+        AvailableChanged?.Invoke(false);
     }
 
     // 오늘 신문 열기. 영업 중 다시 볼 때도 사용
