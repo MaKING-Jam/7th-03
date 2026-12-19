@@ -35,11 +35,14 @@ public class NewspaperView : MonoBehaviour
     private GuestQueueController guestQueue;
     private string masterNote; // 튜토리얼에서 광고 대신 보여 줄 마스터의 말. 없으면 null
     private float hoverTime; // 신문에 마우스를 올리고 있던 시간
+    private AudioSource audioSource;
 
     private void Awake()
     {
         panel.SetActive(false);
         reopenButton.gameObject.SetActive(false);
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
 
         newspaper = FindObjectOfType<Newspaper>();
         if (newspaper == null)
@@ -121,6 +124,15 @@ public class NewspaperView : MonoBehaviour
 
         panel.SetActive(true);
         reopenButton.gameObject.SetActive(false);
+        if (isMorning) StartCoroutine(PlayRustle());
+    }
+
+    // DAY 1이 보이는 동안은 조용하다가, 화면이 밝아지며 신문이 보일 때 소리가 남
+    private IEnumerator PlayRustle()
+    {
+        yield return null;
+        while (GameManager.IsBlack) yield return null;
+        GameAudio.PlayNewspaper(audioSource);
     }
 
     // 신문에 찍히는 날짜. 실패 뉴스에서도 씀
