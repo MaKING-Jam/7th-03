@@ -37,6 +37,7 @@ public class DayData
     public List<string> requiredNewsIds = new List<string>(); // 반드시 나오는 기사
     public List<string> newsPool = new List<string>();        // 랜덤으로 뽑을 기사 후보
     public int randomNewsCount = 1; // 후보에서 뽑을 기사 수
+    public int questionCost; // 그날 질문 한 번에 깎이는 인내심(%). 0이면 Balance.csv 값을 씀
 }
 
 // 숫자 조절용. 실제 값은 Balance.csv에서 읽음
@@ -46,7 +47,7 @@ public class BalanceData
     // 인내심 (단위: %)
     public float startPatience = 100f;
     public float timeDecay = 0.5f;        // 1초마다 감소
-    public float questionCost = 20f;      // 질문 1회마다 감소
+    public float questionCost = 10f;      // 질문 1회마다 감소
     public float warningThreshold = 20f;  // 이 값 이하면 경고
 
     // 점수. Balance.csv가 비어 있을 때 씀. 괴물을 입장시키면 점수와 상관없이 배드엔딩

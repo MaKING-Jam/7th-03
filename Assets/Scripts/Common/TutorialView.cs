@@ -231,15 +231,15 @@ public class TutorialView : MonoBehaviour
         tutorial.Click("Capture");
     }
 
-    // 실제 게임과 같이 질문 한 번에 20% 감소
+    // 실제 게임과 같이 질문 한 번에 10% 감소 (Balance.csv의 QuestionCost)
     private IEnumerator DecreasePatience()
     {
         for (float t = 0f; t < 1f; t += Time.deltaTime)
         {
-            SetPatience(Mathf.Lerp(100f, 80f, t));
+            SetPatience(Mathf.Lerp(100f, 90f, t));
             yield return null;
         }
-        SetPatience(80f);
+        SetPatience(90f);
     }
 
     private IEnumerator PlayCapture()
