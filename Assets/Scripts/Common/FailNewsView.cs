@@ -44,25 +44,14 @@ public class FailNewsView : MonoBehaviour
         articleText.text = news.article;
         masterText.text = news.masterWords;
         panel.SetActive(true);
-        ShowPhoto(GetPhoto(reason));
-    }
-
-    // 사진 비율이 달라도 칸을 꽉 채우고, 넘치는 부분은 잘림
-    private void ShowPhoto(Sprite sprite)
-    {
-        photo.sprite = sprite;
-        photo.enabled = sprite != null;
-        if (sprite == null) return;
-
-        Rect frame = ((RectTransform)photo.transform.parent).rect;
-        float scale = Mathf.Max(frame.width / sprite.rect.width, frame.height / sprite.rect.height);
-        photo.rectTransform.sizeDelta = sprite.rect.size * scale;
+        NewspaperView.FitPhoto(photo, GetPhoto(reason));
     }
 
     private Sprite GetPhoto(FailReason reason)
     {
         switch (reason)
         {
+            case FailReason.LowScore:
             case FailReason.NoAudience: return noAudiencePhoto;
             case FailReason.NoPerformer: return noPerformerPhoto;
             default: return monsterAdmittedPhoto;
@@ -91,5 +80,11 @@ public class FailNewsView : MonoBehaviour
     private void TestPerformer()
     {
         Show(3, FailReason.NoPerformer);
+    }
+
+    [ContextMenu("테스트: 점수 부족(F) 뉴스")]
+    private void TestLowScore()
+    {
+        Show(3, FailReason.LowScore);
     }
 }

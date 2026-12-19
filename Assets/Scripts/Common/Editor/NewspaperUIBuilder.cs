@@ -206,12 +206,26 @@ public static class NewspaperUIBuilder
         CreateText("Title", p, title, "한밤의 전령", 104f, Wine, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center);
         Set(view, "dayText", CreateText("DayText", p, title, "18XX년 10월 13일", 32f, Wine, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
         Set(view, "headlineText", CreateText("HeadlineText", p, title, "기사 제목", 62f, Wine, 60f, 230f, 1160f, 98f, TextAlignmentOptions.Left));
-        Set(view, "articleText", CreateText("ArticleText", p, body, "기사 내용", 38f, Wine, 64f, 820f, 1156f, 215f, TextAlignmentOptions.TopLeft));
+        Set(view, "articleText", CreateText("ArticleText", p, body, "기사 내용", 36f, Wine, 64f, 868f, 1156f, 165f, TextAlignmentOptions.TopLeft));
+        Set(view, "photo", BuildPhoto(p, 60f, 342f, 1158f, 504f));
         CreateText("GuideTitle", p, title, "오늘의 판별 지침", 46f, Wine, 1300f, 258f, 530f, 64f, TextAlignmentOptions.Left);
         Set(view, "guideText", CreateText("GuideText", p, body, "판별 지침", 32f, Wine, 1300f, 334f, 530f, 205f, TextAlignmentOptions.TopLeft));
         Set(view, "sideTitleText", CreateText("SideTitleText", p, title, "작은 기사 제목", 44f, Wine, 1290f, 618f, 552f, 70f, TextAlignmentOptions.Center));
         Set(view, "sideText", CreateText("SideText", p, body, "작은 기사 내용", 33f, Wine, 1300f, 712f, 532f, 310f, TextAlignmentOptions.Top));
         return p;
+    }
+
+    // 사진 칸. 칸보다 큰 사진은 잘려서 보임
+    internal static Image BuildPhoto(Transform paper, float x, float y, float width, float height)
+    {
+        Image frame = CreateImage("PhotoFrame", paper, Color.white, x, y, width, height);
+        frame.raycastTarget = false;
+        frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        Image photo = CreateImage("Photo", frame.transform, Color.white, 0f, 0f, 100f, 100f);
+        photo.raycastTarget = false;
+        photo.rectTransform.anchorMin = photo.rectTransform.anchorMax = photo.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        photo.rectTransform.anchoredPosition = Vector2.zero;
+        return photo;
     }
 
     private static void Set(SerializedObject view, string field, Object value)
