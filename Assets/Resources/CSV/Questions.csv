@@ -1,4 +1,4 @@
-﻿QuestionID,Text,IsDefault,UnlockNewsID,Purpose,Memo
+QuestionID,Text,IsDefault,UnlockNewsID,Purpose,Memo
 Q001,어떻게 이곳까지 오셨나요?,TRUE,,이동,
 Q002,평소에는 무슨 일을 하시나요?,TRUE,,직업,
 Q003,쉬는 날에는 주로 무엇을 하시나요?,TRUE,,생활,
@@ -6,7 +6,6 @@ Q004,어떤 공연을 가장 기대하시나요?,TRUE,,취향,
 Q005,최근에 몸이 아프거나 다친 적이 있으신가요?,FALSE,N_HARRY_01,해리,
 Q006,평소 어디에서 지내시나요?,FALSE,N_PEN_01,페네시아,
 Q007,비 오는 날에는 주로 무엇을 하시나요?,FALSE,N_FLINT_01,플린트,
-Q008,평소 식사는 어떻게 하시나요?,FALSE,,해리 · 플린트,추가 후보 · 해금 조건 미정
-Q009,어젯밤에는 잘 주무셨나요?,FALSE,,해리 · 페네시아,추가 후보 · 해금 조건 미정
-Q010,어린 시절에는 어떤 놀이를 좋아하셨나요?,FALSE,,해리,추가 후보 · 해금 조건 미정
-Q011,간절히 바라는 소원이 있으신가요?,FALSE,N_ROSALIN_01,로잘린,임시
+Q008,평소 식사는 어떻게 하시나요?,FALSE,N_JACK_01,잭,
+Q009,약속을 하실 때 꼭 지키는 방식이 있나요?,FALSE,N_ROSALIN_01,로잘린,
+Q010,좋아하는 냄새가 있으신가요?,FALSE,N_MARGO_01,마고,
