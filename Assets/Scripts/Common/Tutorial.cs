@@ -16,7 +16,7 @@ public class TutorialLine
     public string eventName;  // ShowTicket, ShowQuestion, HighlightPatience, DecreasePatience, ShowDecision, CaptureEffect
 }
 
-// 튜토리얼 진행. 대사와 순서는 Resources/AdmitOneData/TutorialDialogue.csv에서 읽음
+// 튜토리얼 진행. 대사와 순서는 Resources/CSV/TutorialDialogue.csv에서 읽음
 [RequireComponent(typeof(GameSession), typeof(Newspaper))]
 public class Tutorial : MonoBehaviour
 {
