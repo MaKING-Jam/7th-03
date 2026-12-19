@@ -17,20 +17,25 @@ public class GuestData : ScriptableObject
 
     public string id;
     public GuestType type;
+    public string guestName;      // 손님 이름. 시민은 직업
     public string monsterId;      // 괴물 종류. 인간이면 비움
     public string spriteName;     // 시민 외형 (괴물은 위장 외형)
     public string trueSpriteName; // 괴물 본모습. 인간이면 비움
     public string firstLine;      // 첫인사
     public string warningLine;    // 인내심 경고 대사
     public string exitLine;       // 이탈 대사
+    public string revealLine;     // 특수 포획 때 정체를 드러내는 대사
+    public string defaultAnswer;  // 준비된 답변이 없는 질문에 하는 대답
+    public int minDay = 1;        // 이 날짜부터 등장
     public RevealType revealType;
     public List<DialogueData> dialogues = new List<DialogueData>();
 
-    // 이 손님의 답변. 해당 질문에 답이 없으면 null
+    // 이 손님의 답변. 준비된 답이 없으면 기본 대답, 그것도 없으면 null
     public string GetAnswer(string questionId)
     {
         DialogueData found = dialogues.Find(d => d.questionId == questionId);
-        return found != null ? found.answer : null;
+        if (found != null) return found.answer;
+        return string.IsNullOrEmpty(defaultAnswer) ? null : defaultAnswer;
     }
 }
 
