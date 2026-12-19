@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7a16f09df7e4f52adf2890b093ee01, type: 3}
+  m_Name: Harry
+  m_EditorClassIdentifier: 
+  id: G_HARRY
+  type: 1
+  monsterId: M_HARRY
+  spriteName: CIT_01
+  trueSpriteName: TRUE_HARRY
+  firstLine: "\uC548\uB155\uD558\uC138\uC694! \uD45C\uB294 \uC5EC\uAE30 \uC788\uC5B4\uC694."
+  warningLine: "\uC800\u2026 \uC81C\uAC00 \uBB58 \uC798\uBABB\uD588\uB098\uC694?"
+  exitLine: "\uC8C4\uC1A1\uD574\uC694. \uADF8\uB9CC \uAC00 \uBCFC\uAC8C\uC694."
+  revealType: 0
+  dialogues:
+  - questionId: Q001
+    answer: "\uAC78\uC5B4\uC11C \uC654\uC5B4\uC694."
+    clueType: None

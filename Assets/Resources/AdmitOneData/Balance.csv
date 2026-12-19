@@ -1,0 +1,12 @@
+﻿Key,Value,Unit,Memo
+PatienceStart,100,%,손님마다 시작값
+TimeDecayPerSec,0.5,%p / 초,활성 상태에서만 감소
+QuestionCost,20,%p,질문 1회 고정 차감
+WarningThreshold,20,%,이하에서 경고 대사 1회
+ScoreAudience,,점 / 명,미정
+ScorePerformer,,점 / 명,미정
+ScoreNewsBonus,,점,신문 매칭 괴물 공연 시 · 미정
+PenaltyWrongCapture,,점,인간 포획 · 미정
+PenaltyHumanReject,,점,인간 입장 거부 · 미정
+PenaltyLeave,,점,자발적 이탈 · 미정
+GradeThresholds,,,"F~S 구간 · 미정. 예: 0;300;600;900;1200"

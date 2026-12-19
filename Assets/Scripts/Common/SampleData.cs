@@ -15,7 +15,7 @@ public static class SampleData
         GuestData human = ScriptableObject.CreateInstance<GuestData>();
         human.id = "sample_human";
         human.type = GuestData.GuestType.Human;
-        human.ticketName = "임시 손님";
+        human.name = "임시 손님";
         human.firstLine = "안녕하세요. 공연 보러 왔어요.";
         human.warningLine = "저기, 아직 멀었나요?";
         human.exitLine = "됐어요. 그냥 갈게요.";
@@ -31,7 +31,7 @@ public static class SampleData
         harry.id = "sample_harry";
         harry.type = GuestData.GuestType.Monster;
         harry.monsterId = "harry";
-        harry.ticketName = "해리";
+        harry.name = "해리";
         harry.firstLine = "아, 안녕하세요... 입장권 여기 있어요.";
         harry.warningLine = "저, 이제 들어가도 될까요...?";
         harry.exitLine = "죄송해요. 돌아갈게요.";

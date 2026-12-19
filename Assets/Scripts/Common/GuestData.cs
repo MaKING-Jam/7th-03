@@ -20,7 +20,6 @@ public class GuestData : ScriptableObject
     public string monsterId;      // 괴물 종류. 인간이면 비움
     public string spriteName;     // 시민 외형 (괴물은 위장 외형)
     public string trueSpriteName; // 괴물 본모습. 인간이면 비움
-    public string ticketName;
     public string firstLine;      // 첫인사
     public string warningLine;    // 인내심 경고 대사
     public string exitLine;       // 이탈 대사

@@ -1,0 +1,7 @@
+﻿NewsID,Category,TargetMonsterID,Headline,ArticleText,UnlockQuestionID,BonusMonsterID,Memo
+N_HARRY_01,Required,M_HARRY,빠진 팔을 스스로 끼워 넣는 ‘인형 소년’ 목격,"밤거리에서 넘어진 소년이 빠진 팔을 아무렇지 않게 다시 끼우고 걸어갔다는 제보가 이어졌다. 목격자는 “아파하지도, 눈을 뜨지도 않았다”고 말했다.",Q005,M_HARRY,
+N_PEN_01,Required,M_PENESIA,폐쇄된 종탑에서 거대한 깃털 발견,계단이 무너져 아무도 오를 수 없는 종탑 꼭대기에서 사람 팔 길이만 한 깃털이 발견됐다.,Q006,M_PENESIA,
+N_FLINT_01,Required,M_FLINT,"화재 생존자, 물을 맞자 증기를 뿜어","불길 속에서 멀쩡히 걸어 나온 남자에게 물을 뿌리자, 그의 몸에서 하얀 증기가 피어올랐다.",Q007,M_FLINT,
+N_BONUS_01,Bonus,,“날개 달린 곡예를 보고 싶다” 시민들 사이에 소문,공중을 나는 곡예사에 대한 소문이 돌며 서커스 기대감이 높아지고 있다.,,M_PENESIA,판별 단서 없음 · 공연 보너스만
+N_BONUS_02,Bonus,,"인형극장 폐관, 아이들 “움직이는 인형 또 보고 싶어”",오랜 인형극장이 문을 닫자 아쉬워하는 목소리가 크다.,,M_HARRY,판별 단서 없음 · 공연 보너스만
+N_BONUS_03,Bonus,,한파 속 ‘불꽃 공연’ 문의 급증,추위가 이어지며 따뜻한 불꽃 공연을 찾는 시민이 늘었다.,,M_FLINT,판별 단서 없음 · 공연 보너스만
