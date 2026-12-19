@@ -16,14 +16,28 @@ public class PerformanceView : MonoBehaviour
         public Sprite second;
     }
 
+    // 그림마다 조명이 비출 곳. 화면 왼쪽 끝이 0, 오른쪽 끝이 1920
+    [Serializable]
+    private class Spot
+    {
+        public Sprite act;
+        public float x;
+    }
+
     [SerializeField] private GameObject panel;
     [SerializeField] private Image actImage;
     [SerializeField] private Image blackout; // 시작과 끝에 화면을 덮는 검은 막
+    [SerializeField] private Applause applause; // 비어 있으면 박수 없이 진행
     [SerializeField] private List<Act> acts = new List<Act>();
+
+    [Header("조명")]
+    [SerializeField] private Image spotlight; // 가운데만 뚫린 어두운 막. 비어 있으면 조명 없이 진행
+    [SerializeField] private List<Spot> spots = new List<Spot>();
+    [SerializeField] private float spotMoveSeconds = 0.25f; // 조명이 다음 자리로 옮겨 가는 시간
 
     [Header("시간(초)")]
     [SerializeField] private float totalSeconds = 10f; // 공연 전체 길이. 어두워지는 시간 포함
-    [SerializeField] private float switchSeconds = 2.5f; // 그림이 바뀌는 간격
+    [SerializeField] private float switchSeconds = 1f; // 그림이 바뀌는 간격
     [SerializeField] private float fadeSeconds = 0.5f;
 
     private GameSession session;
@@ -84,11 +98,28 @@ public class PerformanceView : MonoBehaviour
         {
             bool isFirst = (int)(time / switchSeconds) % 2 == 0;
             actImage.sprite = isFirst ? act.first : act.second;
+            if (spotlight != null) MoveSpotlight(act, isFirst, time);
+            if (applause != null) applause.SetTime(time);
             SetBlackout(Mathf.Max(1f - time / fadeSeconds, 1f - (totalSeconds - time) / fadeSeconds));
             yield return null;
         }
         panel.SetActive(false);
         isPlaying = false;
+    }
+
+    // 그림이 바뀌면 조명이 이전 자리에서 새 자리로 따라감
+    private void MoveSpotlight(Act act, bool isFirst, float time)
+    {
+        float to = FindSpot(isFirst ? act.first : act.second);
+        float from = time < switchSeconds ? to : FindSpot(isFirst ? act.second : act.first);
+        float x = Mathf.SmoothStep(from, to, time % switchSeconds / spotMoveSeconds);
+        spotlight.rectTransform.anchoredPosition = new Vector2(x - 960f, 0f);
+    }
+
+    private float FindSpot(Sprite sprite)
+    {
+        Spot spot = spots.Find(s => s.act == sprite);
+        return spot != null ? spot.x : 960f;
     }
 
     private void SetBlackout(float alpha)
