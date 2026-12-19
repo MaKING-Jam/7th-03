@@ -15,7 +15,9 @@ public class QuestionData
 public class NewsData
 {
     public string id;
+    public string title;           // 기사 제목
     public string articleText;
+    public string guide;           // 오늘의 판별 지침에 들어갈 글. 없으면 비움
     public string unlockQuestionId; // 이 기사로 열리는 질문. 없으면 비움
     public string bonusMonsterId;   // 공연에 올리면 추가 점수를 주는 괴물. 없으면 비움
     public string category;
