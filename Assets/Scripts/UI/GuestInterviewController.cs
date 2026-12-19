@@ -436,6 +436,7 @@ public sealed class GuestInterviewController : MonoBehaviour
             yield return null;
             shown += charactersPerSecond * Time.unscaledDeltaTime;
             answerText.maxVisibleCharacters = Mathf.FloorToInt(shown);
+            GameSfx.KeepTyping();
         }
 
         FinishTyping();
