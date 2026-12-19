@@ -163,7 +163,22 @@ public sealed class GuestInterviewController : MonoBehaviour
 
     private void HandleDayStarted(int day, List<GuestData> guests)
     {
+        ReadBalance(day);
         ApplyQuestionSelection();
+    }
+
+    // 인내심 숫자는 Balance.csv를 따름. 없으면 인스펙터 값을 그대로 씀
+    private void ReadBalance(int day)
+    {
+        Newspaper newspaper = gameflow.GetComponent<Newspaper>();
+        if (newspaper == null || newspaper.Data == null) return;
+        BalanceData balance = newspaper.Data.balance;
+        patienceWarningThreshold = balance.warningThreshold;
+        patienceDecayPerSecond = balance.timeDecay;
+
+        // 뒤로 갈수록 질문 비용이 커짐. Days.csv가 비어 있으면 Balance.csv 값을 씀
+        DayData dayData = newspaper.Data.days.Find(d => d.day == day);
+        questionPatienceCost = dayData != null && dayData.questionCost > 0 ? dayData.questionCost : balance.questionCost;
     }
 
     private void OnDestroy()

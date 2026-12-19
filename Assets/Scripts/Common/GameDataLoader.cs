@@ -176,7 +176,8 @@ public static class GameDataLoader
             monsterCount = row.GetInt("MonsterCount", 0),
             citizenCount = row.GetInt("CitizenCount", 0),
             requiredNewsPerMonster = row.GetInt("RequiredNewsPerMonster", 1),
-            randomNewsCount = row.GetInt("BonusNewsCount", 1)
+            randomNewsCount = row.GetInt("BonusNewsCount", 1),
+            questionCost = row.GetInt("QuestionCost", 0)
         };
     }
 
