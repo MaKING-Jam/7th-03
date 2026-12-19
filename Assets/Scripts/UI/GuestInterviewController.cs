@@ -28,6 +28,11 @@ public sealed class GuestInterviewController : MonoBehaviour
         [NonSerialized] public UnityAction clickHandler;
     }
 
+    [Header("Guest UI")]
+    [SerializeField] private TMP_Text guestNameText;
+    [SerializeField] private GameObject dialoguePanel;
+    [SerializeField] private GameObject patiencePanel;
+
     [Header("Ticket")]
     [SerializeField] private GameObject ticketObject;
 
@@ -53,15 +58,45 @@ public sealed class GuestInterviewController : MonoBehaviour
     private bool ticketReceived;
 
     public GuestData CurrentGuest => currentGuest;
-    public bool CanSubmitDecision => state == InterviewState.WaitingForQuestion;
+    public bool CanSubmitDecision => state == InterviewState.WaitingForQuestion && patience > 0f;
     public float Patience => patience;
 
     private void Awake()
     {
+        if (gameflow == null) gameflow = FindFirstObjectByType<GameFlow>();
+        FindGuestUI();
+        if (ticketObject != null)
+        {
+            ticketButton = ticketObject.GetComponent<Button>();
+            if (ticketButton == null) ticketButton = ticketObject.GetComponentInChildren<Button>(true);
+            if (ticketButton != null)
+            {
+                if (ticketButton.targetGraphic != null) ticketButton.targetGraphic.raycastTarget = true;
+                ticketButton.onClick.AddListener(NotifyTicketReceived);
+            }
+        }
+        if (dialoguePanel != null) dialoguePanel.SetActive(false);
+        if (patiencePanel != null) patiencePanel.SetActive(false);
+        if (guestNameText != null) guestNameText.text = string.Empty;
         BindQuestionButtons();
         SetTicketVisible(false);
-        UpdatePatienceUI();
+        SetPatience(patience);
         RefreshQuestionButtons();
+    }
+
+    [SerializeField] private GameFlow gameflow;
+    private Button ticketButton;
+
+    private void FindGuestUI()
+    {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        foreach (Transform item in canvas.GetComponentsInChildren<Transform>(true))
+        {
+            if (dialoguePanel == null && item.name == "DialoguePanel") dialoguePanel = item.gameObject;
+            if (patiencePanel == null && item.name == "PatiencePanel") patiencePanel = item.gameObject;
+            if (guestNameText == null && item.name == "NameText") guestNameText = item.GetComponent<TMP_Text>();
+        }
     }
 
     private void Update()
@@ -69,13 +104,18 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (state != InterviewState.WaitingForQuestion || patience <= 0f)
             return;
 
-        patience = Mathf.Max(0f, patience - patienceDecayPerSecond * Time.deltaTime);
-        UpdatePatienceUI();
+        SetPatience(patience - patienceDecayPerSecond * Time.deltaTime);
+        if (patience <= 0f)
+        {
+            ReportPatienceExpired();
+            return;
+        }
         RefreshQuestionButtons();
     }
 
     private void OnDestroy()
     {
+        if (ticketButton != null) ticketButton.onClick.RemoveListener(NotifyTicketReceived);
         foreach (QuestionButtonBinding binding in questionButtons)
         {
             if (binding.button != null && binding.clickHandler != null)
@@ -89,26 +129,31 @@ public sealed class GuestInterviewController : MonoBehaviour
         StopTyping();
         currentGuest = guest;
         askedQuestionIds.Clear();
-        patience = guest == null ? 0f : 100f;
         ticketReceived = false;
         state = guest == null ? InterviewState.NoGuest : InterviewState.WaitingForTicket;
         stateAfterTyping = InterviewState.NoGuest;
+        SetPatience(guest == null ? 0f : 100f);
+        if (guestNameText != null) guestNameText.text = guest != null ? guest.guestName : string.Empty;
+        if (dialoguePanel != null) dialoguePanel.SetActive(false);
+        if (patiencePanel != null) patiencePanel.SetActive(guest != null);
 
         if (answerText != null)
+        {
             answerText.text = string.Empty;
+            answerText.maxVisibleCharacters = int.MaxValue;
+        }
 
         SetTicketVisible(false);
 
         if (guest != null)
         {
-            // The caller shows GuestView first, so the ticket appears after the guest.
+            // The caller displays GuestView before this method, so the ticket is revealed after the guest.
             SetTicketVisible(true);
 
             if (!string.IsNullOrWhiteSpace(guest.firstLine))
                 StartTyping(guest.firstLine, InterviewState.WaitingForTicket);
         }
 
-        UpdatePatienceUI();
         RefreshQuestionButtons();
     }
 
@@ -132,8 +177,23 @@ public sealed class GuestInterviewController : MonoBehaviour
         else
             stateAfterTyping = InterviewState.WaitingForQuestion;
 
-        UpdatePatienceUI();
         RefreshQuestionButtons();
+    }
+
+    public void ReportPatienceExpired()
+    {
+        if (currentGuest == null || patience > 0f || state != InterviewState.WaitingForQuestion)
+            return;
+        if (gameflow == null || !gameflow.IsDayRunning)
+        {
+            Debug.LogError("[GuestInterview] Active GameFlow is required to report departure.", this);
+            return;
+        }
+
+        GuestData guest = currentGuest;
+        state = InterviewState.Decision;
+        RefreshQuestionButtons();
+        gameflow.ReportResult(guest, GuestData.Decision.Left);
     }
 
     public void NotifyDecisionStarted()
@@ -142,7 +202,6 @@ public sealed class GuestInterviewController : MonoBehaviour
             return;
 
         state = InterviewState.Decision;
-        UpdatePatienceUI();
         RefreshQuestionButtons();
     }
 
@@ -153,6 +212,8 @@ public sealed class GuestInterviewController : MonoBehaviour
             if (binding == null || binding.button == null)
                 continue;
 
+            if (binding.button.targetGraphic != null)
+                binding.button.targetGraphic.raycastTarget = true;
             string questionId = binding.questionId;
             if (binding.label == null)
                 binding.label = binding.button.GetComponentInChildren<TMP_Text>(true);
@@ -180,7 +241,12 @@ public sealed class GuestInterviewController : MonoBehaviour
         }
 
         askedQuestionIds.Add(questionId);
-        patience = Mathf.Max(0f, patience - questionPatienceCost);
+        SetPatience(patience - questionPatienceCost);
+        if (patience <= 0f)
+        {
+            ReportPatienceExpired();
+            return;
+        }
         StartTyping(answer, InterviewState.WaitingForQuestion);
     }
 
@@ -189,19 +255,18 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (string.IsNullOrEmpty(text))
         {
             state = returnState;
-            UpdatePatienceUI();
             RefreshQuestionButtons();
             return;
         }
 
+        if (dialoguePanel != null) dialoguePanel.SetActive(true);
         stateAfterTyping = returnState;
         state = InterviewState.TypingAnswer;
-        UpdatePatienceUI();
         RefreshQuestionButtons();
 
         if (answerText == null)
         {
-            Debug.LogError("[GuestInterview] 첫 대사/답변을 표시할 TMP_Text를 연결해 주세요.", this);
+            Debug.LogError("[GuestInterview] 대사/답변을 표시할 TMP_Text를 연결해 주세요.", this);
             FinishTyping();
             return;
         }
@@ -209,32 +274,46 @@ public sealed class GuestInterviewController : MonoBehaviour
         typingCoroutine = StartCoroutine(TypeAnswer(text));
     }
 
+    // Uses TMP's character visibility reveal from the supplied GameView code.
     private IEnumerator TypeAnswer(string text)
     {
-        answerText.text = string.Empty;
-        for (int visibleCharacters = 1; visibleCharacters <= text.Length; visibleCharacters++)
+        answerText.text = text;
+        answerText.maxVisibleCharacters = 0;
+
+        float shown = 0f;
+        float charactersPerSecond = typewriterSecondsPerCharacter <= 0f
+            ? float.MaxValue
+            : 1f / typewriterSecondsPerCharacter;
+
+        while (shown < text.Length)
         {
             if (state != InterviewState.TypingAnswer)
                 yield break;
 
-            answerText.text = text.Substring(0, visibleCharacters);
-            if (typewriterSecondsPerCharacter > 0f)
-                yield return new WaitForSecondsRealtime(typewriterSecondsPerCharacter);
-            else
-                yield return null;
+            yield return null;
+            shown += charactersPerSecond * Time.unscaledDeltaTime;
+            answerText.maxVisibleCharacters = Mathf.FloorToInt(shown);
         }
 
         FinishTyping();
     }
 
+    // Reveals the whole line, then restores the state that was active before typing.
     private void FinishTyping()
     {
-        typingCoroutine = null;
+        if (typingCoroutine != null)
+        {
+            StopCoroutine(typingCoroutine);
+            typingCoroutine = null;
+        }
+
+        if (answerText != null)
+            answerText.maxVisibleCharacters = int.MaxValue;
+
         if (currentGuest != null && state == InterviewState.TypingAnswer)
             state = stateAfterTyping;
 
         stateAfterTyping = InterviewState.NoGuest;
-        UpdatePatienceUI();
         RefreshQuestionButtons();
     }
 
@@ -253,13 +332,15 @@ public sealed class GuestInterviewController : MonoBehaviour
             ticketObject.SetActive(visible);
     }
 
-    private void UpdatePatienceUI()
+    // Keeps the gauge fill and percentage label in sync.
+    private void SetPatience(float value)
     {
-        float normalizedPatience = Mathf.Clamp01(patience / 100f);
+        patience = Mathf.Clamp(value, 0f, 100f);
+
         if (patienceFill != null)
-            patienceFill.fillAmount = normalizedPatience;
+            patienceFill.fillAmount = patience / 100f;
         if (patiencePercentText != null)
-            patiencePercentText.text = Mathf.CeilToInt(patience) + "%";
+            patiencePercentText.text = Mathf.RoundToInt(patience) + "%";
 
         if (patienceWarningText != null)
         {

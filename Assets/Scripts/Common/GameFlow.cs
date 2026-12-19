@@ -21,6 +21,7 @@ public class GameFlow : MonoBehaviour
     public HashSet<string> UnlockedQuestionIds { get; } = new HashSet<string>();
 
     public event Action<int, List<GuestData>> DayStarted;   // 섞인 순서의 손님 목록 전달
+    public event Action<GuestResult> ResultReported;
     public event Action<int, List<GuestResult>> DayEnded;   // 손님별 심사 결과 전달
 
     private readonly List<GuestResult> results = new List<GuestResult>();
@@ -64,17 +65,21 @@ public class GameFlow : MonoBehaviour
     {
         if (!IsDayRunning || guest == null)
             return;
-
-        // 같은 손님 결과가 두 번 들어오는 것을 방지
-        if (results.Exists(result => result.guest == guest))
+        if (decision != GuestData.Decision.Admit && decision != GuestData.Decision.Reject
+            && decision != GuestData.Decision.Capture && decision != GuestData.Decision.Left)
             return;
 
-        results.Add(new GuestResult
+        // 같은 손님 결과가 두 번 들어오는 것을 방지
+        if (results.Exists(entry => entry.guest == guest))
+            return;
+
+        GuestResult result = new GuestResult
         {
             guest = guest,
             decision = decision,
             isCorrect = IsCorrect(guest.type, decision)
-        });
+        };
+        results.Add(result);
 
         if (results.Count >= guestCount)
         {
@@ -84,6 +89,7 @@ public class GameFlow : MonoBehaviour
                 new List<GuestResult>(results)
             );
         }
+        ResultReported?.Invoke(result);
     }
 
     public static bool IsCorrect(

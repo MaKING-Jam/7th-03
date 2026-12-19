@@ -48,8 +48,6 @@ MonoBehaviour:
   gameFlow: {fileID: 7502738777367860813}
   guestView: {fileID: 0}
   startKey: 289
-  advanceKey: 32
-  simulateFirstGuestLeave: 1
 --- !u!114 &7502738777367860813
 MonoBehaviour:
   m_ObjectHideFlags: 0

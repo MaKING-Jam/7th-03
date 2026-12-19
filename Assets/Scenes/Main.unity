@@ -1066,6 +1066,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 8131269135947806925}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: NotifyTicketReceived
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GuestInterviewController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705691673929586463, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 4662493236721612072, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
       propertyPath: m_Name
       value: TutorialUI
@@ -1157,8 +1185,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4662493236721612072, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8131269135947806925}
   m_SourcePrefab: {fileID: 100100000, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+--- !u!1 &8131269135947806923 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4662493236721612072, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+  m_PrefabInstance: {fileID: 8131269135947806922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8131269135947806924 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3913984991821006298, guid: 1dab8cc18ee834fc6b6c7b8d553d709c, type: 3}
+  m_PrefabInstance: {fileID: 8131269135947806922}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8131269135947806925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8131269135947806923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df780ae00b41bbb4da5dff2c22a6ed97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ticketObject: {fileID: 8131269135947806924}
+  patienceFill: {fileID: 0}
+  patiencePercentText: {fileID: 0}
+  patienceWarningText: {fileID: 0}
+  patienceWarningThreshold: 20
+  patienceDecayPerSecond: 0.5
+  questionPatienceCost: 20
+  questionButtons: []
+  answerText: {fileID: 0}
+  typewriterSecondsPerCharacter: 0.03
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
