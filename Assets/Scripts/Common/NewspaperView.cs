@@ -4,14 +4,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 신문 화면. 아침에는 업무 일지와 함께 전체 화면으로, 영업 중에는 신문만 띄움
+// 신문 화면. 아침에는 신문을 누르면 심사가 시작되고, 영업 중에는 X로 닫음
 public class NewspaperView : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private Image background;
-    [SerializeField] private GameObject morningGroup; // 위쪽 줄과 업무 일지. 아침에만 보임
+    [SerializeField] private TMP_Text dayLabel; // 왼쪽 위 DAY 1. 아침에만 보임
 
     [Header("신문")]
+    [SerializeField] private RectTransform paper;
     [SerializeField] private TMP_Text dayText;
     [SerializeField] private TMP_Text headlineText;
     [SerializeField] private TMP_Text articleText;
@@ -19,14 +20,8 @@ public class NewspaperView : MonoBehaviour
     [SerializeField] private TMP_Text sideTitleText;
     [SerializeField] private TMP_Text sideText;
 
-    [Header("업무 일지")]
-    [SerializeField] private TMP_Text morningTitleText;
-    [SerializeField] private TMP_Text summaryText;
-    [SerializeField] private TMP_Text questionText;
-
     [Header("버튼")]
-    [SerializeField] private Button closeButton;
-    [SerializeField] private TMP_Text closeLabel;
+    [SerializeField] private Button paperButton;  // 아침에 신문을 누르면 심사 시작
     [SerializeField] private Button xButton;      // 영업 중 신문 닫기
     [SerializeField] private Button reopenButton; // 영업 중 오늘 신문 다시 보기
 
@@ -34,6 +29,11 @@ public class NewspaperView : MonoBehaviour
     private const float ShutterSeconds = 4.2f;
 
     public Transform ReopenButton => reopenButton.transform; // 튜토리얼에서 눌러야 할 때 움직이게 함
+
+    // 튜토리얼에서는 오른쪽에 마스터 대사가 있어서 왼쪽에 작게 놓음
+    private static readonly Vector2 CenterPosition = new Vector2(960f, -540f);
+    private static readonly Vector2 TutorialPosition = new Vector2(626f, -571f);
+    private const float CenterScale = 1.06f;
 
     private Newspaper newspaper;
     private GameFlow gameFlow;
@@ -51,14 +51,20 @@ public class NewspaperView : MonoBehaviour
         }
         gameFlow = newspaper.GetComponent<GameFlow>();
 
-        closeButton.onClick.AddListener(newspaper.Close);
-        if (xButton != null) xButton.onClick.AddListener(newspaper.Close);
+        paperButton.onClick.AddListener(newspaper.Close);
+        xButton.onClick.AddListener(newspaper.Close);
         reopenButton.onClick.AddListener(newspaper.Open);
         newspaper.Opened += Show;
         newspaper.Closed += Hide;
         newspaper.AvailableChanged += ShowReopenButton;
         gameFlow.DayEnded += HideAll;
         gameFlow.ResultReported += HideBehindShutter;
+    }
+
+    // 아침 신문은 눌러야 넘어가므로 티켓처럼 살짝 움직여서 알려 줌
+    private void Update()
+    {
+        if (panel.activeSelf && newspaper.IsMorning) paper.localScale = Vector3.one * (CenterScale * (1f + 0.01f * (1f + Mathf.Sin(Time.time * 5f))));
     }
 
     private void ShowReopenButton(bool available)
@@ -99,14 +105,12 @@ public class NewspaperView : MonoBehaviour
         ShowArticles(articles);
 
         bool isMorning = newspaper.IsMorning;
-        if (isMorning) ShowJournal(articles);
-        morningGroup.SetActive(isMorning);
-        closeLabel.text = isMorning ? "매표소 열기" : "닫기";
-        if (xButton != null)
-        {
-            closeButton.gameObject.SetActive(isMorning);
-            xButton.gameObject.SetActive(!isMorning);
-        }
+        dayLabel.gameObject.SetActive(isMorning);
+        dayLabel.text = $"DAY {newspaper.Day}";
+        paperButton.interactable = isMorning;
+        xButton.gameObject.SetActive(!isMorning);
+        paper.anchoredPosition = newspaper.IsTutorial ? TutorialPosition : CenterPosition;
+        paper.localScale = Vector3.one * (newspaper.IsTutorial ? 1f : CenterScale);
 
         // 아침에는 뒤를 완전히 가리고, 영업 중에는 심사 화면이 비치게 함
         Color color = background.color;
@@ -137,28 +141,6 @@ public class NewspaperView : MonoBehaviour
         bool hasSide = sides.Count > 0;
         sideTitleText.text = hasSide ? articles[1].title : "서커스 ADMIT ONE";
         sideText.text = hasSide ? string.Join("\n\n", sides) : "오늘 밤 막이 오릅니다.\n평생 본 적 없는 단원들이 기다립니다.";
-    }
-
-    // 오늘 쓸 수 있는 질문. 오늘 신문으로 새로 열릴 질문도 포함
-    private void ShowJournal(IReadOnlyList<NewsData> articles)
-    {
-        var todayIds = new HashSet<string>();
-        foreach (NewsData news in articles)
-            if (!string.IsNullOrEmpty(news.unlockQuestionId)) todayIds.Add(news.unlockQuestionId);
-
-        var lines = new List<string>();
-        foreach (QuestionData question in newspaper.Data.questions)
-        {
-            bool isUnlocked = gameFlow.UnlockedQuestionIds.Contains(question.id);
-            bool isNew = !question.isDefault && !isUnlocked && todayIds.Contains(question.id);
-            if (!question.isDefault && !isUnlocked && !isNew) continue;
-            lines.Add(isNew ? $"<color=#D9A441>{question.text} (새 질문)</color>" : question.text);
-        }
-        questionText.text = string.Join("\n", lines);
-
-        int guestCount = newspaper.Data.GetGuests(newspaper.Day).Count;
-        morningTitleText.text = $"제{newspaper.Day}일, 개장 전 업무 준비";
-        summaryText.text = $"오늘의 손님 {guestCount}명, 질문 {lines.Count}종";
     }
 
     private void Hide()
