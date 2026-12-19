@@ -1,9 +1,28 @@
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
+
+    private static MusicLibrary tracks;
+    private AudioSource firstMusic;
+    private AudioSource secondMusic;
+    private AudioSource currentMusic;
+    private Coroutine musicFade;
+    private bool musicUsesMixer;
+    private const float MusicFadeSeconds = 0.7f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (Instance != null) return;
+        tracks = Resources.Load<MusicLibrary>("Audio/MusicLibrary");
+        var root = new GameObject("Persistent AudioManager");
+        root.AddComponent<AudioManager>();
+    }
 
     [SerializeField] private AudioMixer audioMixer;
 
@@ -26,7 +45,13 @@ public class AudioManager : MonoBehaviour
         }
 
         Instance = this;
+        // Keep this object alive even when opened directly from a scene hierarchy.
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
+        if (tracks == null) tracks = Resources.Load<MusicLibrary>("Audio/MusicLibrary");
+        if (audioMixer == null && tracks != null) audioMixer = tracks.mixer;
+        SetupMusicSources();
+        SceneManager.sceneLoaded += OnSceneLoaded;
 
         MasterVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
         BGMVolume = PlayerPrefs.GetFloat("BGMVolume", 1f);
@@ -35,6 +60,82 @@ public class AudioManager : MonoBehaviour
         previousMaster = PlayerPrefs.GetFloat("PreviousMaster", 1f);
         previousBGM = PlayerPrefs.GetFloat("PreviousBGM", 1f);
         previousSFX = PlayerPrefs.GetFloat("PreviousSFX", 1f);
+    }
+
+    private void SetupMusicSources()
+    {
+        firstMusic = gameObject.AddComponent<AudioSource>();
+        secondMusic = gameObject.AddComponent<AudioSource>();
+        AudioMixerGroup group = null;
+        if (audioMixer != null)
+        {
+            var groups = audioMixer.FindMatchingGroups("BGM");
+            if (groups.Length > 0) group = groups[0];
+        }
+        musicUsesMixer = group != null;
+        foreach (AudioSource source in new[] { firstMusic, secondMusic })
+        {
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.outputAudioMixerGroup = group;
+            source.volume = 0f;
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => PlayForScreen(scene.name);
+
+    public static void PlayForScreen(string screen)
+    {
+        if (Instance == null) Bootstrap();
+        if (tracks == null || Instance == null) return;
+        AudioClip clip;
+        switch (screen)
+        {
+            case "TitleScene": clip = tracks.title; break;
+            case "Main":
+            case "Tutorial":
+            case "Day1": clip = tracks.scoringTutorial; break;
+            default: return;
+        }
+        if (clip != null) Instance.SwitchMusic(clip);
+    }
+
+    private void SwitchMusic(AudioClip clip)
+    {
+        if (currentMusic != null && currentMusic.clip == clip && currentMusic.isPlaying) return;
+        if (musicFade != null) StopCoroutine(musicFade);
+        AudioSource previous = currentMusic;
+        AudioSource next = previous == firstMusic ? secondMusic : firstMusic;
+        next.Stop();
+        next.clip = clip;
+        next.volume = 0f;
+        next.Play();
+        currentMusic = next;
+        musicFade = StartCoroutine(FadeMusic(previous, next));
+    }
+
+    private IEnumerator FadeMusic(AudioSource previous, AudioSource next)
+    {
+        float startVolume = previous != null ? previous.volume : 0f;
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / MusicFadeSeconds)
+        {
+            float blend = Mathf.SmoothStep(0f, 1f, t);
+            float level = musicUsesMixer ? 1f : BGMVolume;
+            if (previous != null) previous.volume = Mathf.Lerp(startVolume, 0f, blend);
+            next.volume = blend * level;
+            yield return null;
+        }
+        if (previous != null) { previous.Stop(); previous.volume = 0f; }
+        next.volume = musicUsesMixer ? 1f : BGMVolume;
+        musicFade = null;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        Instance = null;
     }
 
     private void Start()
@@ -96,7 +197,7 @@ public class AudioManager : MonoBehaviour
         );
     }
 
-    // ±âÁ¸ ÄÚµå¿ÍÀÇ È£È¯¼º À¯Áö
+    // ï¿½ï¿½ï¿½ï¿½ ï¿½Úµï¿½ï¿½ï¿½ï¿½ È£È¯ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     public void ToggleMute()
     {
         ToggleMasterMute();
@@ -105,6 +206,9 @@ public class AudioManager : MonoBehaviour
     private void ApplyVolume()
     {
         AudioListener.volume = MasterVolume;
+
+        if (!musicUsesMixer && currentMusic != null && musicFade == null)
+            currentMusic.volume = BGMVolume;
 
         if (audioMixer == null)
             return;
