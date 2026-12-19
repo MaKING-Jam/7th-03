@@ -20,6 +20,7 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
     [Header("Scene references")]
     [SerializeField] private GameFlow gameFlow;
     [SerializeField] private GuestView guestView;
+    [SerializeField] private GuestInterviewController interviewController;
 
     
 
@@ -103,6 +104,14 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
             return;
         }
 
+        if (interviewController == null)
+            interviewController = FindFirstObjectByType<GuestInterviewController>();
+        if (interviewController == null)
+        {
+            Debug.LogError("[GuestTransitionTest] GuestInterviewController를 찾지 못했습니다.", this);
+            return;
+        }
+
         testGuests.Clear();
         GuestData harry = Resources.Load<GuestData>(HarryResourcePath);
         GuestData teacher = Resources.Load<GuestData>(TeacherResourcePath);
@@ -153,6 +162,12 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 
         if (currentGuestIndex < 0 || currentGuestIndex >= testGuests.Count)
             return;
+
+        if (interviewController != null && !interviewController.CanSubmitDecision)
+        {
+            Debug.LogWarning("[GuestTransitionTest] 티켓 수령과 답변 타이핑이 끝난 뒤 Space를 눌러 주세요.", this);
+            return;
+        }
 
         GuestData completedGuest = testGuests[currentGuestIndex];
         GuestData.Decision decision =
@@ -210,6 +225,7 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         }
 
         guestView.SetGuestData(guest, spriteCatalog);
+        interviewController.BeginGuest(guest);
         Debug.Log(
             "[GuestTransitionTest] GuestView에 GuestData 전달: " + guest.id + " / " + guest.spriteName,
             this);
@@ -238,6 +254,8 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 
         testActive = false;
         currentGuestIndex = -1;
+        if (interviewController != null)
+            interviewController.BeginGuest(null);
         
         ClearGuestReferences();
     }

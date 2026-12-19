@@ -14,6 +14,10 @@ public sealed class GuestView : MonoBehaviour
 
     public GuestData Data => guestData;
 
+    private float imageVisibleAlpha = 1f;
+    private float spriteRendererVisibleAlpha = 1f;
+    private bool imageRaycastTarget = true;
+
     private void Reset()
     {
         EnsureDisplayTargets();
@@ -22,6 +26,17 @@ public sealed class GuestView : MonoBehaviour
     private void Awake()
     {
         EnsureDisplayTargets();
+
+        if (image != null)
+        {
+            imageVisibleAlpha = image.color.a > 0f ? image.color.a : 1f;
+            imageRaycastTarget = image.raycastTarget;
+        }
+
+        if (spriteRenderer != null)
+            spriteRendererVisibleAlpha = spriteRenderer.color.a > 0f ? spriteRenderer.color.a : 1f;
+
+        SetDisplayVisible(guestData != null);
         if (guestData != null)
             ShowDisguise();
     }
@@ -39,10 +54,11 @@ public sealed class GuestView : MonoBehaviour
 
         if (guestData == null)
         {
-            Debug.LogError("[GuestView] GuestData가 비어 있습니다.", this);
+            SetDisplayVisible(false);
             return;
         }
 
+        SetDisplayVisible(true);
         ShowDisguise();
     }
 
@@ -50,7 +66,7 @@ public sealed class GuestView : MonoBehaviour
     {
         if (guestData == null)
         {
-            Debug.LogError("[GuestView] GuestData를 먼저 연결해 주세요.", this);
+            SetDisplayVisible(false);
             return;
         }
 
@@ -61,7 +77,7 @@ public sealed class GuestView : MonoBehaviour
     {
         if (guestData == null)
         {
-            Debug.LogError("[GuestView] GuestData를 먼저 연결해 주세요.", this);
+            SetDisplayVisible(false);
             return;
         }
 
@@ -105,7 +121,32 @@ public sealed class GuestView : MonoBehaviour
         }
 
         if (!displayed)
+        {
             Debug.LogError("[GuestView] Image 또는 SpriteRenderer를 연결해 주세요.", this);
+            return;
+        }
+
+        SetDisplayVisible(true);
+    }
+
+    private void SetDisplayVisible(bool visible)
+    {
+        EnsureDisplayTargets();
+
+        if (image != null)
+        {
+            Color color = image.color;
+            color.a = visible ? imageVisibleAlpha : 0f;
+            image.color = color;
+            image.raycastTarget = visible && imageRaycastTarget;
+        }
+
+        if (spriteRenderer != null)
+        {
+            Color color = spriteRenderer.color;
+            color.a = visible ? spriteRendererVisibleAlpha : 0f;
+            spriteRenderer.color = color;
+        }
     }
 
     private void EnsureDisplayTargets()

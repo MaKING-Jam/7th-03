@@ -7,8 +7,6 @@ using UnityEngine;
 [RequireComponent(typeof(GameFlow))]
 public class Newspaper : MonoBehaviour
 {
-    [SerializeField] private int randomNewsCount = 1; // 랜덤 후보에서 뽑을 기사 수
-
     // 열려 있는 동안 질문과 심사는 막고, 인내심은 계속 줄어듦
     public bool IsOpen { get; private set; }
 
@@ -46,7 +44,7 @@ public class Newspaper : MonoBehaviour
 
         Data = gameData;
         Day = newDay;
-        todayNews = PickNews(gameData, dayData, randomNewsCount);
+        todayNews = PickNews(gameData, dayData, dayData.randomNewsCount);
         isWaitingFirstRead = true;
 
         if (todayNews.Count > 0) Open();
@@ -109,11 +107,11 @@ public class Newspaper : MonoBehaviour
         else if (!result.Contains(news)) result.Add(news);
     }
 
-    // 확인용: 임시 데이터로 1일차 신문을 펼친 채 둠. 화면에서 직접 닫아 보기
+    // 확인용: 실제 CSV 데이터로 1일차 신문을 펼친 채 둠. 화면에서 직접 닫아 보기
     [ContextMenu("테스트: 1일차 신문 펼치기")]
     private void TestOpen()
     {
-        StartMorning(SampleData.Create(), 1);
+        StartMorning(GameDataLoader.Load(), 1);
     }
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 임시 데이터로 1, 2일차를 진행
