@@ -75,8 +75,17 @@ public class ResultView : MonoBehaviour
         FailNewsView failNews = FindObjectOfType<FailNewsView>();
         DaySettlement last = session.GetComponent<Settlement>().Last;
         FailReason reason = last.IsFailed ? last.failReason : FailReason.LowScore; // 3일을 다 마쳤는데 배드엔딩이면 점수 부족
-        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, reason);
-        else ShowResult();
+        if (ending == EndingType.Bad)
+        {
+            AudioManager.PlayBadEnding();
+            if (failNews != null) failNews.Show(last.day, reason);
+            else ShowResult();
+        }
+        else
+        {
+            ShowResult();
+            AudioManager.PlayScoreResult();
+        }
     }
 
     private void ShowResult()
@@ -151,7 +160,7 @@ public class ResultView : MonoBehaviour
     // 튜토리얼 없이 1일차부터 다시 시작
     private void Restart()
     {
-        GameManager.FadeAction(() => { panel.SetActive(false); session.StartNewGame(); });
+        GameManager.FadeAction(() => { panel.SetActive(false); AudioManager.PlayForScreen("Day1"); session.StartNewGame(); });
     }
 
     // 타이틀 씬이 빌드 목록에 없으면 지금 씬을 처음부터 다시 시작

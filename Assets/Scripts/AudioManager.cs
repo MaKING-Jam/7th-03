@@ -11,6 +11,8 @@ public class AudioManager : MonoBehaviour
     private AudioSource firstMusic;
     private AudioSource secondMusic;
     private AudioSource currentMusic;
+    private AudioSource endingEffect;
+    private bool effectUsesMixer;
     private Coroutine musicFade;
     private bool musicUsesMixer;
     private const float MusicFadeSeconds = 0.7f;
@@ -81,6 +83,18 @@ public class AudioManager : MonoBehaviour
             source.outputAudioMixerGroup = group;
             source.volume = 0f;
         }
+        endingEffect = gameObject.AddComponent<AudioSource>();
+        endingEffect.playOnAwake = false;
+        endingEffect.loop = false;
+        endingEffect.spatialBlend = 0f;
+        AudioMixerGroup sfxGroup = null;
+        if (audioMixer != null)
+        {
+            var groups = audioMixer.FindMatchingGroups("SFX");
+            if (groups.Length > 0) sfxGroup = groups[0];
+        }
+        endingEffect.outputAudioMixerGroup = sfxGroup;
+        effectUsesMixer = sfxGroup != null;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => PlayForScreen(scene.name);
@@ -98,7 +112,37 @@ public class AudioManager : MonoBehaviour
             case "Day1": clip = tracks.scoringTutorial; break;
             default: return;
         }
+        if (Instance.endingEffect != null) Instance.endingEffect.Stop();
         if (clip != null) Instance.SwitchMusic(clip);
+    }
+
+    public static void PlayBadEnding()
+    {
+        if (Instance == null) Bootstrap();
+        if (Instance == null) return;
+        Instance.StopMusic();
+        if (tracks == null || tracks.badEnding == null || Instance.endingEffect == null) return;
+        Instance.endingEffect.Stop();
+        Instance.endingEffect.volume = Instance.effectUsesMixer ? 1f : Instance.SFXVolume;
+        Instance.endingEffect.clip = tracks.badEnding;
+        Instance.endingEffect.Play();
+    }
+
+    public static void PlayScoreResult()
+    {
+        if (Instance == null) Bootstrap();
+        if (Instance == null || tracks == null || tracks.scoreResult == null) return;
+        if (Instance.endingEffect != null) Instance.endingEffect.Stop();
+        Instance.SwitchMusic(tracks.scoreResult);
+    }
+
+    private void StopMusic()
+    {
+        if (musicFade != null) StopCoroutine(musicFade);
+        musicFade = null;
+        if (firstMusic != null) firstMusic.Stop();
+        if (secondMusic != null) secondMusic.Stop();
+        currentMusic = null;
     }
 
     private void SwitchMusic(AudioClip clip)
