@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 오늘의 신문. GameFlow와 같은 오브젝트에 붙임
+// 하루 흐름: StartMorning -> 신문 열림 -> 처음 닫으면 질문 해금 -> 손님 심사 시작
+[RequireComponent(typeof(GameFlow))]
+public class Newspaper : MonoBehaviour
+{
+    [SerializeField] private int randomNewsCount = 1; // 랜덤 후보에서 뽑을 기사 수
+
+    // 열려 있는 동안 질문과 심사는 막고, 인내심은 계속 줄어듦
+    public bool IsOpen { get; private set; }
+
+    // 오늘 기사만 들어 있음. 다음 날이 되면 바뀌어서 이전 신문은 볼 수 없음
+    public IReadOnlyList<NewsData> TodayNews => todayNews;
+
+    public event Action<IReadOnlyList<NewsData>> Opened; // 신문 화면 띄우기
+    public event Action Closed;                          // 신문 화면 닫기
+    public event Action<List<string>> QuestionsUnlocked; // 새로 열린 질문 id 전달
+
+    private List<NewsData> todayNews = new List<NewsData>();
+    private GameData data;
+    private int day;
+    private bool isWaitingFirstRead;
+
+    // 하루의 시작. 기사를 정하고 신문을 펼침
+    public void StartMorning(GameData gameData, int newDay)
+    {
+        if (isWaitingFirstRead || GetComponent<GameFlow>().IsDayRunning)
+        {
+            Debug.LogError("신문을 시작할 수 없음: 이미 하루가 진행 중임");
+            return;
+        }
+
+        DayData dayData = gameData.days.Find(d => d.day == newDay);
+        if (dayData == null)
+        {
+            Debug.LogError($"{newDay}일차 데이터를 찾을 수 없음");
+            return;
+        }
+
+        data = gameData;
+        day = newDay;
+        todayNews = PickNews(gameData, dayData, randomNewsCount);
+        isWaitingFirstRead = true;
+
+        if (todayNews.Count > 0) Open();
+        else FinishFirstRead(); // 기사가 없는 날은 바로 심사 시작
+    }
+
+    // 오늘 신문 열기. 영업 중 다시 볼 때도 사용
+    public void Open()
+    {
+        if (IsOpen || todayNews.Count == 0) return;
+        IsOpen = true;
+        Opened?.Invoke(todayNews);
+    }
+
+    public void Close()
+    {
+        if (!IsOpen) return;
+        IsOpen = false;
+        Closed?.Invoke();
+        if (isWaitingFirstRead) FinishFirstRead();
+    }
+
+    private void FinishFirstRead()
+    {
+        isWaitingFirstRead = false;
+        GameFlow gameFlow = GetComponent<GameFlow>();
+
+        var newIds = new List<string>();
+        foreach (NewsData news in todayNews)
+        {
+            if (string.IsNullOrEmpty(news.unlockQuestionId)) continue;
+            if (gameFlow.UnlockedQuestionIds.Add(news.unlockQuestionId)) newIds.Add(news.unlockQuestionId);
+        }
+        if (newIds.Count > 0) QuestionsUnlocked?.Invoke(newIds);
+
+        gameFlow.StartDay(day, data.GetGuests(day));
+    }
+
+    // 필수 기사는 모두 넣고, 랜덤 후보에서 count개를 겹치지 않게 뽑음
+    public static List<NewsData> PickNews(GameData gameData, DayData dayData, int count)
+    {
+        var result = new List<NewsData>();
+        foreach (string id in dayData.requiredNewsIds) AddNews(gameData, id, result);
+
+        var pool = new List<string>(dayData.newsPool);
+        int target = result.Count + count;
+        while (pool.Count > 0 && result.Count < target)
+        {
+            int index = UnityEngine.Random.Range(0, pool.Count);
+            AddNews(gameData, pool[index], result);
+            pool.RemoveAt(index);
+        }
+        return result;
+    }
+
+    private static void AddNews(GameData gameData, string id, List<NewsData> result)
+    {
+        NewsData news = gameData.news.Find(n => n.id == id);
+        if (news == null) Debug.LogError($"신문 기사 id를 찾을 수 없음: {id}");
+        else if (!result.Contains(news)) result.Add(news);
+    }
+
+    // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 임시 데이터로 1, 2일차를 진행
+    [ContextMenu("테스트: 신문 흐름")]
+    private void TestNewspaper()
+    {
+        GameFlow gameFlow = GetComponent<GameFlow>();
+        if (isWaitingFirstRead || gameFlow.IsDayRunning)
+        {
+            Debug.LogWarning("하루가 진행 중이라 테스트할 수 없음");
+            return;
+        }
+
+        GameData sample = SampleData.Create();
+        for (int testDay = 1; testDay <= 2; testDay++)
+        {
+            StartMorning(sample, testDay);
+            string articles = string.Join(" / ", todayNews.ConvertAll(n => n.articleText));
+            Close();
+            Debug.Log($"{testDay}일차 신문: {articles}\n열린 질문: {string.Join(", ", gameFlow.UnlockedQuestionIds)}, 심사 시작: {gameFlow.IsDayRunning}");
+
+            foreach (GuestData guest in sample.GetGuests(testDay))
+                gameFlow.ReportResult(guest, GuestData.Decision.Reject);
+        }
+        gameFlow.UnlockedQuestionIds.Clear();
+        todayNews = new List<NewsData>();
+    }
+}

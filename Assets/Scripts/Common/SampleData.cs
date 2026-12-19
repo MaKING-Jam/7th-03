@@ -11,6 +11,7 @@ public static class SampleData
         data.questions.Add(new QuestionData { id = "Q001", text = "어떻게 이곳까지 오셨나요?", isDefault = true });
         data.questions.Add(new QuestionData { id = "Q003", text = "쉬는 날에는 주로 무엇을 하시나요?", isDefault = true });
         data.questions.Add(new QuestionData { id = "Q005", text = "최근에 몸이 아프거나 다친 적이 있으신가요?" });
+        data.questions.Add(new QuestionData { id = "Q007", text = "비 오는 날에는 주로 무엇을 하시나요?" });
 
         GuestData human = ScriptableObject.CreateInstance<GuestData>();
         human.id = "sample_human";
@@ -23,7 +24,8 @@ public static class SampleData
         {
             new DialogueData { questionId = "Q001", answer = "마차를 타고 왔어요." },
             new DialogueData { questionId = "Q003", answer = "강가에서 낚시를 해요." },
-            new DialogueData { questionId = "Q005", answer = "지난주에 감기를 앓았어요." }
+            new DialogueData { questionId = "Q005", answer = "지난주에 감기를 앓았어요." },
+            new DialogueData { questionId = "Q007", answer = "집에서 책을 읽어요." }
         };
         data.guests.Add(human);
 
@@ -39,7 +41,8 @@ public static class SampleData
         {
             new DialogueData { questionId = "Q001", answer = "걸어서 왔어요. 다리는 멀쩡해요." },
             new DialogueData { questionId = "Q003", answer = "가만히 앉아서 기다려요." },
-            new DialogueData { questionId = "Q005", answer = "손가락이 빠졌는데 다시 끼웠어요." }
+            new DialogueData { questionId = "Q005", answer = "손가락이 빠졌는데 다시 끼웠어요." },
+            new DialogueData { questionId = "Q007", answer = "몸이 눅눅해져서 가만히 있어요." }
         };
         data.guests.Add(harry);
 
@@ -50,12 +53,22 @@ public static class SampleData
             unlockQuestionId = "Q005",
             bonusMonsterId = "harry"
         });
+        data.news.Add(new NewsData { id = "N002", articleText = "비 오는 날마다 수상한 증기가 피어오른다.", unlockQuestionId = "Q007" });
+        data.news.Add(new NewsData { id = "N003", articleText = "임시 랜덤 기사 1" });
+        data.news.Add(new NewsData { id = "N004", articleText = "임시 랜덤 기사 2" });
 
         data.days.Add(new DayData
         {
             day = 1,
             guestIds = new List<string> { "sample_human", "sample_harry" },
             requiredNewsIds = new List<string> { "N001" }
+        });
+        data.days.Add(new DayData
+        {
+            day = 2,
+            guestIds = new List<string> { "sample_human", "sample_harry" },
+            requiredNewsIds = new List<string> { "N002" },
+            newsPool = new List<string> { "N003", "N004" }
         });
 
         return data;
