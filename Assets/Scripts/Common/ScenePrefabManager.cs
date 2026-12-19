@@ -23,7 +23,7 @@ public sealed class ScenePrefabManager : MonoBehaviour
 
     public bool CanLoad(string id)
     {
-        return (id == "TitleScene" || id == "Main" || id == "Day1")
+        return (id == "TitleScene" || id == "Tutorial" || id == "Day1")
             && Resources.Load<GameObject>("SceneScreens/" + id) != null;
     }
 

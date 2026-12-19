@@ -50,7 +50,7 @@ public static class ScenePrefabBuilder
                                     InteractionMode.AutomatedAction);
                     var holder = new GameObject(id + "_Screen");
                     foreach (var root in roots) root.transform.SetParent(holder.transform, true);
-                    if (PrefabUtility.SaveAsPrefabAsset(holder, output + "/" + id + ".prefab") == null)
+                    if (PrefabUtility.SaveAsPrefabAsset(holder, output + "/" + (id == "Main" ? "Tutorial" : id) + ".prefab") == null)
                         throw new IOException("Cannot save " + id);
                 }
                 finally

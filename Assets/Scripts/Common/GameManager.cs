@@ -41,6 +41,7 @@ public sealed class GameManager : MonoBehaviour
         var manager = Manager;
         if (manager.busy) return false;
         var screens = ScenePrefabManager.Instance;
+        if (screens != null && scene == "Main") scene = "Tutorial";
         if (screens != null && !screens.CanLoad(scene))
         {
             Debug.LogError("Unknown screen prefab: " + scene);
