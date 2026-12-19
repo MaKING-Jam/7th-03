@@ -9,4 +9,4 @@ ScoreNewsBonus,10,점,신문에 나온 괴물을 공연에 올리면 더하는 �
 PenaltyWrongCapture,20,점,시민 체포
 PenaltyHumanReject,0,점,시민 입장 거절
 PenaltyLeave,10,점,인내심 고갈
-GradeThresholds,0;120;200;280;330,점,"F, C, B, A, S 순서. 만점 330. F는 배드엔딩"
+GradeThresholds,0;150;200;280;330,점,"F, C, B, A, S 순서. 만점 330. F는 배드엔딩"
