@@ -40,13 +40,13 @@ public class GameSession : MonoBehaviour
 
     private void OnSettled(DaySettlement result)
     {
-        isGoingNext = skipPerformance;
+        isGoingNext = true;
     }
 
     // 정산을 받는 다른 화면들이 모두 끝난 뒤에 넘어가도록 다음 프레임에 진행
     private void Update()
     {
-        if (!isGoingNext) return;
+        if (!isGoingNext || GameManager.IsTransitioning) return;
         isGoingNext = false;
         GoNext();
     }
@@ -76,6 +76,12 @@ public class GameSession : MonoBehaviour
 
     // 공연이 끝나면 부름. 다음 날로 가거나 엔딩을 알림. 엔딩이면 결과 화면이 뜸
     public void GoNext()
+    {
+        if (HasEnded || settlement.Last == null || IsBusy) return;
+        GameManager.ShowChapterContinue(AdvanceChapter);
+    }
+
+    private void AdvanceChapter()
     {
         if (HasEnded || settlement.Last == null || IsBusy) return; // 중복 클릭 무시
 

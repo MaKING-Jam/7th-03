@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7a16f09df7e4f52adf2890b093ee01, type: 3}
+  m_Name: "Penesia"
+  m_EditorClassIdentifier:
+  id: "G_PENESIA"
+  isMaster: 0
+  type: 1
+  guestName: "\ud398\ub124\uc2dc\uc544"
+  monsterId: "M_PENESIA"
+  spriteName: "CIT_02"
+  trueSpriteName: "TRUE_PENESIA"
+  firstLine: "\uc88b\uc740 \ubc24\uc774\uad6c\ub098, \uc598\uc57c."
+  warningLine: "\uc598\uc57c, \ub098\ub3c4 \uadf8\ub807\uac8c \ud55c\uac00\ud558\uc9c4 \uc54a\ub2e8\ub2e4."
+  exitLine: "\uc7ac\ubbf8\uc5c6\uad6c\ub098. \uc774\ub9cc \uac00 \ubcf4\ub9c8."
+  revealLine: ""
+  defaultAnswer: "\uae00\uc384\ub2e4, \uadf8\uac74 \ube44\ubc00\uc774\ub780\ub2e4."
+  minDay: 2
+  revealType: 0
+  dialogues:
+  - questionId: "Q001"
+    answer: "\uc624\ub298\uc740 \ubc14\ub78c\uc774 \uc88b\uc544\uc11c \uae08\ubc29 \uc654\ub2e8\ub2e4."
+    clueType: "Suspicious"
+  - questionId: "Q002"
+    answer: "\uc774\uac83\uc800\uac83 \ud558\uba70 \uc9c0\ub0b8\ub2e8\ub2e4."
+    clueType: "None"
+  - questionId: "Q003"
+    answer: "\ubcd5 \uc88b\uc740 \ub0a0\uc5d4 \uc0b0\ucc45\uc744 \ud558\uc9c0."
+    clueType: "None"
+  - questionId: "Q004"
+    answer: "\uacf5\uc911\uadf8\ub124\ub780\ub2e4. \ubcf4\uae30\ub9cc \ud574\ub3c4 \uc544\ucc14\ud558\uc9c0."
+    clueType: "None"
+  - questionId: "Q006"
+    answer: "\uacc4\ub2e8\uc774 \ubb34\ub108\uc9c4 \uc885\ud0d1 \uaf2d\ub300\uae30\uc5d0\uc11c \uc9c0\ub0b8\ub2e8\ub2e4."
+    clueType: "Decisive"

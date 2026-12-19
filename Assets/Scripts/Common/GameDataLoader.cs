@@ -23,15 +23,7 @@ public static class GameDataLoader
                 isDefault = row.Get("IsDefault").ToUpperInvariant() == "TRUE"
             });
 
-        foreach (Row row in Read("Guests")) data.guests.Add(CreateGuest(row));
-
-        foreach (Row row in Read("Dialogues"))
-        {
-            GuestData guest = data.guests.Find(g => g.id == row.Get("GuestID"));
-            if (guest == null) Debug.LogError($"Dialogues: 손님 id를 찾을 수 없음: {row.Get("GuestID")}");
-            else if (!data.questions.Exists(q => q.id == row.Get("QuestionID"))) Debug.LogError($"Dialogues: 질문 id를 찾을 수 없음: {row.Get("QuestionID")}");
-            else guest.dialogues.Add(new DialogueData { questionId = row.Get("QuestionID"), answer = row.Get("Answer"), clueType = row.Get("ClueType") });
-        }
+        data.guests.AddRange(LoadGuests());
 
         foreach (Row row in Read("Newspapers")) data.news.Add(CreateNews(row, data));
         foreach (Row row in Read("Days")) data.days.Add(CreateDay(row, data));
@@ -101,6 +93,23 @@ public static class GameDataLoader
                 moveDown = row.GetInt("MoveDown", 0)
             });
         return lines;
+    }
+
+    // CSV에서 GuestData와 질문별 답변을 읽음
+    public static List<GuestData> LoadGuests()
+    {
+        var guests = new List<GuestData>();
+        var questionIds = new HashSet<string>();
+        foreach (Row row in Read("Questions")) questionIds.Add(row.Get("QuestionID"));
+        foreach (Row row in Read("Guests")) guests.Add(CreateGuest(row));
+        foreach (Row row in Read("Dialogues"))
+        {
+            GuestData guest = guests.Find(g => g.id == row.Get("GuestID"));
+            if (guest == null) Debug.LogError($"Dialogues: 손님 id를 찾을 수 없음: {row.Get("GuestID")}");
+            else if (!questionIds.Contains(row.Get("QuestionID"))) Debug.LogError($"Dialogues: 질문 id를 찾을 수 없음: {row.Get("QuestionID")}");
+            else guest.dialogues.Add(new DialogueData { questionId = row.Get("QuestionID"), answer = row.Get("Answer"), clueType = row.Get("ClueType") });
+        }
+        return guests;
     }
 
     private static GuestData CreateGuest(Row row)

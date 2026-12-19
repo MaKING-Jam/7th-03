@@ -16,6 +16,7 @@ public class GuestData : ScriptableObject
     public enum RevealType { Normal, Special }
 
     public string id;
+    public bool isMaster; // Master is displayed by the tutorial scene.
     public GuestType type;
     public string guestName;      // 손님 이름. 시민은 직업
     public string monsterId;      // 괴물 종류. 인간이면 비움

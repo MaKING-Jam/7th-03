@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Next, End: 클릭하면 넘어감 / WaitClick: Target을 눌러야 넘어감 / WaitClose: Target을 닫아야 넘어감
 public enum TutorialAction { Next, WaitClick, WaitClose, End }
@@ -20,6 +21,7 @@ public class TutorialLine
 [RequireComponent(typeof(GameSession), typeof(Newspaper))]
 public class Tutorial : MonoBehaviour
 {
+    private const string DayOneScene = "Day1";
     private const string NewspaperTarget = "Newspaper";
     private static readonly string[] ClickTargets = { "Ticket", NewspaperTarget, "Question", "Capture" };
 
@@ -63,7 +65,7 @@ public class Tutorial : MonoBehaviour
         lines = GameDataLoader.LoadTutorial();
         if (lines.Count == 0)
         {
-            session.StartNewGame();
+            LoadDayOne();
             return;
         }
 
@@ -134,9 +136,17 @@ public class Tutorial : MonoBehaviour
     {
         IsRunning = false;
         Current = null;
-        newspaper.ClearTutorialNews();
-        Finished?.Invoke();
-        session.StartNewGame();
+        LoadDayOne();
+    }
+
+    private void LoadDayOne()
+    {
+        Time.timeScale = 1f;
+        GameManager.LoadScene(DayOneScene, () =>
+        {
+            newspaper.ClearTutorialNews();
+            Finished?.Invoke();
+        });
     }
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행

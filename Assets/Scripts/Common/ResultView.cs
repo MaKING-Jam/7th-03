@@ -150,15 +150,13 @@ public class ResultView : MonoBehaviour
     // 튜토리얼 없이 1일차부터 다시 시작
     private void Restart()
     {
-        panel.SetActive(false);
-        session.StartNewGame();
+        GameManager.FadeAction(() => { panel.SetActive(false); session.StartNewGame(); });
     }
 
     // 타이틀 씬이 빌드 목록에 없으면 지금 씬을 처음부터 다시 시작
     private void GoTitle()
     {
-        bool hasTitle = Application.CanStreamedLevelBeLoaded(TitleScene);
-        SceneManager.LoadScene(hasTitle ? TitleScene : SceneManager.GetActiveScene().name);
+        GameManager.LoadScene(TitleScene);
     }
 
     // 확인용: 예시 점수로 화면만 띄워 봄

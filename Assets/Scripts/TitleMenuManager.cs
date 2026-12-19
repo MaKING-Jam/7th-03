@@ -7,9 +7,28 @@ public class TitleMenuManager : MonoBehaviour
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject creditsPanel;
 
+    private UnityEngine.UI.Button startButton;
+
+    public void StartGame()
+    {
+        GameManager.LoadScene("Main");
+    }
+
+    private void OnDestroy()
+    {
+        if (startButton != null) startButton.onClick.RemoveListener(StartGame);
+    }
+
     private void Start()
     {
         ShowMainMenu();
+        foreach (var button in FindObjectsOfType<UnityEngine.UI.Button>(true))
+        {
+            if (button.name != "StartButton") continue;
+            startButton = button;
+            startButton.onClick.AddListener(StartGame);
+            break;
+        }
     }
 
     // 환경설정 열기

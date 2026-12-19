@@ -13,6 +13,7 @@ public sealed class GuestInterviewController : MonoBehaviour
     {
         NoGuest,
         WaitingForTicket,
+        ReceivingTicket,
         WaitingForQuestion,
         TypingAnswer,
         Decision
@@ -35,6 +36,7 @@ public sealed class GuestInterviewController : MonoBehaviour
 
     [Header("Ticket")]
     [SerializeField] private GameObject ticketObject;
+    [SerializeField] private GameObject ticketOnDesk;
 
     [Header("Patience UI")]
     [SerializeField] private Image patienceFill;
@@ -56,6 +58,11 @@ public sealed class GuestInterviewController : MonoBehaviour
     private float patience;
     private Coroutine typingCoroutine;
     private bool ticketReceived;
+    private bool warningShown;
+    private Coroutine ticketAnimation;
+    private RectTransform movingTicket;
+    private Vector2 ticketStartPosition;
+    private Vector3 ticketStartScale;
 
     public GuestData CurrentGuest => currentGuest;
     public bool CanSubmitDecision => state == InterviewState.WaitingForQuestion && patience > 0f;
@@ -65,10 +72,36 @@ public sealed class GuestInterviewController : MonoBehaviour
     {
         if (gameflow == null) gameflow = FindFirstObjectByType<GameFlow>();
         FindGuestUI();
+        // Older prefabs reference the whole Panel. Resolve the actual ticket inside it.
+        Transform ticketRoot = ticketObject != null ? ticketObject.transform : null;
+        if (ticketRoot != null && ticketRoot.name != "Ticket")
+        {
+            Transform ticket = FindNamed(ticketRoot, "Ticket");
+            if (ticket != null) ticketObject = ticket.gameObject;
+        }
+        if (ticketOnDesk == null && ticketRoot != null)
+        {
+            Transform desk = FindNamed(ticketRoot, "TicketOnDesk");
+            if (desk != null) ticketOnDesk = desk.gameObject;
+        }
+        if (ticketOnDesk != null)
+        {
+            Image deskImage = ticketOnDesk.GetComponent<Image>();
+            Sprite flat = Resources.Load<Sprite>("Art/UI/ticket_flat");
+            if (deskImage != null && flat != null)
+            {
+                deskImage.sprite = flat;
+                deskImage.color = Color.white;
+                deskImage.raycastTarget = false;
+            }
+            ticketOnDesk.SetActive(false);
+        }
         if (ticketObject != null)
         {
             ticketButton = ticketObject.GetComponent<Button>();
             if (ticketButton == null) ticketButton = ticketObject.GetComponentInChildren<Button>(true);
+            if (ticketButton == null && ticketObject.GetComponent<Image>() != null)
+                ticketButton = ticketObject.AddComponent<Button>();
             if (ticketButton != null)
             {
                 if (ticketButton.targetGraphic != null) ticketButton.targetGraphic.raycastTarget = true;
@@ -86,6 +119,13 @@ public sealed class GuestInterviewController : MonoBehaviour
 
     [SerializeField] private GameFlow gameflow;
     private Button ticketButton;
+
+    private static Transform FindNamed(Transform root, string objectName)
+    {
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            if (child.name == objectName) return child;
+        return null;
+    }
 
     private void FindGuestUI()
     {
@@ -110,6 +150,15 @@ public sealed class GuestInterviewController : MonoBehaviour
             ReportPatienceExpired();
             return;
         }
+        if (!warningShown && patience <= patienceWarningThreshold && currentGuest != null)
+        {
+            warningShown = true;
+            if (!string.IsNullOrWhiteSpace(currentGuest.warningLine))
+            {
+                StartTyping(currentGuest.warningLine, InterviewState.WaitingForQuestion);
+                return;
+            }
+        }
         RefreshQuestionButtons();
     }
 
@@ -127,9 +176,12 @@ public sealed class GuestInterviewController : MonoBehaviour
     public void BeginGuest(GuestData guest)
     {
         StopTyping();
+        StopTicketAnimation();
+        warningShown = false;
         currentGuest = guest;
         askedQuestionIds.Clear();
         ticketReceived = false;
+        if (ticketOnDesk != null) ticketOnDesk.SetActive(false);
         state = guest == null ? InterviewState.NoGuest : InterviewState.WaitingForTicket;
         stateAfterTyping = InterviewState.NoGuest;
         SetPatience(guest == null ? 0f : 100f);
@@ -170,16 +222,60 @@ public sealed class GuestInterviewController : MonoBehaviour
             return;
 
         ticketReceived = true;
+        if (waitingForTicket) state = InterviewState.ReceivingTicket;
+        else stateAfterTyping = InterviewState.ReceivingTicket;
+        RefreshQuestionButtons();
+        ticketAnimation = StartCoroutine(MoveTicketToDesk());
+    }
+
+    private IEnumerator MoveTicketToDesk()
+    {
+        if (ticketObject != null && ticketOnDesk != null)
+        {
+            movingTicket = ticketObject.GetComponent<RectTransform>();
+            var destination = ticketOnDesk.GetComponent<RectTransform>();
+            if (movingTicket != null && destination != null)
+            {
+                ticketStartPosition = movingTicket.anchoredPosition;
+                ticketStartScale = movingTicket.localScale;
+                Vector3 from = movingTicket.position;
+                Vector3 to = destination.position;
+                if (ticketButton != null) ticketButton.interactable = false;
+                for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime * 2.5f)
+                {
+                    float smooth = Mathf.SmoothStep(0f, 1f, t);
+                    movingTicket.position = Vector3.Lerp(from, to, smooth);
+                    movingTicket.localScale = Vector3.Scale(ticketStartScale,
+                        new Vector3(1f + 0.1f * smooth, 1f - 0.4f * smooth, 1f));
+                    yield return null;
+                }
+                RestoreTicket();
+            }
+        }
         SetTicketVisible(false);
-
-        if (waitingForTicket)
-            state = InterviewState.WaitingForQuestion;
-        else
+        if (ticketOnDesk != null) ticketOnDesk.SetActive(true);
+        if (state == InterviewState.TypingAnswer)
             stateAfterTyping = InterviewState.WaitingForQuestion;
-
+        else state = InterviewState.WaitingForQuestion;
+        ticketAnimation = null;
         RefreshQuestionButtons();
     }
 
+    private void RestoreTicket()
+    {
+        if (movingTicket == null) return;
+        movingTicket.anchoredPosition = ticketStartPosition;
+        movingTicket.localScale = ticketStartScale;
+        movingTicket = null;
+        if (ticketButton != null) ticketButton.interactable = true;
+    }
+
+    private void StopTicketAnimation()
+    {
+        if (ticketAnimation != null) StopCoroutine(ticketAnimation);
+        ticketAnimation = null;
+        RestoreTicket();
+    }
     public void ReportPatienceExpired()
     {
         if (currentGuest == null || patience > 0f || state != InterviewState.WaitingForQuestion)
