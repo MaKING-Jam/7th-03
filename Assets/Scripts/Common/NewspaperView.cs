@@ -33,6 +33,8 @@ public class NewspaperView : MonoBehaviour
     // 포획 셔터(GuestShutter)가 내려갔다 올라오는 시간. 씬이나 프리팹에 옛날 값이 남지 않게 코드에 고정함
     private const float ShutterSeconds = 4.2f;
 
+    public Transform ReopenButton => reopenButton.transform; // 튜토리얼에서 눌러야 할 때 움직이게 함
+
     private Newspaper newspaper;
     private GameFlow gameFlow;
 

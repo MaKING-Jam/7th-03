@@ -86,6 +86,12 @@ public class Newspaper : MonoBehaviour
         AvailableChanged?.Invoke(false);
     }
 
+    // HideReopenButton으로 잠깐 숨긴 신문을 다시 놓음
+    public void RestoreReopenButton()
+    {
+        AvailableChanged?.Invoke(ShowsReopenButton);
+    }
+
     // 오늘 신문 열기. 영업 중 다시 볼 때도 사용
     public void Open()
     {

@@ -36,7 +36,19 @@ public class TutorialView : MonoBehaviour
     [SerializeField] private Button captureButton;
     [SerializeField] private Image flash; // 포획할 때 화면이 번쩍임
 
+    // 마스터가 무대 안쪽에서 창구로 걸어 나오는 움직임
+    private const float WalkSeconds = 2.5f;
+    private const float StepsPerSecond = 2f;
+    private const float BobHeight = 8f;
+    private const float FarScale = 0.5f;      // 멀리 있을 때의 크기
+    private const float FarBrightness = 0.25f;
+    private static readonly Vector2 FarOffset = new Vector2(85f, 170f); // 도착할 자리에서 무대 안쪽까지
+
     private Tutorial tutorial;
+    private Newspaper newspaper;
+    private NewspaperView newspaperView;
+    private AudioSource footsteps;
+    private GameObject dialoguePanel;
     private Coroutine typing;
     private Transform focus; // 지금 봐야 하는 것. 살짝 커졌다 작아짐
     private Vector2 masterPosition;
@@ -49,12 +61,18 @@ public class TutorialView : MonoBehaviour
         masterPosition = master.rectTransform.anchoredPosition;
         ticketPosition = ((RectTransform)ticketButton.transform).anchoredPosition;
 
+        dialoguePanel = lineText.transform.parent.gameObject;
+        footsteps = gameObject.AddComponent<AudioSource>();
+        footsteps.playOnAwake = false;
+
         tutorial = FindObjectOfType<Tutorial>();
         if (tutorial == null)
         {
             Debug.LogError("씬에 Tutorial이 없음. GameFlow 오브젝트에 추가해야 함");
             return;
         }
+        newspaper = tutorial.GetComponent<Newspaper>();
+        newspaperView = FindObjectOfType<NewspaperView>();
 
         SpriteCatalog catalog = Resources.Load<SpriteCatalog>("GuestData/SpriteCatalog");
         if (catalog != null && catalog.TryGet("MASTER_HUMAN", out Sprite human)) humanSprite = human;
@@ -83,8 +101,63 @@ public class TutorialView : MonoBehaviour
 
     private void Show(TutorialLine line)
     {
-        if (!panel.activeSelf) ResetScreen();
+        if (panel.activeSelf)
+        {
+            ShowLine(line);
+            return;
+        }
+
+        ResetScreen();
         panel.SetActive(true);
+        StartCoroutine(EnterThenShow(line));
+    }
+
+    // 첫 대사는 마스터가 창구까지 걸어온 뒤에 나옴
+    private IEnumerator EnterThenShow(TutorialLine line)
+    {
+        dialoguePanel.SetActive(false);
+        clickArea.gameObject.SetActive(false);
+
+        PlaceMaster(0f, 0f);
+        while (GameManager.IsTransitioning) yield return null; // 화면이 다 밝아진 뒤에 출발
+
+        float nextStep = 0f;
+        for (float time = 0f; time < WalkSeconds; time += Time.deltaTime)
+        {
+            if (time >= nextStep)
+            {
+                GameAudio.PlayStep(footsteps);
+                nextStep += 1f / StepsPerSecond;
+            }
+            PlaceMaster(time / WalkSeconds, BobHeight * Mathf.Abs(Mathf.Sin(time * StepsPerSecond * Mathf.PI)));
+            yield return null;
+        }
+        PlaceMaster(1f, 0f);
+        footsteps.Stop();
+
+        if (!tutorial.IsRunning) yield break; // 걸어오는 동안 건너뛰기를 누름
+        dialoguePanel.SetActive(true);
+        ShowLine(line);
+    }
+
+    // progress가 0이면 무대 안쪽, 1이면 창구 앞. 다가올수록 커지고 밝아짐
+    private void PlaceMaster(float progress, float bob)
+    {
+        RectTransform rect = master.rectTransform;
+        float scale = Mathf.Lerp(FarScale, 1f, progress);
+
+        // 크기가 바뀌어도 그림 아래쪽 가운데를 기준으로 움직이게 함
+        var fromFeet = new Vector2((rect.pivot.x - 0.5f) * rect.rect.width, rect.pivot.y * rect.rect.height);
+        Vector2 feet = masterPosition - fromFeet + FarOffset * (1f - progress);
+        rect.anchoredPosition = feet + fromFeet * scale + Vector2.up * (bob * scale);
+        rect.localScale = new Vector3(scale, scale, 1f);
+
+        float brightness = Mathf.Lerp(FarBrightness, 1f, Mathf.Clamp01(progress * 1.3f));
+        master.color = new Color(brightness, brightness, brightness);
+    }
+
+    private void ShowLine(TutorialLine line)
+    {
         SetFocus(null);
         if (line.eventName == "CaptureEffect") master.sprite = monsterSprite;
         PlayEvent(line.eventName);
@@ -98,6 +171,7 @@ public class TutorialView : MonoBehaviour
         if (ticketButton.interactable) SetFocus(ticketButton.transform);
         if (questionButton.interactable) SetFocus(questionButton.transform);
         if (captureButton.interactable) SetFocus(captureButton.transform);
+        if (isWaiting && line.action == TutorialAction.WaitClick && line.target == "Newspaper" && newspaperView != null) SetFocus(newspaperView.ReopenButton);
 
         newsNote.SetActive(isWaiting && line.action == TutorialAction.WaitClose);
         newsNoteText.text = line.text;
@@ -174,6 +248,7 @@ public class TutorialView : MonoBehaviour
 
     private IEnumerator PlayCapture()
     {
+        newspaper.HideReopenButton(); // 신문이 번쩍이는 화면보다 앞에 있어서 잠깐 숨김
         flash.gameObject.SetActive(true);
         for (float t = 0f; t < 1f; t += Time.deltaTime * 1.5f)
         {
@@ -186,6 +261,7 @@ public class TutorialView : MonoBehaviour
         }
         flash.gameObject.SetActive(false);
         master.rectTransform.anchoredPosition = masterPosition;
+        newspaper.RestoreReopenButton();
     }
 
     private IEnumerator Type(string text)
@@ -219,6 +295,7 @@ public class TutorialView : MonoBehaviour
     private void Hide()
     {
         StopAllCoroutines();
+        footsteps.Stop();
         typing = null;
         SetFocus(null);
         newsNote.SetActive(false);
@@ -237,7 +314,7 @@ public class TutorialView : MonoBehaviour
         flash.gameObject.SetActive(false);
         questionGroup.alpha = 1f;
         master.sprite = humanSprite;
-        master.rectTransform.anchoredPosition = masterPosition;
+        PlaceMaster(1f, 0f);
         SetPatience(100f);
     }
 
