@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,8 +13,8 @@ public static class NewspaperUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/NewspaperUI.prefab";
     private const string PaperPath = "Assets/Sprites/newspaper.png";
-    private const string RegularFontPath = "Assets/Fonts/Hahmlet-Regular SDF.asset";
-    private const string BoldFontPath = "Assets/Fonts/Hahmlet-Bold SDF.asset";
+    private const string BodyFontPath = "Assets/Fonts/GowunBatang-Regular"; // 본문: 고운바탕
+    private const string TitleFontPath = "Assets/Fonts/SongMyung-Regular";  // 제목: 송명
 
     // 신문 그림의 원래 크기와 화면에 보여 줄 배율
     private const float PaperWidth = 1352f;
@@ -29,8 +30,8 @@ public static class NewspaperUIBuilder
     private static readonly Color Box = new Color32(46, 28, 26, 255);
     private static readonly Color BoxLine = new Color32(96, 62, 50, 255);
 
-    private static TMP_FontAsset regular;
-    private static TMP_FontAsset bold;
+    private static TMP_FontAsset body;
+    private static TMP_FontAsset title;
 
     [MenuItem("ADMIT ONE/신문 화면 만들기")]
     private static void Build()
@@ -42,12 +43,12 @@ public static class NewspaperUIBuilder
             return;
         }
 
-        regular = LoadFont(RegularFontPath);
-        bold = LoadFont(BoldFontPath);
+        body = LoadFont(BodyFontPath);
+        title = LoadFont(TitleFontPath);
         Sprite paperSprite = LoadSprite(PaperPath);
-        if (regular == null || bold == null || paperSprite == null)
+        if (body == null || title == null || paperSprite == null)
         {
-            EditorUtility.DisplayDialog("신문 화면", "Hahmlet SDF 폰트 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
+            EditorUtility.DisplayDialog("신문 화면", "Fonts의 송명, 고운바탕 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
             return;
         }
 
@@ -60,6 +61,7 @@ public static class NewspaperUIBuilder
             if (hasOldPrefab) AssetDatabase.DeleteAsset(PrefabPath);
         }
 
+        AddFallback(title, body);
         KeepKoreanWords();
         GameObject root = CreateCanvas();
         var view = new SerializedObject(root.AddComponent<NewspaperView>());
@@ -114,16 +116,16 @@ public static class NewspaperUIBuilder
         rect.localEulerAngles = new Vector3(0f, 0f, 1.5f);
 
         Transform p = paper.transform;
-        PaperText("Title", p, bold, "한밤의 전령", 84f, 60f, 18f, 1232f, 108f, TextAlignmentOptions.Center);
-        Set(view, "dayText", PaperText("DayText", p, regular, "제1일", 26f, 40f, 128f, 400f, 40f, TextAlignmentOptions.Left));
-        PaperText("ExtraText", p, regular, "호외", 26f, 912f, 128f, 400f, 40f, TextAlignmentOptions.Right);
-        Set(view, "headlineText", PaperText("HeadlineText", p, bold, "기사 제목", 56f, 38f, 198f, 800f, 145f, TextAlignmentOptions.Left));
-        PaperText("PhotoPlaceholder", p, regular, "사진 자리", 30f, 40f, 356f, 792f, 368f, TextAlignmentOptions.Center).alpha = 0.35f;
-        Set(view, "articleText", PaperText("ArticleText", p, regular, "기사 내용", 36f, 40f, 748f, 796f, 325f, TextAlignmentOptions.TopLeft));
-        PaperText("GuideTitle", p, bold, "오늘의 판별 지침", 40f, 908f, 238f, 390f, 60f, TextAlignmentOptions.Left);
-        Set(view, "guideText", PaperText("GuideText", p, regular, "판별 지침", 30f, 908f, 312f, 390f, 355f, TextAlignmentOptions.TopLeft));
-        Set(view, "sideTitleText", PaperText("SideTitleText", p, bold, "작은 기사 제목", 34f, 905f, 728f, 396f, 60f, TextAlignmentOptions.Center));
-        Set(view, "sideText", PaperText("SideText", p, regular, "작은 기사 내용", 26f, 908f, 800f, 390f, 222f, TextAlignmentOptions.Top));
+        PaperText("Title", p, title, "한밤의 전령", 96f, 60f, 18f, 1232f, 112f, TextAlignmentOptions.Center);
+        Set(view, "dayText", PaperText("DayText", p, body, "제1일", 26f, 40f, 128f, 400f, 40f, TextAlignmentOptions.Left));
+        PaperText("ExtraText", p, body, "호외", 26f, 912f, 128f, 400f, 40f, TextAlignmentOptions.Right);
+        Set(view, "headlineText", PaperText("HeadlineText", p, title, "기사 제목", 58f, 38f, 198f, 800f, 145f, TextAlignmentOptions.Left));
+        PaperText("PhotoPlaceholder", p, body, "사진 자리", 30f, 40f, 356f, 792f, 368f, TextAlignmentOptions.Center).alpha = 0.35f;
+        Set(view, "articleText", PaperText("ArticleText", p, body, "기사 내용", 36f, 40f, 748f, 796f, 325f, TextAlignmentOptions.TopLeft));
+        PaperText("GuideTitle", p, title, "오늘의 판별 지침", 44f, 908f, 238f, 390f, 60f, TextAlignmentOptions.Left);
+        Set(view, "guideText", PaperText("GuideText", p, body, "판별 지침", 30f, 908f, 312f, 390f, 355f, TextAlignmentOptions.TopLeft));
+        Set(view, "sideTitleText", PaperText("SideTitleText", p, title, "작은 기사 제목", 38f, 905f, 728f, 396f, 60f, TextAlignmentOptions.Center));
+        Set(view, "sideText", PaperText("SideText", p, body, "작은 기사 내용", 26f, 908f, 800f, 390f, 222f, TextAlignmentOptions.Top));
     }
 
     // 위쪽 줄과 오른쪽 업무 일지
@@ -140,21 +142,21 @@ public static class NewspaperUIBuilder
 
         CreateImage("TopBar", g, Bar, 0f, 0f, 1920f, 62f);
         CreateImage("TopBarLine", g, Gold, 0f, 60f, 1920f, 2f);
-        CreateText("GameTitle", g, bold, "ADMIT ONE", 30f, Gold, 50f, 0f, 400f, 60f, TextAlignmentOptions.Left);
-        Set(view, "morningTitleText", CreateText("MorningTitleText", g, regular, "제1일, 개장 전 업무 준비", 26f, Cream, 660f, 0f, 600f, 60f, TextAlignmentOptions.Center));
-        Set(view, "summaryText", CreateText("SummaryText", g, regular, "오늘의 손님 5명, 질문 4종", 24f, Muted, 1370f, 0f, 500f, 60f, TextAlignmentOptions.Right));
+        CreateText("GameTitle", g, title, "ADMIT ONE", 30f, Gold, 50f, 0f, 400f, 60f, TextAlignmentOptions.Left);
+        Set(view, "morningTitleText", CreateText("MorningTitleText", g, body, "제1일, 개장 전 업무 준비", 26f, Cream, 660f, 0f, 600f, 60f, TextAlignmentOptions.Center));
+        Set(view, "summaryText", CreateText("SummaryText", g, body, "오늘의 손님 5명, 질문 4종", 24f, Muted, 1370f, 0f, 500f, 60f, TextAlignmentOptions.Right));
 
-        CreateText("JournalTitle", g, bold, "업무 일지", 46f, Gold, 1290f, 100f, 570f, 70f, TextAlignmentOptions.Left);
+        CreateText("JournalTitle", g, title, "업무 일지", 46f, Gold, 1290f, 100f, 570f, 70f, TextAlignmentOptions.Left);
 
         CreateBox("QuestionBox", g, 1290f, 185f, 570f, 470f);
-        CreateText("QuestionHeader", g, regular, "오늘 사용할 수 있는 질문", 24f, Muted, 1320f, 208f, 510f, 36f, TextAlignmentOptions.Left);
-        TMP_Text questionText = CreateText("QuestionText", g, regular, "질문 목록", 28f, Cream, 1320f, 258f, 510f, 375f, TextAlignmentOptions.TopLeft);
+        CreateText("QuestionHeader", g, body, "오늘 사용할 수 있는 질문", 24f, Muted, 1320f, 208f, 510f, 36f, TextAlignmentOptions.Left);
+        TMP_Text questionText = CreateText("QuestionText", g, body, "질문 목록", 28f, Cream, 1320f, 258f, 510f, 375f, TextAlignmentOptions.TopLeft);
         questionText.paragraphSpacing = 25f;
         Set(view, "questionText", questionText);
 
         CreateBox("PatienceBox", g, 1290f, 675f, 570f, 200f);
-        CreateText("PatienceHeader", g, regular, "인내심 규칙", 24f, Muted, 1320f, 698f, 510f, 36f, TextAlignmentOptions.Left);
-        CreateText("PatienceText", g, regular, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1320f, 745f, 510f, 115f, TextAlignmentOptions.TopLeft);
+        CreateText("PatienceHeader", g, body, "인내심 규칙", 24f, Muted, 1320f, 698f, 510f, 36f, TextAlignmentOptions.Left);
+        CreateText("PatienceText", g, body, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1320f, 745f, 510f, 115f, TextAlignmentOptions.TopLeft);
         return group;
     }
 
@@ -176,9 +178,19 @@ public static class NewspaperUIBuilder
     }
 
     // 한글은 글자 수가 많아서 글자판을 여러 장 쓰도록 켬. 꺼져 있으면 일부 글자가 네모로 나옴
+    // TextMeshPro용 폰트(SDF)가 아직 없으면 ttf로 만듦
     private static TMP_FontAsset LoadFont(string path)
     {
-        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+        string assetPath = path + " SDF.asset";
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+        if (font == null)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<Font>(path + ".ttf");
+            if (source == null) return null;
+            Selection.activeObject = source;
+            TMP_FontAsset_CreationMenu.CreateFontAsset();
+            font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+        }
         if (font == null) return null;
 
         var serialized = new SerializedObject(font);
@@ -190,6 +202,15 @@ public static class NewspaperUIBuilder
             EditorUtility.SetDirty(font);
         }
         return font;
+    }
+
+    // 제목 폰트에 없는 글자는 본문 폰트로 대신 보여 줌
+    private static void AddFallback(TMP_FontAsset font, TMP_FontAsset fallback)
+    {
+        if (font.fallbackFontAssetTable == null) font.fallbackFontAssetTable = new List<TMP_FontAsset>();
+        if (font.fallbackFontAssetTable.Contains(fallback)) return;
+        font.fallbackFontAssetTable.Add(fallback);
+        EditorUtility.SetDirty(font);
     }
 
     // 그림을 UI에 쓸 수 있는 Sprite로 설정하고 불러옴
@@ -275,7 +296,7 @@ public static class NewspaperUIBuilder
     {
         Image image = CreateImage(name, parent, Cream, x, y, width, height);
         var button = image.gameObject.AddComponent<Button>();
-        CreateText("Label", image.transform, bold, text, fontSize, Wine, 0f, 0f, width, height, TextAlignmentOptions.Center);
+        CreateText("Label", image.transform, title, text, fontSize, Wine, 0f, 0f, width, height, TextAlignmentOptions.Center);
         return button;
     }
 }
