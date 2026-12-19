@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d7a16f09df7e4f52adf2890b093ee01, type: 3}
+  m_Name: "Flint"
+  m_EditorClassIdentifier:
+  id: "G_FLINT"
+  isMaster: 0
+  type: 1
+  guestName: "\ud50c\ub9b0\ud2b8"
+  monsterId: "M_FLINT"
+  spriteName: "CIT_03"
+  trueSpriteName: "TRUE_FLINT"
+  firstLine: "\u2026\ud45c. \ub410\uc9c0?"
+  warningLine: "\uac70, \ube68\ub9ac \uc880 \ud569\uc2dc\ub2e4."
+  exitLine: "\uad00\ub450\uc9c0. \uadc0\ucc2e\uad70."
+  revealLine: "\uac70, \ub05d\uae4c\uc9c0 \uadc0\ucc2e\uac8c \uad6c\ub294\uad70!"
+  defaultAnswer: "\u2026\ubab0\ub77c."
+  minDay: 1
+  revealType: 1
+  dialogues:
+  - questionId: "Q001"
+    answer: "\uac78\uc5b4\uc654\uc5b4. \ub410\uc9c0?"
+    clueType: "None"
+  - questionId: "Q002"
+    answer: "\uc54c \uac70 \uc5c6\uc796\uc544."
+    clueType: "None"
+  - questionId: "Q003"
+    answer: "\ubcbd\ub09c\ub85c \uc606\uc5d0\uc11c \uac00\ub9cc\ud788 \uc788\uc9c0."
+    clueType: "Suspicious"
+  - questionId: "Q004"
+    answer: "\uc544\ubb34\uac70\ub098. \uc26c\ub7ec \uc628 \uac70\ub2c8\uae4c."
+    clueType: "None"
+  - questionId: "Q007"
+    answer: "\ubb3c\uc744 \ub4a4\uc9d1\uc5b4\uc4f0\uace0 \ubab8\uc774 \uaebc\uc9c8 \ubed4\ud588\uc9c0."
+    clueType: "Decisive"

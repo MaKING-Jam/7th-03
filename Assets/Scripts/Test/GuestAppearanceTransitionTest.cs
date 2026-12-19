@@ -85,14 +85,6 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
             return;
         }
 
-        if (guestView == null)
-            guestView = FindFirstObjectByType<GuestView>();
-
-        if (guestView == null)
-        {
-            Debug.LogError("[GuestTransitionTest] Image 오브젝트에 GuestView를 추가해 주세요.", this);
-            return;
-        }
 
         if (gameFlow.IsDayRunning)
         {
@@ -127,6 +119,16 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 
         testGuests.Add(harry);
         testGuests.Add(teacher);
+        if (testGuests.Exists(guest => !guest.isMaster))
+        {
+            if (guestView == null) guestView = FindFirstObjectByType<GuestView>();
+            if (guestView == null)
+            {
+                Debug.LogError("[GuestTransitionTest] GuestView is required for regular guests.", this);
+                ClearGuestReferences();
+                return;
+            }
+        }
 
         currentGuestIndex = -1;
         testActive = true;
@@ -160,6 +162,11 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         currentGuestIndex++;
         if (currentGuestIndex >= testGuests.Count) return;
         interviewController.BeginGuest(null);
+        if (guestView == null || guestView.Data == null)
+        {
+            ShowCurrentGuest();
+            return;
+        }
         guestView.PlayExit(() =>
         {
             if (testActive && gameFlow != null && gameFlow.IsDayRunning)
@@ -172,6 +179,13 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
             return;
 
         GuestData guest = testGuests[currentGuestIndex];
+        if (guest.isMaster)
+        {
+            // Master visuals are handled by the tutorial scene.
+            if (guestView != null) guestView.SetGuestData(null);
+            interviewController.BeginGuest(guest);
+            return;
+        }
         if (guestView == null)
             guestView = FindFirstObjectByType<GuestView>();
 

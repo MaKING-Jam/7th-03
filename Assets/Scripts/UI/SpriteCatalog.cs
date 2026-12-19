@@ -17,8 +17,20 @@ public class SpriteCatalog : ScriptableObject
 
     public bool TryGet(string id, out Sprite sprite)
     {
-        var entry = entries.Find(x => x != null && x.id == id);
-        sprite = entry?.sprite;
+        sprite = null;
+        if (string.IsNullOrEmpty(id) || entries == null) return false;
+        SpriteEntry match = null;
+        foreach (var entry in entries)
+        {
+            if (entry == null || !string.Equals(entry.id, id, StringComparison.Ordinal)) continue;
+            if (match != null)
+            {
+                Debug.LogError("Duplicate SpriteCatalog ID: " + id, this);
+                return false;
+            }
+            match = entry;
+        }
+        sprite = match != null ? match.sprite : null;
         return sprite != null;
     }
 }

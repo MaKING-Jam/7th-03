@@ -21,6 +21,7 @@ public sealed class GuestView : MonoBehaviour
     [SerializeField, Min(0f)] private float edgePadding = 24f;
 
     public GuestData Data => guestData;
+    public RectTransform WindowRect => walkRect != null ? walkRect.parent as RectTransform : null;
     private RectTransform walkRect;
     private Vector2 restPosition;
     private Coroutine walkRoutine;
@@ -59,6 +60,7 @@ public sealed class GuestView : MonoBehaviour
 
         if (image != null && spriteRenderer != null) spriteRenderer.enabled = false;
 
+        if (guestData != null && guestData.isMaster) guestData = null;
         SetDisplayVisible(guestData != null);
         if (guestData != null)
             ShowDisguise();
@@ -72,7 +74,7 @@ public sealed class GuestView : MonoBehaviour
     public void SetGuestData(GuestData data, SpriteCatalog catalog)
     {
         StopWalk();
-        guestData = data;
+        guestData = data != null && !data.isMaster ? data : null;
         if (catalog != null)
             spriteCatalog = catalog;
 
@@ -82,7 +84,6 @@ public sealed class GuestView : MonoBehaviour
             return;
         }
 
-        SetDisplayVisible(true);
         ShowDisguise();
     }
 
@@ -96,7 +97,12 @@ public sealed class GuestView : MonoBehaviour
         StartWalk(false, onComplete);
     }
 
-    private void StartWalk(bool entering, Action onComplete)
+    public void PlayExitLeft(Action onComplete = null)
+    {
+        StartWalk(false, onComplete, true);
+    }
+
+    private void StartWalk(bool entering, Action onComplete, bool exitLeft = false)
     {
         StopWalk();
         if (guestData == null || walkRect == null || !(walkRect.parent is RectTransform parent))
@@ -120,7 +126,7 @@ public sealed class GuestView : MonoBehaviour
         float leftOffset = parent.rect.xMin - right - edgePadding;
         float rightOffset = parent.rect.xMax - left + edgePadding;
         Vector2 from = entering ? restPosition + Vector2.right * leftOffset : restPosition;
-        Vector2 to = entering ? restPosition : restPosition + Vector2.right * rightOffset;
+        Vector2 to = entering ? restPosition : restPosition + Vector2.right * (exitLeft ? leftOffset : rightOffset);
         walkRoutine = StartCoroutine(Walk(from, to, entering, onComplete));
     }
 
@@ -188,14 +194,17 @@ public sealed class GuestView : MonoBehaviour
     private void ShowSpriteById(string spriteId)
     {
         EnsureDisplayTargets();
+        if (spriteCatalog == null) spriteCatalog = Resources.Load<SpriteCatalog>("GuestData/SpriteCatalog");
         if (spriteCatalog == null)
         {
+            SetDisplayVisible(false);
             Debug.LogError("[GuestView] SpriteCatalog 에셋이 연결되지 않았습니다.", this);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(spriteId) || !spriteCatalog.TryGet(spriteId, out Sprite sprite))
         {
+            SetDisplayVisible(false);
             Debug.LogError("[GuestView] Sprite ID를 찾지 못했습니다: '" + spriteId + "'", this);
             return;
         }

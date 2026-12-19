@@ -29,14 +29,5 @@ public class MenuManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    public void RestartGame()
-    {
-        // 일시정지 해제
-        Time.timeScale = 1f;
-
-        // 현재 씬 다시 불러오기
-        SceneManager.LoadScene(
-            SceneManager.GetActiveScene().name
-        );
-    }
+    public void RestartGame() { GameManager.LoadScene(SceneManager.GetActiveScene().name); }
 }
