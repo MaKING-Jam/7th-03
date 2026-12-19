@@ -64,7 +64,7 @@ public class BalanceData
         new GradeData { grade = "S", minScore = 330 },
         new GradeData { grade = "A", minScore = 280 },
         new GradeData { grade = "B", minScore = 200 },
-        new GradeData { grade = "C", minScore = 120 },
+        new GradeData { grade = "C", minScore = 150 },
         new GradeData { grade = "F", minScore = 0 }
     };
 }
