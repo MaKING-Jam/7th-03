@@ -83,6 +83,7 @@ public class PerformanceView : MonoBehaviour
         {
             yield return Play(act);
         }
+        StageSound.End();
         session.GoNext();
 
         // 전환용 검은 화면이 다 덮이기 전에 창구가 비치지 않게, 다음 신문이나 엔딩이 준비될 때까지 검은 채로 둠
@@ -103,7 +104,11 @@ public class PerformanceView : MonoBehaviour
             bool isFirst = (int)(time / switchSeconds) % 2 == 0;
             actImage.sprite = isFirst ? act.first : act.second;
             if (spotlight != null) MoveSpotlight(act, isFirst, time);
-            if (applause != null) applause.SetTime(time);
+            if (applause != null)
+            {
+                applause.SetTime(time);
+                StageSound.SetClaps(applause.GetClappingRatio(time));
+            }
             SetBlackout(Mathf.Max(1f - time / fadeSeconds, 1f - (totalSeconds - time) / fadeSeconds));
             yield return null;
         }
@@ -154,6 +159,7 @@ public class PerformanceView : MonoBehaviour
     private IEnumerator Preview(Act act)
     {
         yield return Play(act);
+        StageSound.End();
         Close();
     }
 }

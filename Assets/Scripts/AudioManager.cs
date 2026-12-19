@@ -16,6 +16,7 @@ public class AudioManager : MonoBehaviour
     private Coroutine musicFade;
     private bool musicUsesMixer;
     private const float MusicFadeSeconds = 0.7f;
+    private float quietLevel = 1f; // 0이면 배경음악을 잠깐 숨김
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -165,14 +166,23 @@ public class AudioManager : MonoBehaviour
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / MusicFadeSeconds)
         {
             float blend = Mathf.SmoothStep(0f, 1f, t);
-            float level = musicUsesMixer ? 1f : BGMVolume;
+            float level = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
             if (previous != null) previous.volume = Mathf.Lerp(startVolume, 0f, blend);
             next.volume = blend * level;
             yield return null;
         }
         if (previous != null) { previous.Stop(); previous.volume = 0f; }
-        next.volume = musicUsesMixer ? 1f : BGMVolume;
+        next.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
         musicFade = null;
+    }
+
+    // 백스테이지와 공연은 StageSound 음악이 대신 나오고, 화면이 까만 동안(DAY 1)은 조용하게 함
+    private void Update()
+    {
+        float target = StageSound.IsPlaying || GameManager.IsBlack ? 0f : 1f;
+        quietLevel = Mathf.MoveTowards(quietLevel, target, Time.unscaledDeltaTime / MusicFadeSeconds);
+        if (musicFade == null && currentMusic != null)
+            currentMusic.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
     }
 
     private void OnDestroy()
@@ -252,7 +262,7 @@ public class AudioManager : MonoBehaviour
         AudioListener.volume = MasterVolume;
 
         if (!musicUsesMixer && currentMusic != null && musicFade == null)
-            currentMusic.volume = BGMVolume;
+            currentMusic.volume = BGMVolume * quietLevel;
 
         if (audioMixer == null)
             return;

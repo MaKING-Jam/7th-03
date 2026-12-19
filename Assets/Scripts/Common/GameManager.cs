@@ -71,6 +71,9 @@ public sealed class GameManager : MonoBehaviour
 
     public static bool IsTransitioning => Manager.busy;
 
+    // 화면이 완전히 까만 동안 true. DAY 1이 보이는 시간도 포함
+    public static bool IsBlack => Manager.curtain.alpha >= 1f;
+
     // 화면 전환 중에 부르면, 다시 밝아지기 전에 까만 화면에 DAY 1처럼 보여 줌
     public static void ShowDayCard(int day)
     {
