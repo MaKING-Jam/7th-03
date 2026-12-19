@@ -15,6 +15,34 @@ public class GameFlow : MonoBehaviour
     public const int LastDay = 3;
 
     public int CurrentDay { get; private set; }
+    public HashSet<string> CapturedMonsterIds { get; } = new HashSet<string>();
+    public List<QuestionData> ActiveQuestions { get; private set; } = new List<QuestionData>();
+
+    public void ConfigureQuestions(GameData data, string featuredNewsId)
+    {
+        ActiveQuestions = new List<QuestionData>();
+        string[] basicIds = { "Q001", "Q002", "Q003", "Q004" };
+        foreach (string id in basicIds)
+        {
+            QuestionData question = data.questions.Find(q => q.id == id);
+            if (question == null)
+            {
+                Debug.LogError("기본 질문을 찾을 수 없습니다: " + id);
+                return; // 신문 질문이 기본 질문 자리를 차지하지 않도록 한다.
+            }
+            ActiveQuestions.Add(question);
+        }
+        NewsData article = data.news.Find(n => n.id == featuredNewsId);
+        if (article == null || string.IsNullOrEmpty(article.unlockQuestionId))
+        {
+            Debug.LogWarning("오늘의 기사 질문이 연결되지 않았습니다: " + featuredNewsId);
+            return;
+        }
+        QuestionData extra = data.questions.Find(q => q.id == article.unlockQuestionId);
+        if (extra != null && !ActiveQuestions.Exists(q => q.id == extra.id))
+            ActiveQuestions.Add(extra);
+    }
+
     public bool IsDayRunning { get; private set; }
 
     // 신문으로 열린 질문 id. 다음 날에도 유지됨
@@ -80,6 +108,9 @@ public class GameFlow : MonoBehaviour
             isCorrect = IsCorrect(guest.type, decision)
         };
         results.Add(result);
+        if (guest.type == GuestData.GuestType.Monster && decision == GuestData.Decision.Capture
+            && !string.IsNullOrEmpty(guest.monsterId))
+            CapturedMonsterIds.Add(guest.monsterId);
 
         if (results.Count >= guestCount)
         {

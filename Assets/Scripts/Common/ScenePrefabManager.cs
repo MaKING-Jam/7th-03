@@ -42,6 +42,7 @@ public sealed class ScenePrefabManager : MonoBehaviour
         }
         current = next;
         current.SetActive(true);
+        KoreanTextSupport.ApplyAll();
     }
 
     private void OnDestroy()

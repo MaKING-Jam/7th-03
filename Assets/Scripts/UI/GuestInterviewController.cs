@@ -109,6 +109,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         }
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         if (patiencePanel != null) patiencePanel.SetActive(false);
+        EnsureQuestionSlot();
         BindQuestionButtons();
         SetTicketVisible(false);
         SetPatience(patience);
@@ -177,6 +178,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         warningShown = false;
         currentGuest = guest;
         askedQuestionIds.Clear();
+        ApplyQuestionSelection();
         ticketReceived = false;
         if (ticketOnDesk != null) ticketOnDesk.SetActive(false);
         state = guest == null ? InterviewState.NoGuest : InterviewState.WaitingForTicket;
@@ -297,6 +299,45 @@ public sealed class GuestInterviewController : MonoBehaviour
         RefreshQuestionButtons();
     }
 
+    private void EnsureQuestionSlot()
+    {
+        if (questionButtons.Count != 4 || questionButtons[2]?.button == null || questionButtons[3]?.button == null) return;
+        Button previous = questionButtons[2].button;
+        Button last = questionButtons[3].button;
+        var clone = Instantiate(last.gameObject, last.transform.parent, false).GetComponent<Button>();
+        clone.name = "QuestionNewspaper";
+        var rect = clone.transform as RectTransform;
+        var lastRect = last.transform as RectTransform;
+        var previousRect = previous.transform as RectTransform;
+        if (rect != null && lastRect != null && previousRect != null
+            && last.transform.parent.GetComponent<UnityEngine.UI.LayoutGroup>() == null)
+            rect.anchoredPosition = lastRect.anchoredPosition + (lastRect.anchoredPosition - previousRect.anchoredPosition);
+        clone.transform.SetSiblingIndex(last.transform.GetSiblingIndex() + 1);
+        questionButtons.Add(new QuestionButtonBinding { button = clone, label = clone.GetComponentInChildren<TMP_Text>(true) });
+    }
+
+    private void ApplyQuestionSelection()
+    {
+        if (gameflow == null || gameflow.ActiveQuestions.Count == 0) return;
+        for (int i = 0; i < questionButtons.Count; i++)
+        {
+            var binding = questionButtons[i];
+            if (binding?.button == null) continue;
+            bool visible = i < gameflow.ActiveQuestions.Count;
+            binding.button.gameObject.SetActive(visible);
+            if (!visible) { binding.questionId = string.Empty; continue; }
+            QuestionData question = gameflow.ActiveQuestions[i];
+            binding.questionId = question.id;
+            // 복제한 버튼은 반드시 자신의 자식 라벨을 사용한다.
+            binding.label = binding.button.GetComponentInChildren<TMP_Text>(true);
+            if (binding.label != null)
+            {
+                binding.label.text = question.text;
+                binding.label.enableAutoSizing = true;
+            }
+        }
+    }
+
     private void BindQuestionButtons()
     {
         foreach (QuestionButtonBinding binding in questionButtons)
@@ -306,13 +347,13 @@ public sealed class GuestInterviewController : MonoBehaviour
 
             if (binding.button.targetGraphic != null)
                 binding.button.targetGraphic.raycastTarget = true;
-            string questionId = binding.questionId;
+
             if (binding.label == null)
                 binding.label = binding.button.GetComponentInChildren<TMP_Text>(true);
             if (binding.label != null)
-                binding.label.text = questionId;
+                binding.label.text = binding.questionId;
 
-            binding.clickHandler = () => AskQuestion(questionId);
+            binding.clickHandler = () => AskQuestion(binding.questionId);
             binding.button.onClick.AddListener(binding.clickHandler);
         }
     }

@@ -70,6 +70,7 @@ public class GameSession : MonoBehaviour
 
         HasEnded = false;
         gameFlow.UnlockedQuestionIds.Clear();
+        gameFlow.CapturedMonsterIds.Clear();
         settlement.ResetTotal();
         newspaper.StartMorning(GameDataLoader.Load(), 1);
     }

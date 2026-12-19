@@ -55,6 +55,7 @@ public class Newspaper : MonoBehaviour
             return;
         }
 
+        GameDataLoader.PrepareDay(gameData, dayData, GetComponent<GameFlow>().CapturedMonsterIds);
         Data = gameData;
         Day = newDay;
         todayNews = PickNews(gameData, dayData, dayData.randomNewsCount);
@@ -113,6 +114,8 @@ public class Newspaper : MonoBehaviour
         isWaitingFirstRead = false;
         GameFlow gameFlow = GetComponent<GameFlow>();
 
+        DayData dayData = Data.days.Find(d => d.day == Day);
+        gameFlow.ConfigureQuestions(Data, dayData != null ? dayData.featuredNewsId : null);
         var newIds = new List<string>();
         foreach (NewsData news in todayNews)
         {
