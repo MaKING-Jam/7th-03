@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +14,16 @@ public sealed class GuestView : MonoBehaviour
     [SerializeField] private Image image;
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+    [Header("Walking animation")]
+    [SerializeField, Min(0.01f)] private float walkDuration = 1.2f;
+    [SerializeField, Min(0f)] private float bobHeight = 8f;
+    [SerializeField, Min(0f)] private float bobsPerSecond = 3f;
+    [SerializeField, Min(0f)] private float edgePadding = 24f;
+
     public GuestData Data => guestData;
+    private RectTransform walkRect;
+    private Vector2 restPosition;
+    private Coroutine walkRoutine;
 
     private float imageVisibleAlpha = 1f;
     private float spriteRendererVisibleAlpha = 1f;
@@ -26,6 +37,16 @@ public sealed class GuestView : MonoBehaviour
     private void Awake()
     {
         EnsureDisplayTargets();
+        walkRect = image != null ? image.rectTransform : null;
+        if (walkRect != null)
+        {
+            restPosition = walkRect.anchoredPosition;
+            // Clip the moving UI image to its Guest window.
+            if (walkRect.parent != null && walkRect.parent.name == "Guest"
+                && walkRect.parent.GetComponent<RectMask2D>() == null
+                && walkRect.parent.GetComponent<Mask>() == null)
+                walkRect.parent.gameObject.AddComponent<RectMask2D>();
+        }
 
         if (image != null)
         {
@@ -35,6 +56,8 @@ public sealed class GuestView : MonoBehaviour
 
         if (spriteRenderer != null)
             spriteRendererVisibleAlpha = spriteRenderer.color.a > 0f ? spriteRenderer.color.a : 1f;
+
+        if (image != null && spriteRenderer != null) spriteRenderer.enabled = false;
 
         SetDisplayVisible(guestData != null);
         if (guestData != null)
@@ -48,6 +71,7 @@ public sealed class GuestView : MonoBehaviour
 
     public void SetGuestData(GuestData data, SpriteCatalog catalog)
     {
+        StopWalk();
         guestData = data;
         if (catalog != null)
             spriteCatalog = catalog;
@@ -60,6 +84,77 @@ public sealed class GuestView : MonoBehaviour
 
         SetDisplayVisible(true);
         ShowDisguise();
+    }
+
+    public void PlayEnter(Action onComplete = null)
+    {
+        StartWalk(true, onComplete);
+    }
+
+    public void PlayExit(Action onComplete = null)
+    {
+        StartWalk(false, onComplete);
+    }
+
+    private void StartWalk(bool entering, Action onComplete)
+    {
+        StopWalk();
+        if (guestData == null || walkRect == null || !(walkRect.parent is RectTransform parent))
+        {
+            if (!entering) SetGuestData(null);
+            onComplete?.Invoke();
+            return;
+        }
+
+        // Convert the visible image edges into the window's local coordinates.
+        Vector3[] corners = new Vector3[4];
+        walkRect.GetWorldCorners(corners);
+        float left = float.MaxValue;
+        float right = float.MinValue;
+        foreach (Vector3 corner in corners)
+        {
+            float x = parent.InverseTransformPoint(corner).x;
+            left = Mathf.Min(left, x);
+            right = Mathf.Max(right, x);
+        }
+        float leftOffset = parent.rect.xMin - right - edgePadding;
+        float rightOffset = parent.rect.xMax - left + edgePadding;
+        Vector2 from = entering ? restPosition + Vector2.right * leftOffset : restPosition;
+        Vector2 to = entering ? restPosition : restPosition + Vector2.right * rightOffset;
+        walkRoutine = StartCoroutine(Walk(from, to, entering, onComplete));
+    }
+
+    private IEnumerator Walk(Vector2 from, Vector2 to, bool entering, Action onComplete)
+    {
+        float duration = Mathf.Max(0.01f, walkDuration);
+        float elapsed = 0f;
+        walkRect.anchoredPosition = from;
+        while (elapsed < duration)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float bob = Mathf.Sin(elapsed * bobsPerSecond * Mathf.PI * 2f)
+                * bobHeight * Mathf.Sin(t * Mathf.PI);
+            walkRect.anchoredPosition = Vector2.Lerp(from, to, t) + Vector2.up * bob;
+        }
+
+        walkRoutine = null;
+        if (entering)
+            walkRect.anchoredPosition = restPosition;
+        else
+            SetGuestData(null);
+        onComplete?.Invoke();
+    }
+
+    private void StopWalk()
+    {
+        if (walkRoutine != null)
+        {
+            StopCoroutine(walkRoutine);
+            walkRoutine = null;
+        }
+        if (walkRect != null) walkRect.anchoredPosition = restPosition;
     }
 
     public void ShowDisguise()
@@ -113,7 +208,7 @@ public sealed class GuestView : MonoBehaviour
             displayed = true;
         }
 
-        if (spriteRenderer != null)
+        if (spriteRenderer != null && image == null)
         {
             spriteRenderer.sprite = sprite;
             spriteRenderer.enabled = true;

@@ -8,7 +8,6 @@ using UnityEngine;
 /// Setup:
 /// 1. Add this component to an active object in the test scene.
 /// 2. Ensure Harry, Teacher, and SpriteCatalog exist under Resources/GuestData.
-/// 3. Press F8 to start. Press Space twice to record each guest result.
 /// </summary>
 public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 {
@@ -26,10 +25,7 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 
     [Header("Play Mode controls")]
     [SerializeField] private KeyCode startKey = KeyCode.F8;
-    [SerializeField] private KeyCode advanceKey = KeyCode.Space;
 
-    [Header("Test path")]
-    [SerializeField] private bool simulateFirstGuestLeave = true;
 
     private readonly List<GuestData> testGuests = new List<GuestData>();
     private SpriteCatalog spriteCatalog;
@@ -56,6 +52,8 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         gameFlow.DayStarted += HandleDayStarted;
         gameFlow.DayEnded -= HandleDayEnded;
         gameFlow.DayEnded += HandleDayEnded;
+        gameFlow.ResultReported -= HandleResultReported;
+        gameFlow.ResultReported += HandleResultReported;
     }
 
     private void OnDisable()
@@ -65,6 +63,7 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
 
         gameFlow.DayStarted -= HandleDayStarted;
         gameFlow.DayEnded -= HandleDayEnded;
+        gameFlow.ResultReported -= HandleResultReported;
     }
 
     private void OnDestroy()
@@ -76,9 +75,6 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
     {
         if (Input.GetKeyDown(startKey))
             StartTransitionTest();
-
-        if (Input.GetKeyDown(advanceKey))
-            CompleteCurrentGuestAndAdvance();
     }
 
     private void StartTransitionTest()
@@ -155,60 +151,21 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         ShowCurrentGuest();
     }
 
-    private void CompleteCurrentGuestAndAdvance()
+    private void HandleResultReported(GuestResult result)
     {
-        if (!testActive || gameFlow == null || !gameFlow.IsDayRunning)
-            return;
-
-        if (currentGuestIndex < 0 || currentGuestIndex >= testGuests.Count)
-            return;
-
-        if (interviewController != null && !interviewController.CanSubmitDecision)
-        {
-            Debug.LogWarning("[GuestTransitionTest] 티켓 수령과 답변 타이핑이 끝난 뒤 Space를 눌러 주세요.", this);
-            return;
-        }
-
-        GuestData completedGuest = testGuests[currentGuestIndex];
-        GuestData.Decision decision =
-            simulateFirstGuestLeave && currentGuestIndex == 0
-                ? GuestData.Decision.Left
-                : GetCorrectDecision(completedGuest.type);
-
-        if (decision == GuestData.Decision.Left)
-            Debug.Log("[GuestTransitionTest] 첫 손님 이탈 경로를 모의합니다. (인내심 0% 상황)", this);
-
-        gameFlow.ReportResult(completedGuest, decision);
-
-        // ReportResult fires DayEnded synchronously for the final guest.
-        if (!testActive)
-            return;
+        if (!testActive || gameFlow == null || !gameFlow.IsDayRunning
+            || currentGuestIndex < 0 || currentGuestIndex >= testGuests.Count
+            || result.guest != testGuests[currentGuestIndex]) return;
 
         currentGuestIndex++;
-        if (currentGuestIndex < testGuests.Count)
+        if (currentGuestIndex >= testGuests.Count) return;
+        interviewController.BeginGuest(null);
+        guestView.PlayExit(() =>
         {
-            ShowCurrentGuest();
-        }
-        else
-        {
-            Debug.Log("[GuestTransitionTest] 마지막 손님 결과를 전달했습니다. DayEnded를 기다립니다.", this);
-        }
+            if (testActive && gameFlow != null && gameFlow.IsDayRunning)
+                ShowCurrentGuest();
+        });
     }
-
-    private static GuestData.Decision GetCorrectDecision(GuestData.GuestType type)
-    {
-        switch (type)
-        {
-            case GuestData.GuestType.Human:
-                return GuestData.Decision.Admit;
-            case GuestData.GuestType.Monster:
-                return GuestData.Decision.Capture;
-
-            default:
-                return GuestData.Decision.Left;
-        }
-    }
-
     private void ShowCurrentGuest()
     {
         if (currentGuestIndex < 0 || currentGuestIndex >= testGuests.Count)
@@ -225,7 +182,11 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         }
 
         guestView.SetGuestData(guest, spriteCatalog);
-        interviewController.BeginGuest(guest);
+        guestView.PlayEnter(() =>
+        {
+            if (testActive && interviewController != null)
+                interviewController.BeginGuest(guest);
+        });
         Debug.Log(
             "[GuestTransitionTest] GuestView에 GuestData 전달: " + guest.id + " / " + guest.spriteName,
             this);
@@ -256,6 +217,8 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
         currentGuestIndex = -1;
         if (interviewController != null)
             interviewController.BeginGuest(null);
+        if (guestView != null)
+            guestView.PlayExit();
         
         ClearGuestReferences();
     }
@@ -268,8 +231,7 @@ public sealed class GuestAppearanceTransitionTest : MonoBehaviour
     private void OnGUI()
     {
         GUILayout.BeginArea(new Rect(12f, 12f, 420f, 135f), GUI.skin.box);
-        GUILayout.Label($"Guest transition test | {startKey}: 시작 | {advanceKey}: 결과 입력/다음 손님");
-        GUILayout.Label(simulateFirstGuestLeave ? "첫 손님: 이탈(인내심 0% 상황 모의)" : "첫 손님: 정상 판정" );
+        GUILayout.Label($"Guest transition test | {startKey}: 시작");
 
         if (testActive && currentGuestIndex >= 0 && currentGuestIndex < testGuests.Count)
         {
