@@ -5,7 +5,7 @@ QuestionCost,20,%p,질문 1회 고정 차감
 WarningThreshold,20,%,이하에서 경고 대사 1회
 ScoreAudience,10,점 / 명,시민 입장
 ScorePerformer,20,점 / 명,괴물 포획
-ScoreNewsBonus,10,점,신문에 나온 괴물을 공연에 올리면 더하는 점수. 20+10=30
+ScoreNewsBonus,10,점,신문 큰 기사의 괴물을 공연에 올리면 더하는 점수. 20+10=30
 PenaltyWrongCapture,20,점,시민 체포
 PenaltyHumanReject,0,점,시민 입장 거절
 PenaltyLeave,10,점,인내심 고갈
