@@ -1,0 +1,270 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 튜토리얼 화면. 단장이 손님 역할을 하며 티켓, 질문, 인내심, 심사를 알려 줌
+public class TutorialView : MonoBehaviour
+{
+    [SerializeField] private GameObject panel;
+    [SerializeField] private Button clickArea; // 화면 전체. 클릭으로 넘어가는 대사에서만 켜짐
+    [SerializeField] private Button skipButton;
+
+    [Header("대사")]
+    [SerializeField] private TMP_Text lineText;
+    [SerializeField] private TMP_Text hintText;
+    [SerializeField] private GameObject newsNote; // 신문이 열려 있을 때 신문 옆에 보이는 대사
+    [SerializeField] private TMP_Text newsNoteText;
+    [SerializeField] private float charactersPerSecond = 30f;
+
+    [Header("마스터 그림. 포획 전에는 인간, 포획한 뒤에는 끝까지 괴물")]
+    [SerializeField] private Image master;
+    [SerializeField] private Sprite humanSprite;
+    [SerializeField] private Sprite monsterSprite;
+
+    [Header("심사")]
+    [SerializeField] private Button ticketButton;
+    [SerializeField] private Vector2 ticketKeepPosition; // 티켓을 받으면 창구 왼쪽의 이 위치로 이동
+    [SerializeField] private float ticketKeepScale = 1.12f;
+    [SerializeField] private GameObject questionPanel;
+    [SerializeField] private Button questionButton;
+    [SerializeField] private CanvasGroup questionGroup;
+    [SerializeField] private TMP_Text questionText;
+    [SerializeField] private TMP_Text summaryText; // 질문과 답변 요약
+    [SerializeField] private GameObject patiencePanel;
+    [SerializeField] private RectTransform patienceFill;
+    [SerializeField] private TMP_Text patienceText;
+    [SerializeField] private GameObject decisionPanel;
+    [SerializeField] private Button captureButton;
+    [SerializeField] private Image flash; // 포획할 때 화면이 번쩍임
+
+    private Tutorial tutorial;
+    private Coroutine typing;
+    private Transform focus; // 지금 봐야 하는 것. 살짝 커졌다 작아짐
+    private Vector2 masterPosition;
+    private Vector2 ticketPosition;
+    private bool isAnswer; // 다음 대사가 질문에 대한 답변인지
+
+    private void Awake()
+    {
+        panel.SetActive(false);
+        newsNote.SetActive(false);
+        masterPosition = master.rectTransform.anchoredPosition;
+        ticketPosition = ((RectTransform)ticketButton.transform).anchoredPosition;
+
+        tutorial = FindObjectOfType<Tutorial>();
+        if (tutorial == null)
+        {
+            Debug.LogError("씬에 Tutorial이 없음. GameFlow 오브젝트에 추가해야 함");
+            return;
+        }
+
+        clickArea.onClick.AddListener(OnClick);
+        skipButton.onClick.AddListener(tutorial.Skip);
+        ticketButton.onClick.AddListener(ClickTicket);
+        questionButton.onClick.AddListener(ClickQuestion);
+        captureButton.onClick.AddListener(ClickCapture);
+        tutorial.LineShown += Show;
+        tutorial.Finished += Hide;
+    }
+
+    private void OnDestroy()
+    {
+        if (tutorial == null) return;
+        tutorial.LineShown -= Show;
+        tutorial.Finished -= Hide;
+    }
+
+    private void Update()
+    {
+        if (focus != null) focus.localScale = Vector3.one * (1f + 0.02f * (1f + Mathf.Sin(Time.time * 5f)));
+    }
+
+    private void Show(TutorialLine line)
+    {
+        if (!panel.activeSelf) ResetScreen();
+        panel.SetActive(true);
+        SetFocus(null);
+        if (line.eventName == "CaptureEffect") master.sprite = monsterSprite;
+        PlayEvent(line.eventName);
+        if (isAnswer) summaryText.text += $"\n\n답. {line.text}";
+        isAnswer = false;
+
+        bool isWaiting = !tutorial.CanClickNext;
+        clickArea.gameObject.SetActive(!isWaiting);
+        ticketButton.interactable = isWaiting && line.target == "Ticket";
+        questionButton.interactable = isWaiting && line.target == "Question";
+        captureButton.interactable = isWaiting && line.target == "Capture";
+        hintText.text = isWaiting ? GetHint(line.target) : "클릭해서 계속";
+        if (ticketButton.interactable) SetFocus(ticketButton.transform);
+        if (questionButton.interactable) SetFocus(questionButton.transform);
+        if (captureButton.interactable) SetFocus(captureButton.transform);
+
+        newsNote.SetActive(isWaiting && line.action == TutorialAction.WaitClose);
+        newsNoteText.text = line.text;
+
+        if (typing != null) StopCoroutine(typing);
+        typing = StartCoroutine(Type(line.text));
+    }
+
+    private void PlayEvent(string eventName)
+    {
+        switch (eventName)
+        {
+            case "ShowTicket": ticketButton.gameObject.SetActive(true); break;
+            case "ShowQuestion": questionPanel.SetActive(true); break;
+            case "HighlightPatience":
+                patiencePanel.SetActive(true);
+                SetFocus(patiencePanel.transform);
+                break;
+            case "DecreasePatience":
+                patiencePanel.SetActive(true);
+                SetFocus(patiencePanel.transform);
+                StartCoroutine(DecreasePatience());
+                break;
+            case "ShowDecision": decisionPanel.SetActive(true); break;
+            case "CaptureEffect": StartCoroutine(PlayCapture()); break;
+            case "":
+            case "None": break;
+            default: Debug.LogError($"TutorialDialogue: 모르는 Event: {eventName}"); break;
+        }
+    }
+
+    private void ClickTicket()
+    {
+        tutorial.Click("Ticket");
+        StartCoroutine(MoveTicket());
+    }
+
+    private IEnumerator MoveTicket()
+    {
+        var ticket = (RectTransform)ticketButton.transform;
+        for (float t = 0f; t < 1f; t += Time.deltaTime * 2.5f)
+        {
+            float smooth = Mathf.SmoothStep(0f, 1f, t);
+            ticket.anchoredPosition = Vector2.Lerp(ticketPosition, ticketKeepPosition, smooth);
+            ticket.localScale = Vector3.one * Mathf.Lerp(1f, ticketKeepScale, smooth);
+            yield return null;
+        }
+        ticket.anchoredPosition = ticketKeepPosition;
+        ticket.localScale = Vector3.one * ticketKeepScale;
+    }
+
+    private void ClickQuestion()
+    {
+        questionGroup.alpha = 0.4f; // 이미 한 질문은 흐리게
+        summaryText.text = $"문. {questionText.text}";
+        isAnswer = true;
+        tutorial.Click("Question");
+    }
+
+    private void ClickCapture()
+    {
+        tutorial.Click("Capture");
+    }
+
+    // 실제 게임과 같이 질문 한 번에 20% 감소
+    private IEnumerator DecreasePatience()
+    {
+        for (float t = 0f; t < 1f; t += Time.deltaTime)
+        {
+            SetPatience(Mathf.Lerp(100f, 80f, t));
+            yield return null;
+        }
+        SetPatience(80f);
+    }
+
+    private IEnumerator PlayCapture()
+    {
+        flash.gameObject.SetActive(true);
+        for (float t = 0f; t < 1f; t += Time.deltaTime * 1.5f)
+        {
+            Color color = flash.color;
+            color.a = 1f - t;
+            flash.color = color;
+            float shake = Mathf.Sin(t * 60f) * 14f * (1f - t);
+            master.rectTransform.anchoredPosition = masterPosition + new Vector2(shake, 0f);
+            yield return null;
+        }
+        flash.gameObject.SetActive(false);
+        master.rectTransform.anchoredPosition = masterPosition;
+    }
+
+    private IEnumerator Type(string text)
+    {
+        lineText.text = text;
+        lineText.maxVisibleCharacters = 0;
+        float shown = 0f;
+        while (shown < text.Length)
+        {
+            yield return null;
+            shown += charactersPerSecond * Time.deltaTime;
+            lineText.maxVisibleCharacters = Mathf.FloorToInt(shown);
+        }
+        FinishTyping();
+    }
+
+    // 글자가 나오는 중이면 한 번에 다 보여 주고, 다 나왔으면 다음 대사로
+    private void OnClick()
+    {
+        if (typing != null) FinishTyping();
+        else tutorial.ClickNext();
+    }
+
+    private void FinishTyping()
+    {
+        if (typing != null) StopCoroutine(typing);
+        typing = null;
+        lineText.maxVisibleCharacters = int.MaxValue;
+    }
+
+    private void Hide()
+    {
+        StopAllCoroutines();
+        typing = null;
+        SetFocus(null);
+        newsNote.SetActive(false);
+        panel.SetActive(false);
+    }
+
+    private void ResetScreen()
+    {
+        ticketButton.gameObject.SetActive(false);
+        ((RectTransform)ticketButton.transform).anchoredPosition = ticketPosition;
+        ticketButton.transform.localScale = Vector3.one;
+        summaryText.text = "";
+        isAnswer = false;
+        questionPanel.SetActive(false);
+        patiencePanel.SetActive(false);
+        decisionPanel.SetActive(false);
+        flash.gameObject.SetActive(false);
+        questionGroup.alpha = 1f;
+        master.sprite = humanSprite;
+        master.rectTransform.anchoredPosition = masterPosition;
+        SetPatience(100f);
+    }
+
+    private void SetPatience(float value)
+    {
+        patienceFill.anchorMax = new Vector2(value / 100f, 1f);
+        patienceText.text = $"{Mathf.RoundToInt(value)}%";
+    }
+
+    private void SetFocus(Transform target)
+    {
+        if (focus != null) focus.localScale = Vector3.one;
+        focus = target;
+    }
+
+    private static string GetHint(string target)
+    {
+        switch (target)
+        {
+            case "Ticket": return "티켓을 클릭하세요";
+            case "Newspaper": return "창구 위의 신문을 클릭하세요";
+            case "Question": return "질문을 클릭하세요";
+            case "Capture": return "포획을 클릭하세요";
+            default: return "";
+        }
+    }
+}
