@@ -30,8 +30,8 @@ public class NewspaperView : MonoBehaviour
     [SerializeField] private Button xButton;      // 영업 중 신문 닫기
     [SerializeField] private Button reopenButton; // 영업 중 오늘 신문 다시 보기
 
-    [Header("포획")]
-    [SerializeField] private float shutterSeconds = 4.2f; // GuestShutter가 내려갔다 올라오는 시간과 맞춤. 그동안 접힌 신문을 숨김
+    // 포획 셔터(GuestShutter)가 내려갔다 올라오는 시간. 씬이나 프리팹에 옛날 값이 남지 않게 코드에 고정함
+    private const float ShutterSeconds = 4.2f;
 
     private Newspaper newspaper;
     private GameFlow gameFlow;
@@ -88,7 +88,7 @@ public class NewspaperView : MonoBehaviour
     private IEnumerator HideReopenButton()
     {
         reopenButton.gameObject.SetActive(false);
-        yield return new WaitForSecondsRealtime(shutterSeconds);
+        yield return new WaitForSecondsRealtime(ShutterSeconds);
         if (gameFlow.IsDayRunning && !panel.activeSelf) reopenButton.gameObject.SetActive(newspaper.ShowsReopenButton);
     }
 
