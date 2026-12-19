@@ -765,6 +765,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5906693130128137855, guid: c20318c9f89db7140a5d29cb7c74c42d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5906693130128137855, guid: c20318c9f89db7140a5d29cb7c74c42d, type: 3}
       propertyPath: interviewController
       value: 
       objectReference: {fileID: 0}
