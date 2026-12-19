@@ -10,7 +10,8 @@
     #unity-canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #000; display: block; }
     #loading { position: absolute; left: 50%; top: 50%; width: 240px; height: 10px; margin: -5px 0 0 -120px; border: 2px solid #d9a441; }
     #loading-fill { width: 0; height: 100%; background: #d9a441; }
-    #fullscreen { position: absolute; right: 10px; bottom: 10px; padding: 6px 12px; border: 1px solid #d9a441; background: #1d1115; color: #f8d1a5; font: 14px sans-serif; cursor: pointer; opacity: 0.6; }
+    /* 포획 버튼을 가리지 않게 오른쪽 아래 구석에 작게 둠 */
+    #fullscreen { position: absolute; right: 0.8vmin; bottom: 0.8vmin; width: 4.6vmin; height: 4.6vmin; padding: 0; border: 1px solid #d9a441; background: #1d1115; color: #f8d1a5; font: 3vmin/1 sans-serif; cursor: pointer; opacity: 0.6; }
     #fullscreen:hover { opacity: 1; }
     #message { position: absolute; left: 0; top: 0; max-width: 100%; color: #f8d1a5; font: 14px sans-serif; white-space: pre-wrap; }
   </style>
@@ -18,7 +19,7 @@
 <body>
   <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
   <div id="loading"><div id="loading-fill"></div></div>
-  <button id="fullscreen">전체화면</button>
+  <button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button>
   <div id="message"></div>
   <script>
     var canvas = document.querySelector("#unity-canvas");

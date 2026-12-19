@@ -162,14 +162,12 @@ public class NewspaperView : MonoBehaviour
         string monsterId = articles[0].targetMonsterId;
         FitPhoto(photo, string.IsNullOrEmpty(monsterId) ? null : Resources.Load<Sprite>("NewsPhoto/" + monsterId));
 
-        var guides = new List<string>();
         var sides = new List<string>();
         for (int i = 0; i < articles.Count; i++)
         {
-            if (!string.IsNullOrEmpty(articles[i].guide)) guides.Add(articles[i].guide);
             if (i > 0) sides.Add(articles[i].articleText);
         }
-        guideText.text = string.Join("\n\n", guides);
+        guideText.text = articles[0].guide; // 하루에 열리는 질문은 큰 기사의 것 하나
 
         // 기사가 하나뿐이면 서커스 광고
         bool hasSide = sides.Count > 0;
