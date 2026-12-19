@@ -40,7 +40,13 @@ public sealed class GameManager : MonoBehaviour
     {
         var manager = Manager;
         if (manager.busy) return false;
-        if (!Application.CanStreamedLevelBeLoaded(scene))
+        var screens = ScenePrefabManager.Instance;
+        if (screens != null && !screens.CanLoad(scene))
+        {
+            Debug.LogError("Unknown screen prefab: " + scene);
+            return false;
+        }
+        if (screens == null && !Application.CanStreamedLevelBeLoaded(scene))
         {
             Debug.LogError("Scene is not in Build Settings: " + scene);
             return false;
@@ -78,10 +84,18 @@ public sealed class GameManager : MonoBehaviour
         yield return null;
         whenBlack?.Invoke();
         Time.timeScale = 1f;
-        AsyncOperation operation = SceneManager.LoadSceneAsync(scene);
-        if (operation != null)
-            while (!operation.isDone) yield return null;
+        if (ScenePrefabManager.Instance != null)
+        {
+            ScenePrefabManager.Instance.SwitchImmediate(scene);
+        }
+        else
+        {
+            AsyncOperation operation = SceneManager.LoadSceneAsync(scene);
+            if (operation != null)
+                while (!operation.isDone) yield return null;
+        }
         yield return null;
+        SetChapterFont();
         yield return Fade(0f);
         busy = false;
     }

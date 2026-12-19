@@ -9,7 +9,7 @@ using UnityEngine;
 /// 1. Add this component to an active object in the test scene.
 /// 2. Ensure Harry, Teacher, and SpriteCatalog exist under Resources/GuestData.
 /// </summary>
-public sealed class GuestAppearanceTransitionTest : MonoBehaviour
+public sealed class GuestAppearance : MonoBehaviour
 {
     private const int TestDay = 1;
     private const string HarryResourcePath = "GuestData/Harry";

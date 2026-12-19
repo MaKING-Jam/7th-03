@@ -25,6 +25,7 @@ public sealed class GuestView : MonoBehaviour
     private RectTransform walkRect;
     private Vector2 restPosition;
     private Coroutine walkRoutine;
+    private AudioSource footsteps;
 
     private float imageVisibleAlpha = 1f;
     private float spriteRendererVisibleAlpha = 1f;
@@ -37,6 +38,9 @@ public sealed class GuestView : MonoBehaviour
 
     private void Awake()
     {
+        footsteps = gameObject.AddComponent<AudioSource>();
+        footsteps.playOnAwake = false;
+        footsteps.spatialBlend = 0f;
         EnsureDisplayTargets();
         walkRect = image != null ? image.rectTransform : null;
         if (walkRect != null)
@@ -134,11 +138,18 @@ public sealed class GuestView : MonoBehaviour
     {
         float duration = Mathf.Max(0.01f, walkDuration);
         float elapsed = 0f;
+        float nextStep = 0f;
+        float stepInterval = 1f / Mathf.Max(1f, bobsPerSecond);
         walkRect.anchoredPosition = from;
         while (elapsed < duration)
         {
             yield return null;
             elapsed += Time.deltaTime;
+            if (elapsed >= nextStep && elapsed < duration)
+            {
+                GameAudio.PlayStep(footsteps);
+                nextStep = elapsed + stepInterval;
+            }
             float t = Mathf.Clamp01(elapsed / duration);
             float bob = Mathf.Sin(elapsed * bobsPerSecond * Mathf.PI * 2f)
                 * bobHeight * Mathf.Sin(t * Mathf.PI);
@@ -146,6 +157,7 @@ public sealed class GuestView : MonoBehaviour
         }
 
         walkRoutine = null;
+        if (footsteps != null) footsteps.Stop();
         if (entering)
             walkRect.anchoredPosition = restPosition;
         else
@@ -155,6 +167,7 @@ public sealed class GuestView : MonoBehaviour
 
     private void StopWalk()
     {
+        if (footsteps != null) footsteps.Stop();
         if (walkRoutine != null)
         {
             StopCoroutine(walkRoutine);

@@ -30,7 +30,6 @@ public sealed class GuestInterviewController : MonoBehaviour
     }
 
     [Header("Guest UI")]
-    [SerializeField] private TMP_Text guestNameText;
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private GameObject patiencePanel;
 
@@ -110,7 +109,6 @@ public sealed class GuestInterviewController : MonoBehaviour
         }
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         if (patiencePanel != null) patiencePanel.SetActive(false);
-        if (guestNameText != null) guestNameText.text = string.Empty;
         BindQuestionButtons();
         SetTicketVisible(false);
         SetPatience(patience);
@@ -135,7 +133,6 @@ public sealed class GuestInterviewController : MonoBehaviour
         {
             if (dialoguePanel == null && item.name == "DialoguePanel") dialoguePanel = item.gameObject;
             if (patiencePanel == null && item.name == "PatiencePanel") patiencePanel = item.gameObject;
-            if (guestNameText == null && item.name == "NameText") guestNameText = item.GetComponent<TMP_Text>();
         }
     }
 
@@ -185,7 +182,6 @@ public sealed class GuestInterviewController : MonoBehaviour
         state = guest == null ? InterviewState.NoGuest : InterviewState.WaitingForTicket;
         stateAfterTyping = InterviewState.NoGuest;
         SetPatience(guest == null ? 0f : 100f);
-        if (guestNameText != null) guestNameText.text = guest != null ? guest.guestName : string.Empty;
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         if (patiencePanel != null) patiencePanel.SetActive(guest != null);
 

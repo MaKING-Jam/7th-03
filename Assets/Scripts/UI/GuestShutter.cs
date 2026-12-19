@@ -5,10 +5,14 @@ using UnityEngine.UI;
 public sealed class GuestShutter : MonoBehaviour
 {
     private RectTransform shutter;
-    private const float Duration = 0.4f;
+    private AudioSource audioSource;
+    private const float Duration = 2f;
 
     public void Initialize(RectTransform window)
     {
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
         var go = new GameObject("Ticket booth shutter", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(window, false);
         shutter = (RectTransform)go.transform;
@@ -39,6 +43,7 @@ public sealed class GuestShutter : MonoBehaviour
 
     private IEnumerator Move(bool closing)
     {
+        GameAudio.PlayShutter(audioSource, closing, Duration);
         float height = ((RectTransform)shutter.parent).rect.height;
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / Duration)
         {
@@ -47,6 +52,7 @@ public sealed class GuestShutter : MonoBehaviour
             yield return null;
         }
         shutter.anchoredPosition = Vector2.up * height * (closing ? 0f : 1f);
+        if (audioSource != null) audioSource.Stop();
     }
 
     private void OnDestroy()

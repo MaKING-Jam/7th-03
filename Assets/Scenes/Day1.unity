@@ -466,17 +466,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df780ae00b41bbb4da5dff2c22a6ed97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &254562914 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 942250459517548563, guid: daac334180927084696fb7b4940ab6db, type: 3}
-  m_PrefabInstance: {fileID: 2343051304155103136}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &840840410
 GameObject:
   m_ObjectHideFlags: 0
@@ -682,6 +671,10 @@ PrefabInstance:
       value: GameUI
       objectReference: {fileID: 0}
     - target: {fileID: 7914027968442444941, guid: daac334180927084696fb7b4940ab6db, type: 3}
+      propertyPath: gameflow
+      value: 
+      objectReference: {fileID: 49297837}
+    - target: {fileID: 7914027968442444941, guid: daac334180927084696fb7b4940ab6db, type: 3}
       propertyPath: ticketOnDesk
       value: 
       objectReference: {fileID: 1328043191}
@@ -692,7 +685,7 @@ PrefabInstance:
     - target: {fileID: 7914027968442444941, guid: daac334180927084696fb7b4940ab6db, type: 3}
       propertyPath: guestNameText
       value: 
-      objectReference: {fileID: 254562914}
+      objectReference: {fileID: 0}
     - target: {fileID: 7914027968442444941, guid: daac334180927084696fb7b4940ab6db, type: 3}
       propertyPath: patiencePanel
       value: 
@@ -748,6 +741,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 661556640218533525, guid: daac334180927084696fb7b4940ab6db, type: 3}
+    - {fileID: 7117784120405440669, guid: daac334180927084696fb7b4940ab6db, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4634896858297764355, guid: daac334180927084696fb7b4940ab6db, type: 3}
