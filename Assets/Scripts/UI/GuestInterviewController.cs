@@ -111,6 +111,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (patiencePanel != null) patiencePanel.SetActive(false);
         EnsureQuestionSlot();
         BindQuestionButtons();
+        if (gameflow != null) gameflow.DayStarted += HandleDayStarted;
         SetTicketVisible(false);
         SetPatience(patience);
         RefreshQuestionButtons();
@@ -160,8 +161,14 @@ public sealed class GuestInterviewController : MonoBehaviour
         RefreshQuestionButtons();
     }
 
+    private void HandleDayStarted(int day, List<GuestData> guests)
+    {
+        ApplyQuestionSelection();
+    }
+
     private void OnDestroy()
     {
+        if (gameflow != null) gameflow.DayStarted -= HandleDayStarted;
         if (ticketButton != null) ticketButton.onClick.RemoveListener(NotifyTicketReceived);
         foreach (QuestionButtonBinding binding in questionButtons)
         {
@@ -351,7 +358,7 @@ public sealed class GuestInterviewController : MonoBehaviour
             if (binding.label == null)
                 binding.label = binding.button.GetComponentInChildren<TMP_Text>(true);
             if (binding.label != null)
-                binding.label.text = binding.questionId;
+                binding.label.text = string.Empty; // 질문 글은 하루가 시작될 때 채움
 
             binding.clickHandler = () => AskQuestion(binding.questionId);
             binding.button.onClick.AddListener(binding.clickHandler);
@@ -471,7 +478,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         patience = Mathf.Clamp(value, 0f, 100f);
 
         if (patienceFill != null)
-            patienceFill.fillAmount = patience / 100f;
+            patienceFill.rectTransform.anchorMax = new Vector2(patience / 100f, 1f); // 끝의 손잡이도 같이 움직임
         if (patiencePercentText != null)
             patiencePercentText.text = Mathf.RoundToInt(patience) + "%";
 

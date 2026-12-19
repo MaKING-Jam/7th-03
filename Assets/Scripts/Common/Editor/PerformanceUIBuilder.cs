@@ -12,7 +12,7 @@ public static class PerformanceUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/PerformanceUI.prefab";
     private const string BackgroundPath = "Assets/Sprites/StageScene_Background.png";
-    private static readonly string[] MonsterNames = { "Penesia", "Flint", "Harry" };
+    private static readonly string[] MonsterNames = { "Penesia", "Flint", "Harry", "Margo", "Jack", "Rosalin" };
 
     [MenuItem("ADMIT ONE/공연 화면 만들기")]
     private static void Build()
@@ -129,6 +129,12 @@ public static class PerformanceUIBuilder
         AddSpot(spots, "Act_Flint_2", 1290f);
         AddSpot(spots, "Act_Harry_1", 950f);
         AddSpot(spots, "Act_Harry_2", 955f);
+        AddSpot(spots, "Act_Margo_1", 1140f);
+        AddSpot(spots, "Act_Margo_2", 850f);
+        AddSpot(spots, "Act_Jack_1", 1080f);
+        AddSpot(spots, "Act_Jack_2", 990f);
+        AddSpot(spots, "Act_Rosalin_1", 960f);
+        AddSpot(spots, "Act_Rosalin_2", 960f);
         return true;
     }
 

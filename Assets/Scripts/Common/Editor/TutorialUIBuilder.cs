@@ -106,7 +106,6 @@ public static class TutorialUIBuilder
         Set(view, "monsterSprite", monster);
         Set(view, "ticketButton", AddButton(ticketImage));
         Set(view, "flash", flash);
-        BuildNewsNote(root.transform, view);
         view.ApplyModifiedPropertiesWithoutUndo();
         back.gameObject.SetActive(false);
 
@@ -195,18 +194,6 @@ public static class TutorialUIBuilder
         KeepColorWhenDisabled(capture);
         Set(view, "decisionPanel", area.gameObject);
         Set(view, "captureButton", capture);
-    }
-
-    // 신문이 열려 있는 동안 신문 오른쪽에 보이는 대사. 신문(10)보다 위에 그림
-    private static void BuildNewsNote(Transform root, SerializedObject view)
-    {
-        Transform n = CreatePanel("NewsNote", root, 1270f, 560f, 610f, 310f);
-        var canvas = n.gameObject.AddComponent<Canvas>();
-        canvas.overrideSorting = true;
-        canvas.sortingOrder = 11;
-        B.CreateText("NameText", n, B.title, "마스터", 32f, B.Gold, 70f, 48f, 400f, 45f, TextAlignmentOptions.Left);
-        Set(view, "newsNoteText", B.CreateText("Text", n, B.title, "대사", 34f, B.Cream, 70f, 102f, 470f, 155f, TextAlignmentOptions.TopLeft));
-        Set(view, "newsNote", n.gameObject);
     }
 
     private static Sprite LoadBox()

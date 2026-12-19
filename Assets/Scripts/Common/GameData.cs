@@ -55,7 +55,6 @@ public class BalanceData
     public int newsBonusScore = 5;
     public int humanRejectScore = -5;
     public int humanCaptureScore = -10;
-    public int humanCaptureLimit = 2; // 하루 인간 오포획 배드엔딩 기준
     public int monsterRejectScore = 0;    // 감점 여부 미정
     public int leftScore = -5;
 
