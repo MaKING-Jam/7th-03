@@ -9,10 +9,13 @@ using B = NewspaperUIBuilder;
 using T = TutorialUIBuilder;
 
 // 메뉴 ADMIT ONE > 실패 뉴스 화면 만들기
-// 신문은 아침 신문과 같은 그림과 글자 위치를 씀. 사진은 Assets/Sprites의 FailPhoto 그림 3장만 바꾸면 됨
+// 사진은 Assets/Sprites의 FailPhoto 그림 3장만 바꾸면 됨
 public static class FailNewsUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/FailNewsUI.prefab";
+    private const string PaperPath = "Assets/Sprites/newspaper_dark.png"; // 검게 그을린 신문. 마스터 그림도 들어 있음
+    private static readonly Color Light = new Color32(222, 208, 192, 255);
+    private static readonly Color Blood = new Color32(206, 40, 38, 255);
 
     [MenuItem("ADMIT ONE/실패 뉴스 화면 만들기")]
     private static void Build()
@@ -24,11 +27,11 @@ public static class FailNewsUIBuilder
             return;
         }
 
-        Sprite paper = B.LoadSprite(B.PaperPath);
-        Sprite background = B.LoadSprite("Assets/Sprites/BackStageScene_Background.png");
+        Sprite paper = B.LoadSprite(PaperPath);
+        Sprite background = B.LoadSprite(B.BackgroundPath);
         if (!B.LoadFonts() || paper == null)
         {
-            EditorUtility.DisplayDialog("실패 뉴스 화면", "송명, 고운바탕 폰트 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
+            EditorUtility.DisplayDialog("실패 뉴스 화면", "송명, 고운바탕 폰트 또는 Sprites/newspaper_dark.png를 찾을 수 없어요.", "확인");
             return;
         }
 
@@ -47,25 +50,37 @@ public static class FailNewsUIBuilder
         if (background != null)
         {
             back.sprite = background;
-            back.color = new Color(0.2f, 0.17f, 0.17f); // 신문만 보이게 아주 어둡게
+            back.color = new Color(0.42f, 0.22f, 0.22f); // 배드엔딩은 배경도 어둡고 붉게
         }
         B.Stretch(back.rectTransform);
 
-        Transform sheet = B.BuildPaper(back.transform, paper, view, 960f);
-        view.FindProperty("guideTitleText").objectReferenceValue = sheet.Find("GuideTitle").GetComponent<TMP_Text>();
+        Image sheetImage = B.CreateImage("Paper", back.transform, Color.white, 0f, 0f, 1920f, 1080f);
+        sheetImage.sprite = paper;
+        RectTransform rect = sheetImage.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.localScale = Vector3.one * NewspaperView.PaperScale;
+        Transform sheet = sheetImage.transform;
+
+        B.CreateText("Title", sheet, B.title, "한밤의 전령", 104f, Light, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center);
+        Set(view, "dayText", B.CreateText("DayText", sheet, B.title, "18XX년 10월 13일", 32f, Light, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
+        Set(view, "headlineText", B.CreateText("HeadlineText", sheet, B.title, "기사 제목", 62f, Blood, 60f, 230f, 1160f, 98f, TextAlignmentOptions.Left));
+        Set(view, "articleText", B.CreateText("ArticleText", sheet, B.body, "기사 내용", 36f, Light, 64f, 868f, 1156f, 165f, TextAlignmentOptions.TopLeft));
+        B.CreateText("MasterTitle", sheet, B.title, "마스터의 한마디", 48f, Blood, 1290f, 256f, 552f, 68f, TextAlignmentOptions.Center);
+        Set(view, "masterText", B.CreateText("MasterText", sheet, B.title, "마스터의 한마디", 36f, Light, 1296f, 338f, 540f, 235f, TextAlignmentOptions.Top));
 
         // 사진 칸. 칸보다 큰 사진은 잘려서 보임
-        Image frame = B.CreatePaperImage("PhotoFrame", sheet, 42f, 344f, 796f, 368f);
+        Image frame = B.CreateImage("PhotoFrame", sheet, Color.white, 60f, 342f, 1158f, 510f);
         frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-        Image photo = B.CreateImage("Photo", frame.transform, new Color(1f, 1f, 1f, 0.94f), 0f, 0f, 100f, 100f);
+        Image photo = B.CreateImage("Photo", frame.transform, Color.white, 0f, 0f, 100f, 100f);
         photo.rectTransform.anchorMin = photo.rectTransform.anchorMax = photo.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         photo.rectTransform.anchoredPosition = Vector2.zero;
 
-        view.FindProperty("photo").objectReferenceValue = photo;
-        view.FindProperty("monsterAdmittedPhoto").objectReferenceValue = B.LoadSprite("Assets/Sprites/FailPhoto_Monster.png");
-        view.FindProperty("noAudiencePhoto").objectReferenceValue = B.LoadSprite("Assets/Sprites/FailPhoto_NoAudience.png");
-        view.FindProperty("noPerformerPhoto").objectReferenceValue = B.LoadSprite("Assets/Sprites/FailPhoto_NoPerformer.png");
-        view.FindProperty("nextButton").objectReferenceValue = T.CreateArtButton("NextButton", back.transform, "결과 보기", "button_cream", 75f, T.Wine, 1610f, 960f, 270f, 82f, 34f);
+        Set(view, "photo", photo);
+        Set(view, "monsterAdmittedPhoto", B.LoadSprite("Assets/Sprites/FailPhoto_Monster.png"));
+        Set(view, "noAudiencePhoto", B.LoadSprite("Assets/Sprites/FailPhoto_NoAudience.png"));
+        Set(view, "noPerformerPhoto", B.LoadSprite("Assets/Sprites/FailPhoto_NoPerformer.png"));
+        Set(view, "titleButton", T.CreateArtButton("TitleButton", sheet, "처음으로", "button_red", 60f, B.Cream, 1416f, 915f, 300f, 102f, 38f));
         view.FindProperty("panel").objectReferenceValue = back.gameObject;
         view.ApplyModifiedPropertiesWithoutUndo();
         back.gameObject.SetActive(false);
@@ -78,5 +93,10 @@ public static class FailNewsUIBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = root;
         Debug.Log("실패 뉴스 화면을 만들었어요. Command + S로 씬을 저장해 주세요.");
+    }
+
+    private static void Set(SerializedObject view, string field, Object value)
+    {
+        view.FindProperty(field).objectReferenceValue = value;
     }
 }

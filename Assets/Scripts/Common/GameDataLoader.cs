@@ -69,10 +69,7 @@ public static class GameDataLoader
             {
                 headline = row.Get("Headline"),
                 article = row.Get("Article"),
-                quoteTitle = row.Get("QuoteTitle"),
-                quote = row.Get("Quote"),
-                sideTitle = row.Get("SideTitle"),
-                side = row.Get("Side")
+                masterWords = row.Get("MasterWords")
             };
         }
         Debug.LogError($"FailNews: {reason} 뉴스를 찾을 수 없음");
