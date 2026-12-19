@@ -12,15 +12,11 @@ using UnityEngine.UI;
 public static class NewspaperUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/NewspaperUI.prefab";
-    internal const string PaperPath = "Assets/Sprites/newspaper.png";
+    private const string PaperPath = "Assets/Sprites/newspaper_wide.png";
+    internal const string BackgroundPath = "Assets/Sprites/TicketScene_Background_Dark.png"; // 신문 뒤 배경
     private const string FoldedPath = "Assets/Sprites/newspaper_folded.png";
     private const string BodyFontPath = "Assets/Fonts/GowunBatang-Regular"; // 본문: 고운바탕
     private const string TitleFontPath = "Assets/Fonts/SongMyung-Regular";  // 제목: 송명
-
-    // 신문 그림의 원래 크기와 화면에 보여 줄 배율
-    private const float PaperWidth = 1352f;
-    private const float PaperHeight = 1103f;
-    private const float PaperScale = 0.852f;
 
     private static readonly Color Wine = new Color32(60, 9, 10, 255);
     internal static readonly Color Cream = new Color32(248, 209, 165, 255);
@@ -43,7 +39,7 @@ public static class NewspaperUIBuilder
         Sprite paperSprite = LoadSprite(PaperPath);
         if (!LoadFonts() || paperSprite == null)
         {
-            EditorUtility.DisplayDialog("신문 화면", "Fonts의 송명, 고운바탕 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
+            EditorUtility.DisplayDialog("신문 화면", "Fonts의 송명, 고운바탕 또는 Sprites/newspaper_wide.png를 찾을 수 없어요.", "확인");
             return;
         }
 
@@ -68,17 +64,15 @@ public static class NewspaperUIBuilder
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
 
-        // 위치와 크기는 열릴 때 NewspaperView가 다시 정함
-        Transform paper = BuildPaper(panel, paperSprite, view, 960f);
+        Transform paper = BuildPaper(panel, paperSprite, view);
         Button paperButton = paper.gameObject.AddComponent<Button>();
         paperButton.transition = Selectable.Transition.None;
-        TMP_Text dayLabel = CreateText("DayLabel", panel, title, "DAY 1", 72f, Gold, 64f, 40f, 400f, 100f, TextAlignmentOptions.Left);
         Button reopenButton = CreateButton("ReopenButton", root.transform, "신문 보기", 0f, 0f, 180f, 48f, 26f);
 
         Set(view, "panel", panel.gameObject);
         Set(view, "background", background);
+        Set(view, "morningBackground", LoadSprite(BackgroundPath));
         Set(view, "paper", paper);
-        Set(view, "dayLabel", dayLabel);
         Set(view, "paperButton", paperButton);
         Set(view, "reopenButton", reopenButton);
         PutArt(root, view);
@@ -131,7 +125,7 @@ public static class NewspaperUIBuilder
         Transform paper = root.transform.Find("Panel/Paper");
         Sprite x = LoadUI("button_close");
         if (paper == null || x == null || paper.Find("XButton") != null) return;
-        Image image = CreateImage("XButton", paper, Color.white, 1166f, 3f, 120f, 81f);
+        Image image = CreateImage("XButton", paper, Color.white, 1738f, 42f, 120f, 81f);
         SetArt(image, x);
         Set(view, "xButton", image.gameObject.AddComponent<Button>());
     }
@@ -176,36 +170,29 @@ public static class NewspaperUIBuilder
         rect.offsetMax = Vector2.zero;
     }
 
-    // 신문 한 장. 글자 위치는 신문 그림의 픽셀 위치로 적음
-    internal static Transform BuildPaper(Transform panel, Sprite sprite, SerializedObject view, float centerX)
+    // 가로로 넓은 신문(1920x1080). 화면에 보이는 크기는 NewspaperView의 PaperScale로 정함
+    private static Transform BuildPaper(Transform panel, Sprite sprite, SerializedObject view)
     {
-        float width = PaperWidth * PaperScale;
-        float height = PaperHeight * PaperScale;
-        Image paper = CreateImage("Paper", panel, Color.white, 0f, 0f, width, height);
+        Image paper = CreateImage("Paper", panel, Color.white, 0f, 0f, 1920f, 1080f);
         paper.sprite = sprite;
-
         RectTransform rect = paper.rectTransform;
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(centerX, -571f);
-        rect.localEulerAngles = new Vector3(0f, 0f, 1.5f);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.localScale = Vector3.one * NewspaperView.PaperScale;
+        var shadow = paper.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.5f);
+        shadow.effectDistance = new Vector2(14f, -16f);
 
         Transform p = paper.transform;
-        PaperText("Title", p, title, "한밤의 전령", 96f, 60f, 34f, 1232f, 104f, TextAlignmentOptions.Center);
-        Set(view, "dayText", PaperText("DayText", p, body, "제1일", 26f, 40f, 128f, 400f, 40f, TextAlignmentOptions.Left));
-        PaperText("ExtraText", p, body, "호외", 26f, 912f, 128f, 400f, 40f, TextAlignmentOptions.Right);
-        Set(view, "headlineText", PaperText("HeadlineText", p, title, "기사 제목", 58f, 38f, 198f, 800f, 145f, TextAlignmentOptions.Left));
-        Set(view, "articleText", PaperText("ArticleText", p, body, "기사 내용", 36f, 40f, 748f, 796f, 325f, TextAlignmentOptions.TopLeft));
-        PaperText("GuideTitle", p, title, "오늘의 판별 지침", 44f, 908f, 238f, 390f, 60f, TextAlignmentOptions.Left);
-        Set(view, "guideText", PaperText("GuideText", p, body, "판별 지침", 30f, 908f, 312f, 390f, 355f, TextAlignmentOptions.TopLeft));
-        Set(view, "sideTitleText", PaperText("SideTitleText", p, title, "작은 기사 제목", 38f, 905f, 728f, 396f, 60f, TextAlignmentOptions.Center));
-        Set(view, "sideText", PaperText("SideText", p, body, "작은 기사 내용", 26f, 908f, 800f, 390f, 222f, TextAlignmentOptions.Top));
+        CreateText("Title", p, title, "한밤의 전령", 104f, Wine, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center);
+        Set(view, "dayText", CreateText("DayText", p, title, "18XX년 10월 13일", 32f, Wine, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
+        Set(view, "headlineText", CreateText("HeadlineText", p, title, "기사 제목", 62f, Wine, 60f, 230f, 1160f, 98f, TextAlignmentOptions.Left));
+        Set(view, "articleText", CreateText("ArticleText", p, body, "기사 내용", 38f, Wine, 64f, 820f, 1156f, 215f, TextAlignmentOptions.TopLeft));
+        CreateText("GuideTitle", p, title, "오늘의 판별 지침", 46f, Wine, 1300f, 258f, 530f, 64f, TextAlignmentOptions.Left);
+        Set(view, "guideText", CreateText("GuideText", p, body, "판별 지침", 32f, Wine, 1300f, 334f, 530f, 205f, TextAlignmentOptions.TopLeft));
+        Set(view, "sideTitleText", CreateText("SideTitleText", p, title, "작은 기사 제목", 44f, Wine, 1290f, 618f, 552f, 70f, TextAlignmentOptions.Center));
+        Set(view, "sideText", CreateText("SideText", p, body, "작은 기사 내용", 33f, Wine, 1300f, 712f, 532f, 310f, TextAlignmentOptions.Top));
         return p;
-    }
-
-    // 신문 그림의 픽셀 위치로 놓는 그림 칸
-    internal static Image CreatePaperImage(string name, Transform paper, float x, float y, float width, float height)
-    {
-        return CreateImage(name, paper, Color.white, x * PaperScale, y * PaperScale, width * PaperScale, height * PaperScale);
     }
 
     private static void Set(SerializedObject view, string field, Object value)
@@ -310,11 +297,6 @@ public static class NewspaperUIBuilder
         var image = go.GetComponent<Image>();
         image.color = color;
         return image;
-    }
-
-    private static TMP_Text PaperText(string name, Transform parent, TMP_FontAsset font, string text, float size, float x, float y, float width, float height, TextAlignmentOptions alignment)
-    {
-        return CreateText(name, parent, font, text, size * PaperScale, Wine, x * PaperScale, y * PaperScale, width * PaperScale, height * PaperScale, alignment);
     }
 
     // 글이 칸보다 길면 원래 크기의 60%까지 자동으로 작아짐

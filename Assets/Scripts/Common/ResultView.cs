@@ -10,8 +10,8 @@ using UnityEngine.UI;
 using System.Runtime.InteropServices;
 #endif
 
-// 게임이 끝나면 한 번 나오는 결과 화면. 왼쪽은 그동안의 정산
-// 오른쪽은 노말엔딩이면 최종 등급, 배드엔딩이면 실패 이유
+// 노말엔딩이면 한 번 나오는 결과 화면. 왼쪽은 그동안의 정산, 오른쪽은 최종 등급
+// 배드엔딩은 실패 뉴스(FailNewsView)로 끝나고, 실패 뉴스가 없을 때만 여기에 실패 이유를 보여 줌
 public class ResultView : MonoBehaviour
 {
     [Serializable]
@@ -71,10 +71,10 @@ public class ResultView : MonoBehaviour
 
     private void OnGameEnded(EndingType ending)
     {
-        // 배드엔딩이면 실패 뉴스를 먼저 보여 줌
+        // 배드엔딩은 결과 화면 없이 실패 뉴스에서 끝남
         FailNewsView failNews = FindObjectOfType<FailNewsView>();
         DaySettlement last = session.GetComponent<Settlement>().Last;
-        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, last.failReason, ShowResult);
+        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, last.failReason);
         else ShowResult();
     }
 

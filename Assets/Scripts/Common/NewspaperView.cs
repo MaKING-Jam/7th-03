@@ -9,7 +9,7 @@ public class NewspaperView : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private Image background;
-    [SerializeField] private TMP_Text dayLabel; // 왼쪽 위 DAY 1. 아침에만 보임
+    [SerializeField] private Sprite morningBackground; // 신문 뒤로 보이는 어두운 매표소
 
     [Header("신문")]
     [SerializeField] private RectTransform paper;
@@ -28,15 +28,15 @@ public class NewspaperView : MonoBehaviour
     // 포획 셔터(GuestShutter)가 내려갔다 올라오는 시간. 씬이나 프리팹에 옛날 값이 남지 않게 코드에 고정함
     private const float ShutterSeconds = 4.2f;
 
+    public const float PaperScale = 0.84f; // 신문 크기. 1이면 화면을 꽉 채움. 실패 뉴스 화면을 만들 때도 씀
+
     public Transform ReopenButton => reopenButton.transform; // 튜토리얼에서 눌러야 할 때 움직이게 함
 
-    // 튜토리얼에서는 오른쪽에 마스터 대사가 있어서 왼쪽에 작게 놓음
-    private static readonly Vector2 CenterPosition = new Vector2(960f, -540f);
-    private static readonly Vector2 TutorialPosition = new Vector2(626f, -571f);
-    private const float CenterScale = 1.06f;
+    private const int FirstDate = 13; // 1일차가 10월 13일. 하루 지날 때마다 1씩 늘어남
 
     private Newspaper newspaper;
     private GameFlow gameFlow;
+    private float hoverTime; // 신문에 마우스를 올리고 있던 시간
 
     private void Awake()
     {
@@ -61,10 +61,16 @@ public class NewspaperView : MonoBehaviour
         gameFlow.ResultReported += HideBehindShutter;
     }
 
-    // 아침 신문은 눌러야 넘어가므로 티켓처럼 살짝 움직여서 알려 줌
+    // 아침 신문은 평소에 가만히 있다가, 마우스를 올리면 살짝 움직여서 누를 수 있다고 알려 줌
     private void Update()
     {
-        if (panel.activeSelf && newspaper.IsMorning) paper.localScale = Vector3.one * (CenterScale * (1f + 0.01f * (1f + Mathf.Sin(Time.time * 5f))));
+        if (!panel.activeSelf) return;
+        bool isHovered = newspaper.IsMorning && !GameManager.IsTransitioning
+            && RectTransformUtility.RectangleContainsScreenPoint(paper, Input.mousePosition, null);
+        hoverTime = isHovered ? hoverTime + Time.unscaledDeltaTime : 0f;
+
+        float target = PaperScale * (1f + 0.01f * (1f - Mathf.Cos(hoverTime * 5f)));
+        paper.localScale = Vector3.one * Mathf.MoveTowards(paper.localScale.x, target, 0.1f * Time.unscaledDeltaTime);
     }
 
     private void ShowReopenButton(bool available)
@@ -105,26 +111,28 @@ public class NewspaperView : MonoBehaviour
         ShowArticles(articles);
 
         bool isMorning = newspaper.IsMorning;
-        dayLabel.gameObject.SetActive(isMorning);
-        dayLabel.text = $"DAY {newspaper.Day}";
         paperButton.interactable = isMorning;
         xButton.gameObject.SetActive(!isMorning);
-        paper.anchoredPosition = newspaper.IsTutorial ? TutorialPosition : CenterPosition;
-        paper.localScale = Vector3.one * (newspaper.IsTutorial ? 1f : CenterScale);
+        paper.localScale = Vector3.one * PaperScale;
 
-        // 아침에는 뒤를 완전히 가리고, 영업 중에는 심사 화면이 비치게 함
-        Color color = background.color;
-        color.a = isMorning ? 1f : 0.8f;
-        background.color = color;
+        // 뒤에서 손님이 오가는 게 비치지 않게 매표소 배경으로 완전히 가림
+        background.sprite = morningBackground;
+        background.color = Color.white;
 
         panel.SetActive(true);
         reopenButton.gameObject.SetActive(false);
     }
 
+    // 신문에 찍히는 날짜. 실패 뉴스에서도 씀
+    public static string GetDateText(int day)
+    {
+        return $"18XX년 10월 {FirstDate + day - 1}일";
+    }
+
     // 첫 번째 기사는 왼쪽에 크게, 나머지는 오른쪽 아래 상자에 표시
     private void ShowArticles(IReadOnlyList<NewsData> articles)
     {
-        dayText.text = $"제{newspaper.Day}일";
+        dayText.text = GetDateText(newspaper.Day);
         headlineText.text = articles[0].title;
         articleText.text = articles[0].articleText;
 
