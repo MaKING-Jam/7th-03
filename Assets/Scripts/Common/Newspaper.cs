@@ -16,6 +16,17 @@ public class Newspaper : MonoBehaviour
     // 하루 시작 전 첫 신문이면 true, 영업 중 다시 본 거면 false
     public bool IsMorning => isWaitingFirstRead;
 
+    // 신문을 닫은 뒤 다시 보기 버튼을 남겨 둘지. 백스테이지에서는 그 화면의 버튼을 씀
+    public bool ShowsReopenButton
+    {
+        get
+        {
+            Backstage backstage = GetComponent<Backstage>();
+            if (backstage != null && backstage.IsOpen) return false;
+            return isTutorial || isWaitingFirstRead || GetComponent<GameFlow>().IsDayRunning;
+        }
+    }
+
     // 오늘 기사만 들어 있음. 다음 날이 되면 바뀌어서 이전 신문은 볼 수 없음
     public IReadOnlyList<NewsData> TodayNews => todayNews;
 
@@ -26,6 +37,7 @@ public class Newspaper : MonoBehaviour
 
     private List<NewsData> todayNews = new List<NewsData>();
     private bool isWaitingFirstRead;
+    private bool isTutorial;
 
     // 하루의 시작. 기사를 정하고 신문을 펼침
     public void StartMorning(GameData gameData, int newDay)
@@ -56,14 +68,21 @@ public class Newspaper : MonoBehaviour
     public void PrepareTutorialNews(NewsData news)
     {
         Day = 1;
+        isTutorial = true;
         todayNews = new List<NewsData> { news };
         AvailableChanged?.Invoke(true);
     }
 
     public void ClearTutorialNews()
     {
+        isTutorial = false;
         Close();
         todayNews = new List<NewsData>();
+        AvailableChanged?.Invoke(false);
+    }
+
+    public void HideReopenButton()
+    {
         AvailableChanged?.Invoke(false);
     }
 

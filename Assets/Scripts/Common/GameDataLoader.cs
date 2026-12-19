@@ -59,6 +59,21 @@ public static class GameDataLoader
         return lines;
     }
 
+    // 백스테이지 카드에 들어갈 말과 그림 높이
+    public static List<BackstageLine> LoadBackstageLines()
+    {
+        var lines = new List<BackstageLine>();
+        foreach (Row row in Read("Backstage"))
+            lines.Add(new BackstageLine
+            {
+                monsterId = row.Get("MonsterID"),
+                line = row.Get("Line"),
+                pickedLine = row.Get("PickedLine"),
+                height = row.GetInt("Height", 960)
+            });
+        return lines;
+    }
+
     private static GuestData CreateGuest(Row row)
     {
         GuestData guest = ScriptableObject.CreateInstance<GuestData>();

@@ -17,6 +17,7 @@ public class TutorialView : MonoBehaviour
     [SerializeField] private TMP_Text newsNoteText;
     [SerializeField] private float charactersPerSecond = 30f;
 
+    // SpriteCatalog에 MASTER_HUMAN, MASTER_MONSTER가 있으면 그 그림을 씀
     [Header("마스터 그림. 포획 전에는 인간, 포획한 뒤에는 끝까지 괴물")]
     [SerializeField] private Image master;
     [SerializeField] private Sprite humanSprite;
@@ -54,6 +55,10 @@ public class TutorialView : MonoBehaviour
             Debug.LogError("씬에 Tutorial이 없음. GameFlow 오브젝트에 추가해야 함");
             return;
         }
+
+        SpriteCatalog catalog = Resources.Load<SpriteCatalog>("GuestData/SpriteCatalog");
+        if (catalog != null && catalog.TryGet("MASTER_HUMAN", out Sprite human)) humanSprite = human;
+        if (catalog != null && catalog.TryGet("MASTER_MONSTER", out Sprite monster)) monsterSprite = monster;
 
         clickArea.onClick.AddListener(OnClick);
         skipButton.onClick.AddListener(tutorial.Skip);

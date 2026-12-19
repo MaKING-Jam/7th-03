@@ -140,7 +140,7 @@ public class NewspaperView : MonoBehaviour
     private void Hide()
     {
         panel.SetActive(false);
-        reopenButton.gameObject.SetActive(true);
+        reopenButton.gameObject.SetActive(newspaper.ShowsReopenButton);
     }
 
     // 하루가 끝나면 신문과 다시 보기 버튼을 모두 숨김

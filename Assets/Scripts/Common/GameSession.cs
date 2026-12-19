@@ -5,7 +5,7 @@ using UnityEngine;
 public enum EndingType { Normal, Bad }
 
 // 새 게임 시작부터 엔딩까지의 진행. GameFlow와 같은 오브젝트에 붙임
-// StartNewGame -> 신문 -> 심사 -> 정산(Settled) -> GoNext -> 다음 날 신문 또는 엔딩(GameEnded)
+// StartNewGame -> 신문 -> 심사 -> 백스테이지에서 괴물 고르기 -> 정산(Settled) -> GoNext -> 다음 날 신문 또는 엔딩(GameEnded)
 [RequireComponent(typeof(GameFlow), typeof(Newspaper), typeof(Settlement))]
 public class GameSession : MonoBehaviour
 {
@@ -67,7 +67,7 @@ public class GameSession : MonoBehaviour
         GameEnded?.Invoke(ending);
     }
 
-    public bool IsBusy => gameFlow.IsDayRunning || newspaper.IsMorning;
+    public bool IsBusy => gameFlow.IsDayRunning || newspaper.IsMorning || settlement.IsChoosingPerformer;
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 1, 2, 3 순서로 반복
     [ContextMenu("테스트 1: 새 게임 시작")]
@@ -85,7 +85,8 @@ public class GameSession : MonoBehaviour
         List<GuestData> guests = newspaper.Data.GetGuests(gameFlow.CurrentDay);
         foreach (GuestData guest in guests)
             gameFlow.ReportResult(guest, guest.type == GuestData.GuestType.Human ? GuestData.Decision.Admit : GuestData.Decision.Capture);
-        Debug.Log($"{settlement.Last.day}일차 손님 {guests.Count}명, 박수 {settlement.Last.total}, 등급 {settlement.Last.grade}");
+        if (settlement.IsChoosingPerformer) Debug.Log("백스테이지에서 무대에 올릴 괴물을 고르세요");
+        else Debug.Log($"{settlement.Last.day}일차 손님 {guests.Count}명, 박수 {settlement.Last.total}, 등급 {settlement.Last.grade}");
     }
 
     [ContextMenu("테스트 3: 다음으로")]
