@@ -12,11 +12,11 @@ public class GameSession : MonoBehaviour
     // 타이틀이 다른 씬에 있으면 켬. 이 씬이 열리자마자 튜토리얼 시작 (Tutorial이 없거나 꺼져 있으면 1일차)
     [SerializeField] private bool startOnPlay = false;
 
-    // 공연 화면이 아직 없어서 정산이 끝나면 바로 다음으로 넘어감
-    // 공연 화면이 생기면 끄고, 공연이 끝났을 때 GoNext를 부르면 됨
+    // 켜면 공연 화면 없이 바로 다음으로 넘어감. 끄면 공연 화면이 끝날 때 GoNext를 부름
     [SerializeField] private bool skipPerformance = true;
 
     public bool HasEnded { get; private set; }
+    public bool SkipsPerformance => skipPerformance;
 
     public event Action<EndingType> GameEnded; // 엔딩 화면을 띄울 때 사용
 
@@ -40,7 +40,7 @@ public class GameSession : MonoBehaviour
 
     private void OnSettled(DaySettlement result)
     {
-        isGoingNext = true;
+        isGoingNext = skipPerformance || result.IsFailed; // 실패한 날은 공연이 없음
     }
 
     // 정산을 받는 다른 화면들이 모두 끝난 뒤에 넘어가도록 다음 프레임에 진행
