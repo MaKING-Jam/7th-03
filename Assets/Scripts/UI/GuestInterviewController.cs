@@ -325,7 +325,21 @@ public sealed class GuestInterviewController : MonoBehaviour
             clone.transform.SetSiblingIndex(last.transform.GetSiblingIndex() + 1);
             questionButtons.Add(new QuestionButtonBinding { button = clone, label = clone.GetComponentInChildren<TMP_Text>(true) });
         }
+        ArrangeQuestionButtons();
     }
+
+    // 7개가 모두 나와도 질문판 안에 들어가게 같은 간격으로 놓음
+    private void ArrangeQuestionButtons()
+    {
+        const float spacing = 68f;
+        if (questionButtons.Count == 0 || questionButtons[0]?.button == null) return;
+        var first = questionButtons[0].button.transform as RectTransform;
+        if (first == null) return;
+        for (int i = 1; i < questionButtons.Count; i++)
+            if (questionButtons[i]?.button != null && questionButtons[i].button.transform is RectTransform rect)
+                rect.anchoredPosition = first.anchoredPosition + Vector2.down * (spacing * i);
+    }
+
     private void ApplyQuestionSelection()
     {
         if (gameflow == null || gameflow.ActiveQuestions.Count == 0) return;
@@ -344,6 +358,9 @@ public sealed class GuestInterviewController : MonoBehaviour
             {
                 binding.label.text = question.text;
                 binding.label.enableAutoSizing = true;
+                binding.label.fontSizeMin = 12f;
+                binding.label.enableWordWrapping = false;
+                binding.label.margin = new Vector4(36f, 0f, 36f, 0f); // 버튼 양쪽 별 장식과 겹치지 않게 함
             }
         }
     }
