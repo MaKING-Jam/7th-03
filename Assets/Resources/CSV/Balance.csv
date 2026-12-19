@@ -10,4 +10,3 @@ PenaltyWrongCapture,,점,인간 포획 · 미정
 PenaltyHumanReject,,점,인간 입장 거부 · 미정
 PenaltyLeave,,점,자발적 이탈 · 미정
 GradeThresholds,,,"F~S 구간 · 미정. 예: 0;300;600;900;1200"
-HumanCaptureLimit,2,명,하루 인간 오포획 배드엔딩 기준

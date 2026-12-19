@@ -113,6 +113,25 @@ public static class NewspaperUIBuilder
         image.preserveAspect = true;
         Transform label = button.transform.Find("Label");
         if (label != null) Object.DestroyImmediate(label.gameObject);
+        AddHoverOutline(button.transform);
+    }
+
+    // 마우스를 올리면 보이는 흰 테두리. 신문보다 사방으로 8씩 큼
+    private static void AddHoverOutline(Transform button)
+    {
+        Sprite sprite = LoadSprite("Assets/Sprites/newspaper_folded_outline.png");
+        if (sprite == null || button.Find("Outline") != null) return;
+        Image image = CreateImage("Outline", button, Color.white, 0f, 0f, 0f, 0f);
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        Stretch(image.rectTransform);
+        image.rectTransform.sizeDelta = new Vector2(16f, 16f);
+        image.gameObject.SetActive(false);
+
+        var view = new SerializedObject(button.gameObject.AddComponent<HoverOutline>());
+        Set(view, "outline", image.gameObject);
+        view.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // 버튼 그림을 넣고, 영업 중에 쓰는 X 버튼을 추가

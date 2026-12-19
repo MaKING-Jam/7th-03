@@ -264,6 +264,9 @@ public sealed class GuestView : MonoBehaviour
         if (image != null)
         {
             image.sprite = sprite;
+            // 그림마다 비율이 달라서 높이는 그대로 두고 너비만 맞춤
+            float height = image.rectTransform.sizeDelta.y;
+            image.rectTransform.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
             image.enabled = true;
             displayed = true;
         }
