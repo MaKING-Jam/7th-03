@@ -59,6 +59,14 @@ public static class GameDataLoader
         return lines;
     }
 
+    // 최종 등급이나 실패 이유(MonsterAdmitted, NoAudience, NoPerformer)마다 마스터가 하는 말
+    public static string LoadResultComment(string grade)
+    {
+        foreach (Row row in Read("Result"))
+            if (row.Get("Grade") == grade) return row.Get("Comment");
+        return "";
+    }
+
     // 백스테이지 카드에 들어갈 말과 그림 높이
     public static List<BackstageLine> LoadBackstageLines()
     {

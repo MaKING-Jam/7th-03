@@ -5,7 +5,7 @@ using UnityEngine;
 // 하루 공연 실패 이유. None이면 성공
 public enum FailReason { None, MonsterAdmitted, NoAudience, NoPerformer }
 
-// 하루 정산 결과. 결과 화면은 이 값만 보여 주면 됨
+// 하루 정산 결과
 [Serializable]
 public class DaySettlement
 {
@@ -18,7 +18,11 @@ public class DaySettlement
     public int newsBonus;      // 무대에 올린 괴물이 오늘 보너스 기사와 맞을 때만
     public int penalty;        // 0 또는 음수
     public int total;          // 총 박수. 0보다 작아지지 않음
-    public string grade;
+
+    public int wrongCaptureCount; // 잘못 포획한 손님 (인간)
+    public int wrongAdmitCount;   // 잘못 입장시킨 괴물. 1명이라도 있으면 배드엔딩
+    public int wrongRejectCount;  // 잘못 입장을 거부한 손님 (인간)
+    public int leftCount;         // 기다리다 떠난 손님
 
     public GuestData performer;  // 무대에 올린 괴물. 실패한 날은 null
     public bool matchesNews;     // 무대에 올린 괴물이 오늘 보너스 기사와 맞는지
@@ -27,12 +31,14 @@ public class DaySettlement
     public bool IsFailed => failReason != FailReason.None; // true면 배드엔딩
 }
 
-// 하루가 끝나면 박수 점수와 등급을 계산함. GameFlow와 같은 오브젝트에 붙임
+// 하루가 끝나면 박수 점수를 계산하고, 3일 동안의 기록과 최종 등급을 알려 줌. GameFlow와 같은 오브젝트에 붙임
 [RequireComponent(typeof(GameFlow))]
 public class Settlement : MonoBehaviour
 {
     public DaySettlement Last { get; private set; } // 가장 최근 하루의 정산
     public int TotalApplause { get; private set; }  // 1일차부터 쌓인 박수
+    public IReadOnlyList<DaySettlement> History => history; // 1일차부터 쌓인 정산
+    public string FinalGrade => GetGrade(TotalApplause, dayBalance != null ? dayBalance.grades : new BalanceData().grades);
 
     public bool IsChoosingPerformer { get; private set; } // 백스테이지에서 고르는 중
 
@@ -43,6 +49,7 @@ public class Settlement : MonoBehaviour
     private List<GuestResult> dayResults;
     private IReadOnlyList<NewsData> dayNews;
     private BalanceData dayBalance;
+    private readonly List<DaySettlement> history = new List<DaySettlement>();
 
     private void OnEnable()
     {
@@ -60,6 +67,7 @@ public class Settlement : MonoBehaviour
     {
         Last = null;
         TotalApplause = 0;
+        history.Clear();
     }
 
     private void Settle(int day, List<GuestResult> results)
@@ -101,6 +109,7 @@ public class Settlement : MonoBehaviour
     private void Finish()
     {
         TotalApplause += Last.total;
+        history.Add(Last);
         Settled?.Invoke(Last);
     }
 
@@ -123,14 +132,20 @@ public class Settlement : MonoBehaviour
             switch (result.decision)
             {
                 case GuestData.Decision.Admit:
-                    if (isMonster) monsterAdmitted = true;
-                    else settlement.audienceCount++;
+                    if (!isMonster)
+                    {
+                        settlement.audienceCount++;
+                        break;
+                    }
+                    monsterAdmitted = true;
+                    settlement.wrongAdmitCount++;
                     break;
 
                 case GuestData.Decision.Capture:
                     if (!isMonster)
                     {
                         settlement.penalty += balance.humanCaptureScore;
+                        settlement.wrongCaptureCount++;
                         break;
                     }
                     settlement.performerCount++;
@@ -138,10 +153,12 @@ public class Settlement : MonoBehaviour
 
                 case GuestData.Decision.Reject:
                     settlement.penalty += isMonster ? balance.monsterRejectScore : balance.humanRejectScore;
+                    if (!isMonster) settlement.wrongRejectCount++;
                     break;
 
                 case GuestData.Decision.Left:
                     settlement.penalty += balance.leftScore;
+                    settlement.leftCount++;
                     break;
             }
         }
@@ -153,7 +170,6 @@ public class Settlement : MonoBehaviour
         settlement.audienceScore = settlement.audienceCount * balance.humanAdmitScore;
         settlement.performerScore = settlement.performerCount * balance.monsterCaptureScore;
         settlement.total = Mathf.Max(0, settlement.audienceScore + settlement.performerScore + settlement.newsBonus + settlement.penalty);
-        settlement.grade = GetGrade(settlement.total, balance.grades);
 
         if (monsterAdmitted) settlement.failReason = FailReason.MonsterAdmitted;
         else if (settlement.audienceCount == 0) settlement.failReason = FailReason.NoAudience;
@@ -214,6 +230,6 @@ public class Settlement : MonoBehaviour
 
     private static void LogSettlement(string title, DaySettlement s)
     {
-        Debug.Log($"{title}: 관객 {s.audienceCount}명 {s.audienceScore}, 공연진 {s.performerCount}명 {s.performerScore}, 보너스 {s.newsBonus}, 감점 {s.penalty}, 총 {s.total}, 등급 {s.grade}, 배드엔딩 {s.IsFailed} ({s.failReason})");
+        Debug.Log($"{title}: 관객 {s.audienceCount}명 {s.audienceScore}, 공연진 {s.performerCount}명 {s.performerScore}, 보너스 {s.newsBonus}, 감점 {s.penalty}, 총 {s.total}, 배드엔딩 {s.IsFailed} ({s.failReason})");
     }
 }

@@ -5,12 +5,16 @@ using UnityEngine;
 public enum EndingType { Normal, Bad }
 
 // 새 게임 시작부터 엔딩까지의 진행. GameFlow와 같은 오브젝트에 붙임
-// StartNewGame -> 신문 -> 심사 -> 백스테이지에서 괴물 고르기 -> 정산(Settled) -> GoNext -> 다음 날 신문 또는 엔딩(GameEnded)
+// StartNewGame -> 신문 -> 심사 -> 백스테이지에서 괴물 고르기 -> 정산(Settled) -> 공연 -> GoNext -> 다음 날 신문 또는 엔딩(GameEnded)
 [RequireComponent(typeof(GameFlow), typeof(Newspaper), typeof(Settlement))]
 public class GameSession : MonoBehaviour
 {
     // 타이틀이 다른 씬에 있으면 켬. 이 씬이 열리자마자 튜토리얼 시작 (Tutorial이 없거나 꺼져 있으면 1일차)
     [SerializeField] private bool startOnPlay = false;
+
+    // 공연 화면이 아직 없어서 정산이 끝나면 바로 다음으로 넘어감
+    // 공연 화면이 생기면 끄고, 공연이 끝났을 때 GoNext를 부르면 됨
+    [SerializeField] private bool skipPerformance = true;
 
     public bool HasEnded { get; private set; }
 
@@ -19,12 +23,32 @@ public class GameSession : MonoBehaviour
     private GameFlow gameFlow;
     private Newspaper newspaper;
     private Settlement settlement;
+    private bool isGoingNext;
 
     private void Awake()
     {
         gameFlow = GetComponent<GameFlow>();
         newspaper = GetComponent<Newspaper>();
         settlement = GetComponent<Settlement>();
+        settlement.Settled += OnSettled;
+    }
+
+    private void OnDestroy()
+    {
+        if (settlement != null) settlement.Settled -= OnSettled;
+    }
+
+    private void OnSettled(DaySettlement result)
+    {
+        isGoingNext = skipPerformance;
+    }
+
+    // 정산을 받는 다른 화면들이 모두 끝난 뒤에 넘어가도록 다음 프레임에 진행
+    private void Update()
+    {
+        if (!isGoingNext) return;
+        isGoingNext = false;
+        GoNext();
     }
 
     private void Start()
@@ -50,7 +74,7 @@ public class GameSession : MonoBehaviour
         newspaper.StartMorning(GameDataLoader.Load(), 1);
     }
 
-    // 결과 화면의 다음 버튼에 연결. 다음 날로 가거나 엔딩을 알림
+    // 공연이 끝나면 부름. 다음 날로 가거나 엔딩을 알림. 엔딩이면 결과 화면이 뜸
     public void GoNext()
     {
         if (HasEnded || settlement.Last == null || IsBusy) return; // 중복 클릭 무시
@@ -86,7 +110,17 @@ public class GameSession : MonoBehaviour
         foreach (GuestData guest in guests)
             gameFlow.ReportResult(guest, guest.type == GuestData.GuestType.Human ? GuestData.Decision.Admit : GuestData.Decision.Capture);
         if (settlement.IsChoosingPerformer) Debug.Log("백스테이지에서 무대에 올릴 괴물을 고르세요");
-        else Debug.Log($"{settlement.Last.day}일차 손님 {guests.Count}명, 박수 {settlement.Last.total}, 등급 {settlement.Last.grade}");
+        else Debug.Log($"{settlement.Last.day}일차 손님 {guests.Count}명, 박수 {settlement.Last.total}");
+    }
+
+    [ContextMenu("테스트 2-2: 오늘 손님 모두 입장시켜서 실패하기")]
+    private void TestFailDay()
+    {
+        newspaper.Close();
+        if (!gameFlow.IsDayRunning) return;
+
+        foreach (GuestData guest in newspaper.Data.GetGuests(gameFlow.CurrentDay))
+            gameFlow.ReportResult(guest, GuestData.Decision.Admit);
     }
 
     [ContextMenu("테스트 3: 다음으로")]
