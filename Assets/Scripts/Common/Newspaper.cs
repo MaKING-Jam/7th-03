@@ -13,6 +13,8 @@ public class Newspaper : MonoBehaviour
     public int Day { get; private set; }
     public GameData Data { get; private set; }
 
+    public bool IsTutorial => isTutorial;
+
     // 하루 시작 전 첫 신문이면 true, 영업 중 다시 본 거면 false
     public bool IsMorning => isWaitingFirstRead;
 
