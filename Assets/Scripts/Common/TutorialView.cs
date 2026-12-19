@@ -24,13 +24,10 @@ public class TutorialView : MonoBehaviour
 
     [Header("심사")]
     [SerializeField] private Button ticketButton;
-    [SerializeField] private Vector2 ticketKeepPosition; // 티켓을 받으면 창구 왼쪽의 이 위치로 이동
-    [SerializeField] private float ticketKeepScale = 1.12f;
+    [SerializeField] private RectTransform ticketOnDesk; // 받은 뒤 창구 위에 눕혀 놓은 티켓
     [SerializeField] private GameObject questionPanel;
     [SerializeField] private Button questionButton;
     [SerializeField] private CanvasGroup questionGroup;
-    [SerializeField] private TMP_Text questionText;
-    [SerializeField] private TMP_Text summaryText; // 질문과 답변 요약
     [SerializeField] private GameObject patiencePanel;
     [SerializeField] private RectTransform patienceFill;
     [SerializeField] private TMP_Text patienceText;
@@ -43,7 +40,6 @@ public class TutorialView : MonoBehaviour
     private Transform focus; // 지금 봐야 하는 것. 살짝 커졌다 작아짐
     private Vector2 masterPosition;
     private Vector2 ticketPosition;
-    private bool isAnswer; // 다음 대사가 질문에 대한 답변인지
 
     private void Awake()
     {
@@ -87,8 +83,6 @@ public class TutorialView : MonoBehaviour
         SetFocus(null);
         if (line.eventName == "CaptureEffect") master.sprite = monsterSprite;
         PlayEvent(line.eventName);
-        if (isAnswer) summaryText.text += $"\n\n답. {line.text}";
-        isAnswer = false;
 
         bool isWaiting = !tutorial.CanClickNext;
         clickArea.gameObject.SetActive(!isWaiting);
@@ -136,25 +130,24 @@ public class TutorialView : MonoBehaviour
         StartCoroutine(MoveTicket());
     }
 
+    // 창구로 옮기면서 납작해지다가 눕힌 티켓 그림으로 바뀜
     private IEnumerator MoveTicket()
     {
         var ticket = (RectTransform)ticketButton.transform;
         for (float t = 0f; t < 1f; t += Time.deltaTime * 2.5f)
         {
             float smooth = Mathf.SmoothStep(0f, 1f, t);
-            ticket.anchoredPosition = Vector2.Lerp(ticketPosition, ticketKeepPosition, smooth);
-            ticket.localScale = Vector3.one * Mathf.Lerp(1f, ticketKeepScale, smooth);
+            ticket.anchoredPosition = Vector2.Lerp(ticketPosition, ticketOnDesk.anchoredPosition, smooth);
+            ticket.localScale = new Vector3(Mathf.Lerp(1f, 1.15f, smooth), Mathf.Lerp(1f, 0.6f, smooth), 1f);
             yield return null;
         }
-        ticket.anchoredPosition = ticketKeepPosition;
-        ticket.localScale = Vector3.one * ticketKeepScale;
+        ticketButton.gameObject.SetActive(false);
+        ticketOnDesk.gameObject.SetActive(true);
     }
 
     private void ClickQuestion()
     {
-        questionGroup.alpha = 0.4f; // 이미 한 질문은 흐리게
-        summaryText.text = $"문. {questionText.text}";
-        isAnswer = true;
+        questionGroup.alpha = 0.55f; // 이미 한 질문은 흐리게
         tutorial.Click("Question");
     }
 
@@ -232,8 +225,7 @@ public class TutorialView : MonoBehaviour
         ticketButton.gameObject.SetActive(false);
         ((RectTransform)ticketButton.transform).anchoredPosition = ticketPosition;
         ticketButton.transform.localScale = Vector3.one;
-        summaryText.text = "";
-        isAnswer = false;
+        ticketOnDesk.gameObject.SetActive(false);
         questionPanel.SetActive(false);
         patiencePanel.SetActive(false);
         decisionPanel.SetActive(false);
