@@ -12,7 +12,7 @@ using UnityEngine.UI;
 public static class NewspaperUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/NewspaperUI.prefab";
-    private const string PaperPath = "Assets/Sprites/newspaper.png";
+    internal const string PaperPath = "Assets/Sprites/newspaper.png";
     private const string FoldedPath = "Assets/Sprites/newspaper_folded.png";
     private const string BodyFontPath = "Assets/Fonts/GowunBatang-Regular"; // 본문: 고운바탕
     private const string TitleFontPath = "Assets/Fonts/SongMyung-Regular";  // 제목: 송명
@@ -28,8 +28,6 @@ public static class NewspaperUIBuilder
     private static readonly Color Muted = new Color32(176, 148, 124, 255);
     internal static readonly Color Back = new Color32(29, 17, 21, 255);
     private static readonly Color Bar = new Color32(18, 9, 11, 255);
-    private static readonly Color Box = new Color32(46, 28, 26, 255);
-    private static readonly Color BoxLine = new Color32(96, 62, 50, 255);
 
     internal static TMP_FontAsset body;
     internal static TMP_FontAsset title;
@@ -72,7 +70,7 @@ public static class NewspaperUIBuilder
         panelRect.offsetMin = Vector2.zero;
         panelRect.offsetMax = Vector2.zero;
 
-        BuildPaper(panel, paperSprite, view);
+        BuildPaper(panel, paperSprite, view, 50f + PaperWidth * PaperScale / 2f);
         GameObject morningGroup = BuildJournal(panel, view);
 
         Button closeButton = CreateButton("CloseButton", panel, "매표소 열기", 1290f, 905f, 570f, 105f, 40f);
@@ -181,8 +179,8 @@ public static class NewspaperUIBuilder
         rect.offsetMax = Vector2.zero;
     }
 
-    // 왼쪽 신문. 글자 위치는 신문 그림의 픽셀 위치로 적음
-    private static void BuildPaper(Transform panel, Sprite sprite, SerializedObject view)
+    // 신문 한 장. 글자 위치는 신문 그림의 픽셀 위치로 적음
+    internal static Transform BuildPaper(Transform panel, Sprite sprite, SerializedObject view, float centerX)
     {
         float width = PaperWidth * PaperScale;
         float height = PaperHeight * PaperScale;
@@ -191,20 +189,26 @@ public static class NewspaperUIBuilder
 
         RectTransform rect = paper.rectTransform;
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(50f + width / 2f, -571f);
+        rect.anchoredPosition = new Vector2(centerX, -571f);
         rect.localEulerAngles = new Vector3(0f, 0f, 1.5f);
 
         Transform p = paper.transform;
-        PaperText("Title", p, title, "한밤의 전령", 96f, 60f, 18f, 1232f, 112f, TextAlignmentOptions.Center);
+        PaperText("Title", p, title, "한밤의 전령", 96f, 60f, 34f, 1232f, 104f, TextAlignmentOptions.Center);
         Set(view, "dayText", PaperText("DayText", p, body, "제1일", 26f, 40f, 128f, 400f, 40f, TextAlignmentOptions.Left));
         PaperText("ExtraText", p, body, "호외", 26f, 912f, 128f, 400f, 40f, TextAlignmentOptions.Right);
         Set(view, "headlineText", PaperText("HeadlineText", p, title, "기사 제목", 58f, 38f, 198f, 800f, 145f, TextAlignmentOptions.Left));
-        PaperText("PhotoPlaceholder", p, body, "사진 자리", 30f, 40f, 356f, 792f, 368f, TextAlignmentOptions.Center).alpha = 0.35f;
         Set(view, "articleText", PaperText("ArticleText", p, body, "기사 내용", 36f, 40f, 748f, 796f, 325f, TextAlignmentOptions.TopLeft));
         PaperText("GuideTitle", p, title, "오늘의 판별 지침", 44f, 908f, 238f, 390f, 60f, TextAlignmentOptions.Left);
         Set(view, "guideText", PaperText("GuideText", p, body, "판별 지침", 30f, 908f, 312f, 390f, 355f, TextAlignmentOptions.TopLeft));
         Set(view, "sideTitleText", PaperText("SideTitleText", p, title, "작은 기사 제목", 38f, 905f, 728f, 396f, 60f, TextAlignmentOptions.Center));
         Set(view, "sideText", PaperText("SideText", p, body, "작은 기사 내용", 26f, 908f, 800f, 390f, 222f, TextAlignmentOptions.Top));
+        return p;
+    }
+
+    // 신문 그림의 픽셀 위치로 놓는 그림 칸
+    internal static Image CreatePaperImage(string name, Transform paper, float x, float y, float width, float height)
+    {
+        return CreateImage(name, paper, Color.white, x * PaperScale, y * PaperScale, width * PaperScale, height * PaperScale);
     }
 
     // 위쪽 줄과 오른쪽 업무 일지
@@ -227,15 +231,15 @@ public static class NewspaperUIBuilder
 
         CreateText("JournalTitle", g, title, "업무 일지", 46f, Gold, 1290f, 100f, 570f, 70f, TextAlignmentOptions.Left);
 
-        CreateBox("QuestionBox", g, 1290f, 185f, 570f, 470f);
-        CreateText("QuestionHeader", g, body, "오늘 사용할 수 있는 질문", 24f, Muted, 1320f, 208f, 510f, 36f, TextAlignmentOptions.Left);
-        TMP_Text questionText = CreateText("QuestionText", g, body, "질문 목록", 28f, Cream, 1320f, 258f, 510f, 375f, TextAlignmentOptions.TopLeft);
+        CreateBox("QuestionBox", g, 1280f, 180f, 590f, 482f);
+        CreateText("QuestionHeader", g, body, "오늘 사용할 수 있는 질문", 24f, Gold, 1324f, 212f, 510f, 36f, TextAlignmentOptions.Left);
+        TMP_Text questionText = CreateText("QuestionText", g, body, "질문 목록", 28f, Cream, 1324f, 260f, 510f, 375f, TextAlignmentOptions.TopLeft);
         questionText.paragraphSpacing = 25f;
         Set(view, "questionText", questionText);
 
-        CreateBox("PatienceBox", g, 1290f, 675f, 570f, 200f);
-        CreateText("PatienceHeader", g, body, "인내심 규칙", 24f, Muted, 1320f, 698f, 510f, 36f, TextAlignmentOptions.Left);
-        CreateText("PatienceText", g, body, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1320f, 745f, 510f, 115f, TextAlignmentOptions.TopLeft);
+        CreateBox("PatienceBox", g, 1280f, 674f, 590f, 206f);
+        CreateText("PatienceHeader", g, body, "인내심 규칙", 24f, Gold, 1324f, 704f, 510f, 36f, TextAlignmentOptions.Left);
+        CreateText("PatienceText", g, body, "시간이 지나면 조금씩, 질문하면 크게 줄어듭니다.\n0%가 되면 손님이 떠납니다.", 24f, Cream, 1324f, 748f, 510f, 115f, TextAlignmentOptions.TopLeft);
         return group;
     }
 
@@ -345,8 +349,10 @@ public static class NewspaperUIBuilder
 
     private static void CreateBox(string name, Transform parent, float x, float y, float width, float height)
     {
-        Image line = CreateImage(name, parent, BoxLine, x, y, width, height);
-        CreateImage("Fill", line.transform, Box, 2f, 2f, width - 4f, height - 4f);
+        Image box = CreateImage(name, parent, Color.white, x, y, width, height);
+        box.sprite = LoadSprite("Assets/Sprites/UI/journal_panel.png", new Vector4(170f, 170f, 170f, 170f));
+        box.type = Image.Type.Sliced;
+        box.pixelsPerUnitMultiplier = 4.2f;
     }
 
     private static TMP_Text PaperText(string name, Transform parent, TMP_FontAsset font, string text, float size, float x, float y, float width, float height, TextAlignmentOptions alignment)

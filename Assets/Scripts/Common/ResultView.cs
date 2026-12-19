@@ -71,6 +71,15 @@ public class ResultView : MonoBehaviour
 
     private void OnGameEnded(EndingType ending)
     {
+        // 배드엔딩이면 실패 뉴스를 먼저 보여 줌
+        FailNewsView failNews = FindObjectOfType<FailNewsView>();
+        DaySettlement last = session.GetComponent<Settlement>().Last;
+        if (ending == EndingType.Bad && failNews != null) failNews.Show(last.day, last.failReason, ShowResult);
+        else ShowResult();
+    }
+
+    private void ShowResult()
+    {
         Settlement settlement = session.GetComponent<Settlement>();
         Show(settlement.History, settlement.TotalApplause, settlement.FinalGrade);
     }

@@ -67,6 +67,26 @@ public static class GameDataLoader
         return "";
     }
 
+    // 실패 이유에 맞는 뉴스
+    public static FailNews LoadFailNews(FailReason reason)
+    {
+        foreach (Row row in Read("FailNews"))
+        {
+            if (row.Get("FailReason") != reason.ToString()) continue;
+            return new FailNews
+            {
+                headline = row.Get("Headline"),
+                article = row.Get("Article"),
+                quoteTitle = row.Get("QuoteTitle"),
+                quote = row.Get("Quote"),
+                sideTitle = row.Get("SideTitle"),
+                side = row.Get("Side")
+            };
+        }
+        Debug.LogError($"FailNews: {reason} 뉴스를 찾을 수 없음");
+        return new FailNews();
+    }
+
     // 백스테이지 카드에 들어갈 말과 그림 높이
     public static List<BackstageLine> LoadBackstageLines()
     {
