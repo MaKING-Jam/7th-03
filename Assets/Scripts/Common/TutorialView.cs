@@ -13,8 +13,6 @@ public class TutorialView : MonoBehaviour
     [Header("대사")]
     [SerializeField] private TMP_Text lineText;
     [SerializeField] private TMP_Text hintText;
-    [SerializeField] private GameObject newsNote; // 신문이 열려 있을 때 신문 옆에 보이는 대사
-    [SerializeField] private TMP_Text newsNoteText;
     [SerializeField] private float charactersPerSecond = 30f;
 
     // SpriteCatalog에 MASTER_HUMAN, MASTER_MONSTER가 있으면 그 그림을 씀
@@ -57,7 +55,6 @@ public class TutorialView : MonoBehaviour
     private void Awake()
     {
         panel.SetActive(false);
-        newsNote.SetActive(false);
         masterPosition = master.rectTransform.anchoredPosition;
         ticketPosition = ((RectTransform)ticketButton.transform).anchoredPosition;
 
@@ -167,14 +164,13 @@ public class TutorialView : MonoBehaviour
         ticketButton.interactable = isWaiting && line.target == "Ticket";
         questionButton.interactable = isWaiting && line.target == "Question";
         captureButton.interactable = isWaiting && line.target == "Capture";
-        hintText.text = isWaiting ? GetHint(line.target) : "클릭해서 계속";
-        if (ticketButton.interactable) SetFocus(ticketButton.transform);
+        hintText.text = isWaiting ? "" : "클릭해서 계속"; // 티켓과 신문은 흰 테두리로 알려 줌
         if (questionButton.interactable) SetFocus(questionButton.transform);
         if (captureButton.interactable) SetFocus(captureButton.transform);
-        if (isWaiting && line.action == TutorialAction.WaitClick && line.target == "Newspaper" && newspaperView != null) SetFocus(newspaperView.ReopenButton);
 
-        newsNote.SetActive(isWaiting && line.action == TutorialAction.WaitClose);
-        newsNoteText.text = line.text;
+        // 신문이 대사창을 가리므로, 신문을 읽는 동안의 대사는 신문 안에 보여 줌
+        bool isReading = isWaiting && line.action == TutorialAction.WaitClose;
+        if (newspaperView != null) newspaperView.SetMasterNote(isReading ? line.text : null);
 
         if (typing != null) StopCoroutine(typing);
         typing = StartCoroutine(Type(line.text));
@@ -298,7 +294,7 @@ public class TutorialView : MonoBehaviour
         footsteps.Stop();
         typing = null;
         SetFocus(null);
-        newsNote.SetActive(false);
+        if (newspaperView != null) newspaperView.SetMasterNote(null);
         panel.SetActive(false);
     }
 
@@ -328,17 +324,5 @@ public class TutorialView : MonoBehaviour
     {
         if (focus != null) focus.localScale = Vector3.one;
         focus = target;
-    }
-
-    private static string GetHint(string target)
-    {
-        switch (target)
-        {
-            case "Ticket": return "티켓을 클릭하세요";
-            case "Newspaper": return "창구 위의 신문을 클릭하세요";
-            case "Question": return "질문을 클릭하세요";
-            case "Capture": return "포획을 클릭하세요";
-            default: return "";
-        }
     }
 }

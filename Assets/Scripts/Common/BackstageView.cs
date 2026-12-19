@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 백스테이지 화면. 카드를 누르면 그 카드만 빛나고, 공연 올리기를 누르면 확정
+// 백스테이지 화면. 마우스를 올리거나 누른 카드가 빛나고, 공연 올리기를 누르면 확정
 // 괴물 그림은 Resources/GuestData/SpriteCatalog에서 GuestData의 trueSpriteName으로 찾음
 public class BackstageView : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class BackstageView : MonoBehaviour
     {
         public RectTransform root;
         public Button button;
-        public Image glow;     // 골랐을 때만 보이는 빛
+        public Image glow;     // 골랐거나 마우스를 올렸을 때 보이는 빛
         public Image frame;
         public Image portrait; // 카드의 창 모양대로 잘려서 보임
         public TMP_Text nameText;
@@ -24,6 +24,7 @@ public class BackstageView : MonoBehaviour
     private static readonly Color Dimmed = new Color(0.45f, 0.45f, 0.45f);
     private const float CardGap = 560f;
     private const float PickedScale = 1.04f;
+    private const float HoverScale = 1.02f;
     private const float WindowBottom = 196f; // 카드 아래에서 창 바닥까지의 거리
 
     [SerializeField] private GameObject panel;
@@ -41,6 +42,7 @@ public class BackstageView : MonoBehaviour
     private List<BackstageLine> lines;
     private IReadOnlyList<GuestData> candidates;
     private int selected;
+    private int hovered = -1; // 마우스가 올라간 카드. 없으면 -1
 
     private void Awake()
     {
@@ -61,6 +63,24 @@ public class BackstageView : MonoBehaviour
         confirmButton.onClick.AddListener(Confirm);
         backstage.Opened += Show;
         backstage.Closed += Hide;
+    }
+
+    private void Update()
+    {
+        if (!panel.activeSelf) return;
+        int index = FindHovered();
+        if (index == hovered) return;
+        hovered = index;
+        Refresh();
+    }
+
+    private int FindHovered()
+    {
+        Newspaper newspaper = backstage.GetComponent<Newspaper>();
+        if (GameManager.IsTransitioning || (newspaper != null && newspaper.IsOpen)) return -1;
+        for (int i = 0; i < cards.Count && i < candidates.Count; i++)
+            if (RectTransformUtility.RectangleContainsScreenPoint(cards[i].frame.rectTransform, Input.mousePosition, null)) return i;
+        return -1;
     }
 
     private void OnDestroy()
@@ -88,6 +108,7 @@ public class BackstageView : MonoBehaviour
         }
 
         selected = -1;
+        hovered = -1;
         messageText.text = count == 1 ? onlyOneMessage : chooseMessage;
         Refresh();
         panel.SetActive(true);
@@ -126,19 +147,20 @@ public class BackstageView : MonoBehaviour
         Refresh();
     }
 
-    // 고른 카드만 빛나고 살짝 커짐. 나머지는 어둡게
+    // 고른 카드와 마우스를 올린 카드는 빛나고 살짝 커짐. 하나를 고르면 나머지는 어둡게
     private void Refresh()
     {
         for (int i = 0; i < cards.Count && i < candidates.Count; i++)
         {
             bool isPicked = i == selected;
-            Color color = selected < 0 || isPicked ? Color.white : Dimmed;
+            bool isHovered = i == hovered;
+            Color color = selected < 0 || isPicked || isHovered ? Color.white : Dimmed;
             BackstageLine line = FindLine(candidates[i]);
 
-            cards[i].glow.enabled = isPicked;
+            cards[i].glow.enabled = isPicked || isHovered;
             cards[i].frame.color = color;
             cards[i].portrait.color = color;
-            cards[i].root.localScale = Vector3.one * (isPicked ? PickedScale : 1f);
+            cards[i].root.localScale = Vector3.one * (isPicked ? PickedScale : isHovered ? HoverScale : 1f);
             cards[i].lineText.text = isPicked ? line.pickedLine : line.line;
         }
         confirmButton.gameObject.SetActive(selected >= 0);
@@ -158,5 +180,18 @@ public class BackstageView : MonoBehaviour
     private void Hide()
     {
         panel.SetActive(false);
+    }
+
+    // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 공연 올리기를 누르면 그 괴물의 공연까지 보임
+    [ContextMenu("테스트: 새 괴물 3명 보기")]
+    private void TestNewMonsters()
+    {
+        if (backstage != null) backstage.Preview("M_MARGO", "M_JACK", "M_ROSALIN");
+    }
+
+    [ContextMenu("테스트: 괴물 1명만 보기")]
+    private void TestOneMonster()
+    {
+        if (backstage != null) backstage.Preview("M_MARGO");
     }
 }

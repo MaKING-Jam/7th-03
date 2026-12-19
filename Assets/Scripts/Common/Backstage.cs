@@ -51,8 +51,15 @@ public class Backstage : MonoBehaviour
 
         IsOpen = false;
         Closed?.Invoke();
-        if (isPreview) Debug.Log($"미리보기: {performer.guestName} 선택");
-        else settlement.SetPerformer(performer);
+        if (isPreview)
+        {
+            PerformanceView performance = FindObjectOfType<PerformanceView>();
+            if (performance != null) performance.PreviewMonster(performer.monsterId);
+        }
+        else
+        {
+            settlement.SetPerformer(performer);
+        }
         isPreview = false;
     }
 
@@ -73,6 +80,13 @@ public class Backstage : MonoBehaviour
     private void TestThree()
     {
         Preview(3);
+    }
+
+    public void Preview(params string[] monsterIds)
+    {
+        if (IsOpen && !isPreview) return;
+        isPreview = true;
+        Open(GameDataLoader.Load().guests.FindAll(g => Array.IndexOf(monsterIds, g.monsterId) >= 0));
     }
 
     private void Preview(int count)

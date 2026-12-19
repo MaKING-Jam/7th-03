@@ -140,12 +140,20 @@ public class PerformanceView : MonoBehaviour
     [ContextMenu("테스트: 첫 번째 공연 미리보기")]
     private void TestPlay()
     {
-        if (Application.isPlaying && !isPlaying && acts.Count > 0) StartCoroutine(Preview());
+        if (Application.isPlaying && acts.Count > 0) PreviewMonster(acts[0].monsterId);
     }
 
-    private IEnumerator Preview()
+    // 확인용: 백스테이지 미리보기에서 고른 괴물의 공연을 이어서 보여 줌
+    public void PreviewMonster(string monsterId)
     {
-        yield return Play(acts[0]);
+        Act act = acts.Find(a => a.monsterId == monsterId);
+        if (isPlaying || act == null) return;
+        StartCoroutine(Preview(act));
+    }
+
+    private IEnumerator Preview(Act act)
+    {
+        yield return Play(act);
         Close();
     }
 }
