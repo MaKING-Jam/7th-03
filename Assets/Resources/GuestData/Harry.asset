@@ -25,3 +25,9 @@ MonoBehaviour:
   - questionId: Q001
     answer: "\uAC78\uC5B4\uC11C \uC654\uC5B4\uC694."
     clueType: None
+  - questionId: Q002
+    answer: "\uD559\uAD50 \uB2E4\uB140\uC694. \uC219\uC81C\uAC00 \uB9CE\uC544\uC694."
+    clueType: None
+  - questionId: Q003
+    answer: "\uAC00\uB9CC\uD788 \uC549\uC544\uC11C \uAE30\uB2E4\uB824\uC694."
+    clueType: None

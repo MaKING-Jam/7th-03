@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - id: CIT_01
-    sprite: {fileID: 21300000, guid: 6afe2d7174e46e047a23fe5085c7c891, type: 3}
+    sprite: {fileID: 21300000, guid: de9d695839b29604a87f9415306aee5f, type: 3}
   - id: CIT_02
-    sprite: {fileID: 21300000, guid: 8a1fd531ff6899c4ea2e0c64c13f3ad1, type: 3}
+    sprite: {fileID: 21300000, guid: 03b59441b114c35468b61f8cfa2af246, type: 3}

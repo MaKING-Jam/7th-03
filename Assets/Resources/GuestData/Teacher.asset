@@ -21,4 +21,7 @@ MonoBehaviour:
   warningLine: "\uC9C8\uBB38\uC774 \uB108\uBB34 \uB9CE\uB124\uC694."
   exitLine: "\uB2E4\uC74C\uC5D0 \uB2E4\uC2DC \uC62C\uAC8C\uC694."
   revealType: 0
-  dialogues: []
+  dialogues:
+  - questionId: Q001
+    answer: "\uD559\uAD50 \uB05D\uB098\uACE0 \uBC14\uB85C \uAC78\uC5B4\uC654\uC5B4\uC694. "
+    clueType: None
