@@ -16,6 +16,8 @@ public class Newspaper : MonoBehaviour
     // 하루 시작 전 첫 신문이면 true, 영업 중 다시 본 거면 false
     public bool IsMorning => isWaitingFirstRead;
 
+    public bool IsTutorial => isTutorial;
+
     // 신문을 닫은 뒤 다시 보기 버튼을 남겨 둘지. 백스테이지에서는 그 화면의 버튼을 씀
     public bool ShowsReopenButton
     {

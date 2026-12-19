@@ -124,7 +124,7 @@ public class NewspaperView : MonoBehaviour
 
         panel.SetActive(true);
         reopenButton.gameObject.SetActive(false);
-        if (isMorning) StartCoroutine(PlayRustle());
+        if (isMorning || newspaper.IsTutorial) StartCoroutine(PlayRustle());
     }
 
     // DAY 1이 보이는 동안은 조용하다가, 화면이 밝아지며 신문이 보일 때 소리가 남

@@ -244,6 +244,7 @@ public class TutorialView : MonoBehaviour
 
     private IEnumerator PlayCapture()
     {
+        GameSfx.PlayHandcuffs();
         newspaper.HideReopenButton(); // 신문이 번쩍이는 화면보다 앞에 있어서 잠깐 숨김
         flash.gameObject.SetActive(true);
         for (float t = 0f; t < 1f; t += Time.deltaTime * 1.5f)
@@ -270,6 +271,7 @@ public class TutorialView : MonoBehaviour
             yield return null;
             shown += charactersPerSecond * Time.deltaTime;
             lineText.maxVisibleCharacters = Mathf.FloorToInt(shown);
+            if (!newspaper.IsOpen) GameSfx.KeepTyping(); // 신문을 읽는 동안은 대사창이 가려짐
         }
         FinishTyping();
     }
