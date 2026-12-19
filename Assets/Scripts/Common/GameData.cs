@@ -54,14 +54,14 @@ public class BalanceData
     public int monsterRejectScore = 0;    // 감점 여부 미정
     public int leftScore = -5;
 
-    // 등급 기준도 임시값. 1일차를 모두 맞히면 55점
+    // 3일 동안 모은 총 박수로 정하는 최종 등급. 기준은 임시값이고, 하나도 안 틀리면 240~255점
     public List<GradeData> grades = new List<GradeData>
     {
-        new GradeData { grade = "S", minScore = 55 },
-        new GradeData { grade = "A", minScore = 45 },
-        new GradeData { grade = "B", minScore = 35 },
-        new GradeData { grade = "C", minScore = 25 },
-        new GradeData { grade = "D", minScore = 15 },
+        new GradeData { grade = "S", minScore = 230 },
+        new GradeData { grade = "A", minScore = 200 },
+        new GradeData { grade = "B", minScore = 160 },
+        new GradeData { grade = "C", minScore = 120 },
+        new GradeData { grade = "D", minScore = 80 },
         new GradeData { grade = "F", minScore = 0 }
     };
 }
