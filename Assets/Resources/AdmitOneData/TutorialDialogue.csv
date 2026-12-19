@@ -1,0 +1,37 @@
+﻿ID,Dialogue,Expression,Action,Target,Event
+1,"반갑습니다, 신입 티켓테이커님.",Normal,Next,None,None
+2,"저는 이 서커스의 단장, 마스터라고 합니다.",Normal,Next,None,None
+3,저희 서커스의 일원이 되신 것을 진심으로 환영합니다.,Smile,Next,None,None
+4,개장에 앞서 간단한 업무 교육을 진행하고자 합니다.,Normal,Next,None,None
+5,당신의 업무는 손님들을 맞이하고 각자에게 적절한 자리를 안내해 드리는 것입니다.,Normal,Next,None,None
+6,"그럼, 제가 손님의 역할을 맡아보겠습니다.",Normal,Next,None,None
+7,"자, 여기 제 티켓입니다. 받아주시겠습니까?",Normal,WaitClick,Ticket,ShowTicket
+8,좋습니다. 이제 심사를 진행하실 수 있습니다.,Smile,Next,None,None
+9,"다만, 티켓을 소지하고 있다고 해서 반드시 들여보내야 하는 것은 아니랍니다.",Normal,Next,None,None
+10,책상 위의 신문을 확인해 주시지요.,Normal,WaitClick,Newspaper,None
+11,괴물들의 특징과 습성을 확인하신 뒤 신문을 덮어주십시오.,Normal,WaitClose,Newspaper,None
+12,외형만으로 판단하기 어려울 때에는 적절한 질문을 건네보십시오.,Normal,Next,None,None
+13,"자, 제게 질문을 해보시지요.",Normal,WaitClick,Question,ShowQuestion
+14,글쎄요. 인간의 식습관에 대해서는 그다지 잘 알지 못합니다.,Normal,Next,None,None
+15,이런 식으로 답변을 듣고 신문의 정보를 비교해 보시면 되겠습니다.,Smile,Next,None,None
+16,이미 건네신 질문은 다시 하실 수 없으니 신중히 선택해 보십시오.,Normal,Next,None,None
+17,"아, 한 가지 더 유의하실 사항이 있습니다.",Normal,Next,None,None
+18,이곳에서 손님의 인내심을 확인하실 수 있습니다.,Normal,Next,None,HighlightPatience
+19,시간이 흐르거나 질문을 건네실 때마다 손님의 인내심은 감소합니다.,Normal,Next,None,DecreasePatience
+20,인내심이 모두 소진되면 손님께서는 더 기다리시지 않고 떠나실 겁니다.,Normal,Next,None,None
+21,충분한 정보를 얻으셨다면 최종 결정을 내려주시면 됩니다.,Normal,Next,None,ShowDecision
+22,평범한 시민이라면 티켓을 돌려주시며 입장을 허락해 주십시오.,Normal,Next,None,None
+23,입장이 적절하지 않다고 판단되신다면 돌려보내셔도 좋습니다.,Normal,Next,None,None
+24,그리고 괴물임을 확인하셨다면 포획해 주시지요.,Normal,Next,None,None
+25,그분들께서는 저희 공연에 귀중한 자원이 되어주실 테니까요.,Smile,Next,None,None
+26,"그럼 마지막으로, 저를 괴물이라고 가정해 보시겠습니까?",Normal,Next,None,None
+27,심사원님께서는 어떤 결정을 내리셔야 할까요?,Normal,WaitClick,Capture,None
+28,훌륭합니다. 정확한 판단이군요.,Monster,Next,None,CaptureEffect
+29,물론 저를 포획하시는 것은 이번 한 번으로 충분하겠지요.,Smile,Next,None,None
+30,이것으로 준비된 업무 교육은 모두 마쳤습니다.,Normal,Next,None,None
+31,"다만, 한 가지는 기억해 주시길 바랍니다.",Normal,Next,None,None
+32,"관객은 객석으로, 단원은 무대로.",Normal,Next,None,None
+33,저희는 그저 모든 손님께 가장 어울리는 자리를 마련해 드리는 것뿐입니다.,Smile,Next,None,None
+34,"그럼, 슬슬 개장 시간이군요.",Normal,Next,None,None
+35,당신의 활약을 기대하고 있겠습니다.,Smile,Next,None,None
+36,부디 훌륭한 공연이 될 수 있기를.,Smile,End,None,None

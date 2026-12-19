@@ -13,6 +13,7 @@ public static class NewspaperUIBuilder
 {
     private const string PrefabPath = "Assets/Prefabs/NewspaperUI.prefab";
     private const string PaperPath = "Assets/Sprites/newspaper.png";
+    private const string FoldedPath = "Assets/Sprites/newspaper_folded.png";
     private const string BodyFontPath = "Assets/Fonts/GowunBatang-Regular"; // 본문: 고운바탕
     private const string TitleFontPath = "Assets/Fonts/SongMyung-Regular";  // 제목: 송명
 
@@ -22,16 +23,16 @@ public static class NewspaperUIBuilder
     private const float PaperScale = 0.852f;
 
     private static readonly Color Wine = new Color32(60, 9, 10, 255);
-    private static readonly Color Cream = new Color32(248, 209, 165, 255);
-    private static readonly Color Gold = new Color32(217, 164, 65, 255);
+    internal static readonly Color Cream = new Color32(248, 209, 165, 255);
+    internal static readonly Color Gold = new Color32(217, 164, 65, 255);
     private static readonly Color Muted = new Color32(176, 148, 124, 255);
-    private static readonly Color Back = new Color32(29, 17, 21, 255);
+    internal static readonly Color Back = new Color32(29, 17, 21, 255);
     private static readonly Color Bar = new Color32(18, 9, 11, 255);
     private static readonly Color Box = new Color32(46, 28, 26, 255);
     private static readonly Color BoxLine = new Color32(96, 62, 50, 255);
 
-    private static TMP_FontAsset body;
-    private static TMP_FontAsset title;
+    internal static TMP_FontAsset body;
+    internal static TMP_FontAsset title;
 
     [MenuItem("ADMIT ONE/신문 화면 만들기")]
     private static void Build()
@@ -43,10 +44,8 @@ public static class NewspaperUIBuilder
             return;
         }
 
-        body = LoadFont(BodyFontPath);
-        title = LoadFont(TitleFontPath);
         Sprite paperSprite = LoadSprite(PaperPath);
-        if (body == null || title == null || paperSprite == null)
+        if (!LoadFonts() || paperSprite == null)
         {
             EditorUtility.DisplayDialog("신문 화면", "Fonts의 송명, 고운바탕 또는 Sprites/newspaper.png를 찾을 수 없어요.", "확인");
             return;
@@ -61,9 +60,7 @@ public static class NewspaperUIBuilder
             if (hasOldPrefab) AssetDatabase.DeleteAsset(PrefabPath);
         }
 
-        AddFallback(title, body);
-        KeepKoreanWords();
-        GameObject root = CreateCanvas();
+        GameObject root = CreateCanvas("NewspaperUI", 10); // 심사 화면보다 위
         var view = new SerializedObject(root.AddComponent<NewspaperView>());
 
         // 뒤 배경. 클릭이 뒤로 넘어가지 않게 막음
@@ -79,7 +76,7 @@ public static class NewspaperUIBuilder
         GameObject morningGroup = BuildJournal(panel, view);
 
         Button closeButton = CreateButton("CloseButton", panel, "매표소 열기", 1290f, 905f, 570f, 105f, 40f);
-        Button reopenButton = CreateButton("ReopenButton", root.transform, "신문 보기", 1480f, 7f, 180f, 48f, 26f);
+        Button reopenButton = CreateButton("ReopenButton", root.transform, "신문 보기", 0f, 0f, 180f, 48f, 26f);
 
         Set(view, "panel", panel.gameObject);
         Set(view, "background", background);
@@ -87,6 +84,7 @@ public static class NewspaperUIBuilder
         Set(view, "closeButton", closeButton);
         Set(view, "closeLabel", closeButton.GetComponentInChildren<TMP_Text>());
         Set(view, "reopenButton", reopenButton);
+        PutArt(root, view);
         view.ApplyModifiedPropertiesWithoutUndo();
         panel.gameObject.SetActive(false);
 
@@ -100,6 +98,87 @@ public static class NewspaperUIBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = root;
         Debug.Log("신문 화면을 만들었어요. Command + S로 씬을 저장해 주세요.");
+    }
+
+    internal static bool LoadFonts()
+    {
+        body = LoadFont(BodyFontPath);
+        title = LoadFont(TitleFontPath);
+        if (body == null || title == null) return false;
+        AddFallback(title, body);
+        KeepKoreanWords();
+        return true;
+    }
+
+    // 신문 보기 버튼을 창구 위에 접혀 있는 신문으로 바꿈
+    private static void PutFoldedNewspaper(GameObject button)
+    {
+        Sprite folded = LoadSprite(FoldedPath);
+        if (folded == null) return;
+        Place((RectTransform)button.transform, 960f, 757f, 255f, 120f);
+        var image = button.GetComponent<Image>();
+        image.sprite = folded;
+        image.color = Color.white;
+        image.preserveAspect = true;
+        Transform label = button.transform.Find("Label");
+        if (label != null) Object.DestroyImmediate(label.gameObject);
+    }
+
+    // 버튼 그림을 넣고, 영업 중에 쓰는 X 버튼을 추가
+    private static void PutArt(GameObject root, SerializedObject view)
+    {
+        Transform reopen = root.transform.Find("ReopenButton");
+        if (reopen != null) PutFoldedNewspaper(reopen.gameObject);
+
+        Transform close = root.transform.Find("Panel/CloseButton");
+        if (close != null) SetArt(close.GetComponent<Image>(), LoadUI("button_cream", 75f));
+
+        Transform panel = root.transform.Find("Panel");
+        Sprite x = LoadUI("button_close");
+        if (panel == null || x == null || panel.Find("XButton") != null) return;
+        Image image = CreateImage("XButton", panel, Color.white, 1216f, 104f, 120f, 81f);
+        SetArt(image, x);
+        Set(view, "xButton", image.gameObject.AddComponent<Button>());
+    }
+
+    // Assets/Sprites/UI의 그림. side는 늘어나지 않는 양쪽 끝의 너비
+    internal static Sprite LoadUI(string name, float side = 0f)
+    {
+        Sprite sprite = LoadSprite($"Assets/Sprites/UI/{name}.png", new Vector4(side, 0f, side, 0f));
+        if (sprite == null) Debug.LogError($"그림을 찾을 수 없음: Assets/Sprites/UI/{name}.png");
+        return sprite;
+    }
+
+    // 칸 높이에 맞춰 양쪽 끝 모양은 유지하고 가운데만 늘어남
+    internal static void SetArt(Image image, Sprite sprite)
+    {
+        if (sprite == null) return;
+        image.sprite = sprite;
+        image.color = Color.white;
+        if (sprite.border == Vector4.zero) return;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = sprite.rect.height / image.rectTransform.sizeDelta.y;
+    }
+
+    // 이미 만든 신문 화면 프리팹의 버튼만 바꿈. 나머지는 그대로 둠
+    internal static void UpdatePrefab()
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) return;
+        GameObject contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+        var view = new SerializedObject(contents.GetComponent<NewspaperView>());
+        PutArt(contents, view);
+        view.ApplyModifiedPropertiesWithoutUndo();
+        PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
+        PrefabUtility.UnloadPrefabContents(contents);
+    }
+
+    // 부모를 꽉 채움
+    internal static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
     }
 
     // 왼쪽 신문. 글자 위치는 신문 그림의 픽셀 위치로 적음
@@ -214,25 +293,28 @@ public static class NewspaperUIBuilder
     }
 
     // 그림을 UI에 쓸 수 있는 Sprite로 설정하고 불러옴
-    private static Sprite LoadSprite(string path)
+    // border가 있으면 모서리는 그대로 두고 가운데만 늘어나게 함
+    internal static Sprite LoadSprite(string path, Vector4 border = default)
     {
         var importer = AssetImporter.GetAtPath(path) as TextureImporter;
         if (importer == null) return null;
-        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
+        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single
+            || (border != Vector4.zero && importer.spriteBorder != border))
         {
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
+            if (border != Vector4.zero) importer.spriteBorder = border;
             importer.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    private static GameObject CreateCanvas()
+    internal static GameObject CreateCanvas(string name, int sortingOrder)
     {
-        var root = new GameObject("NewspaperUI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var root = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         var canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10; // 심사 화면보다 위
+        canvas.sortingOrder = sortingOrder;
 
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -251,7 +333,7 @@ public static class NewspaperUIBuilder
         rect.sizeDelta = new Vector2(width, height);
     }
 
-    private static Image CreateImage(string name, Transform parent, Color color, float x, float y, float width, float height)
+    internal static Image CreateImage(string name, Transform parent, Color color, float x, float y, float width, float height)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
@@ -273,7 +355,7 @@ public static class NewspaperUIBuilder
     }
 
     // 글이 칸보다 길면 원래 크기의 60%까지 자동으로 작아짐
-    private static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, string text, float size, Color color, float x, float y, float width, float height, TextAlignmentOptions alignment)
+    internal static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, string text, float size, Color color, float x, float y, float width, float height, TextAlignmentOptions alignment)
     {
         var go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
@@ -292,7 +374,7 @@ public static class NewspaperUIBuilder
         return label;
     }
 
-    private static Button CreateButton(string name, Transform parent, string text, float x, float y, float width, float height, float fontSize)
+    internal static Button CreateButton(string name, Transform parent, string text, float x, float y, float width, float height, float fontSize)
     {
         Image image = CreateImage(name, parent, Cream, x, y, width, height);
         var button = image.gameObject.AddComponent<Button>();

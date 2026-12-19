@@ -26,6 +26,7 @@ public class NewspaperView : MonoBehaviour
     [Header("버튼")]
     [SerializeField] private Button closeButton;
     [SerializeField] private TMP_Text closeLabel;
+    [SerializeField] private Button xButton;      // 영업 중 신문 닫기
     [SerializeField] private Button reopenButton; // 영업 중 오늘 신문 다시 보기
 
     private Newspaper newspaper;
@@ -45,10 +46,17 @@ public class NewspaperView : MonoBehaviour
         gameFlow = newspaper.GetComponent<GameFlow>();
 
         closeButton.onClick.AddListener(newspaper.Close);
+        if (xButton != null) xButton.onClick.AddListener(newspaper.Close);
         reopenButton.onClick.AddListener(newspaper.Open);
         newspaper.Opened += Show;
         newspaper.Closed += Hide;
+        newspaper.AvailableChanged += ShowReopenButton;
         gameFlow.DayEnded += HideAll;
+    }
+
+    private void ShowReopenButton(bool available)
+    {
+        reopenButton.gameObject.SetActive(available);
     }
 
     private void OnDestroy()
@@ -57,6 +65,7 @@ public class NewspaperView : MonoBehaviour
         {
             newspaper.Opened -= Show;
             newspaper.Closed -= Hide;
+            newspaper.AvailableChanged -= ShowReopenButton;
         }
         if (gameFlow != null) gameFlow.DayEnded -= HideAll;
     }
@@ -69,6 +78,11 @@ public class NewspaperView : MonoBehaviour
         if (isMorning) ShowJournal(articles);
         morningGroup.SetActive(isMorning);
         closeLabel.text = isMorning ? "매표소 열기" : "닫기";
+        if (xButton != null)
+        {
+            closeButton.gameObject.SetActive(isMorning);
+            xButton.gameObject.SetActive(!isMorning);
+        }
 
         // 아침에는 뒤를 완전히 가리고, 영업 중에는 심사 화면이 비치게 함
         Color color = background.color;

@@ -38,6 +38,27 @@ public static class GameDataLoader
         return data;
     }
 
+    // 튜토리얼 대사. Action은 Next, WaitClick, WaitClose, End
+    public static List<TutorialLine> LoadTutorial()
+    {
+        var lines = new List<TutorialLine>();
+        foreach (Row row in Read("TutorialDialogue"))
+        {
+            string actionName = row.Get("Action");
+            if (!Enum.TryParse(actionName, out TutorialAction action)) Debug.LogError($"TutorialDialogue: 모르는 Action: {actionName}");
+            lines.Add(new TutorialLine
+            {
+                id = row.Get("ID"),
+                text = row.Get("Dialogue"),
+                expression = row.Get("Expression"),
+                action = action,
+                target = row.Get("Target"),
+                eventName = row.Get("Event")
+            });
+        }
+        return lines;
+    }
+
     private static GuestData CreateGuest(Row row)
     {
         GuestData guest = ScriptableObject.CreateInstance<GuestData>();

@@ -9,7 +9,7 @@ public enum EndingType { Normal, Bad }
 [RequireComponent(typeof(GameFlow), typeof(Newspaper), typeof(Settlement))]
 public class GameSession : MonoBehaviour
 {
-    // 타이틀이 다른 씬에 있으면 켬. 이 씬이 열리자마자 1일차 시작
+    // 타이틀이 다른 씬에 있으면 켬. 이 씬이 열리자마자 튜토리얼 시작 (Tutorial이 없거나 꺼져 있으면 1일차)
     [SerializeField] private bool startOnPlay = false;
 
     public bool HasEnded { get; private set; }
@@ -29,13 +29,16 @@ public class GameSession : MonoBehaviour
 
     private void Start()
     {
-        if (startOnPlay) StartNewGame();
+        if (!startOnPlay) return;
+        Tutorial tutorial = GetComponent<Tutorial>();
+        if (tutorial != null && tutorial.enabled) tutorial.StartTutorial();
+        else StartNewGame();
     }
 
-    // 타이틀의 게임 시작 버튼에 연결. CSV를 읽고 1일차부터 시작
+    // CSV를 읽고 1일차부터 시작. 튜토리얼부터 하려면 Tutorial의 StartTutorial을 부름
     public void StartNewGame()
     {
-        if (IsBusy())
+        if (IsBusy)
         {
             Debug.LogError("하루가 진행 중이라 새 게임을 시작할 수 없음. 중간에 다시 시작하려면 씬을 다시 불러와야 함");
             return;
@@ -50,7 +53,7 @@ public class GameSession : MonoBehaviour
     // 결과 화면의 다음 버튼에 연결. 다음 날로 가거나 엔딩을 알림
     public void GoNext()
     {
-        if (HasEnded || settlement.Last == null || IsBusy()) return; // 중복 클릭 무시
+        if (HasEnded || settlement.Last == null || IsBusy) return; // 중복 클릭 무시
 
         if (settlement.Last.IsFailed) End(EndingType.Bad);
         else if (settlement.Last.day >= GameFlow.LastDay) End(EndingType.Normal);
@@ -64,10 +67,7 @@ public class GameSession : MonoBehaviour
         GameEnded?.Invoke(ending);
     }
 
-    private bool IsBusy()
-    {
-        return gameFlow.IsDayRunning || newspaper.IsMorning;
-    }
+    public bool IsBusy => gameFlow.IsDayRunning || newspaper.IsMorning;
 
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 1, 2, 3 순서로 반복
     [ContextMenu("테스트 1: 새 게임 시작")]
