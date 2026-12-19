@@ -2239,7 +2239,6 @@ GameObject:
   - component: {fileID: 2501561580736701562}
   - component: {fileID: 7342582938253298872}
   - component: {fileID: 29790034374279459}
-  - component: {fileID: 3875586431354112030}
   - component: {fileID: 1668460579883969296}
   m_Layer: 0
   m_Name: GameManager
@@ -2338,22 +2337,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f384be4d976f1493da7d8e853cfa978f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &3875586431354112030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1631585960771929376}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94fd4d5721a1cd34096c5fe03a728120, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameFlow: {fileID: 5103541237275642888}
-  guestView: {fileID: 3705738730129981528}
-  interviewController: {fileID: 3033193102056134501}
-  startKey: 289
 --- !u!114 &1668460579883969296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10340,7 +10323,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6500926453765527987}
   - component: {fileID: 3033193102056134501}
-  - component: {fileID: 2457671368598474023}
   - component: {fileID: 5300499502230085085}
   - component: {fileID: 3699126883510951925}
   - component: {fileID: 1025358930385656684}
@@ -10409,22 +10391,6 @@ MonoBehaviour:
   answerText: {fileID: 2530977793628780958}
   typewriterSecondsPerCharacter: 0.03
   gameflow: {fileID: 5103541237275642888}
---- !u!114 &2457671368598474023
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5174593712503324390}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94fd4d5721a1cd34096c5fe03a728120, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameFlow: {fileID: 5103541237275642888}
-  guestView: {fileID: 3705738730129981528}
-  interviewController: {fileID: 3033193102056134501}
-  startKey: 289
 --- !u!223 &5300499502230085085
 Canvas:
   m_ObjectHideFlags: 0

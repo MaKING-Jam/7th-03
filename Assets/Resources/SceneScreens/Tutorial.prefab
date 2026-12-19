@@ -1230,7 +1230,6 @@ GameObject:
   - component: {fileID: 7806103183423563231}
   - component: {fileID: 2783592628081779915}
   - component: {fileID: 1035909313083762950}
-  - component: {fileID: 979549632388444663}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1328,22 +1327,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f384be4d976f1493da7d8e853cfa978f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &979549632388444663
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 634861053193184486}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94fd4d5721a1cd34096c5fe03a728120, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameFlow: {fileID: 1466964321931991678}
-  guestView: {fileID: 0}
-  interviewController: {fileID: 0}
-  startKey: 289
 --- !u!1 &765695667395828649
 GameObject:
   m_ObjectHideFlags: 0

@@ -67,8 +67,7 @@ public class PerformanceView : MonoBehaviour
     {
         if (result.IsFailed || session.SkipsPerformance) return; // GameSession이 바로 넘김
         StopAllCoroutines(); // 미리보기 중이었으면 멈춤
-        panel.SetActive(false);
-        isPlaying = false;
+        Close();
         StartCoroutine(PlayThenGoNext(result.performer));
     }
 
@@ -85,6 +84,11 @@ public class PerformanceView : MonoBehaviour
             yield return Play(act);
         }
         session.GoNext();
+
+        // 전환용 검은 화면이 다 덮이기 전에 창구가 비치지 않게, 다음 신문이나 엔딩이 준비될 때까지 검은 채로 둠
+        Newspaper newspaper = session.GetComponent<Newspaper>();
+        while (GameManager.IsTransitioning && !newspaper.IsMorning && !session.HasEnded) yield return null;
+        Close();
     }
 
     private IEnumerator Play(Act act)
@@ -103,6 +107,11 @@ public class PerformanceView : MonoBehaviour
             SetBlackout(Mathf.Max(1f - time / fadeSeconds, 1f - (totalSeconds - time) / fadeSeconds));
             yield return null;
         }
+        SetBlackout(1f);
+    }
+
+    private void Close()
+    {
         panel.SetActive(false);
         isPlaying = false;
     }
@@ -131,6 +140,12 @@ public class PerformanceView : MonoBehaviour
     [ContextMenu("테스트: 첫 번째 공연 미리보기")]
     private void TestPlay()
     {
-        if (Application.isPlaying && !isPlaying && acts.Count > 0) StartCoroutine(Play(acts[0]));
+        if (Application.isPlaying && !isPlaying && acts.Count > 0) StartCoroutine(Preview());
+    }
+
+    private IEnumerator Preview()
+    {
+        yield return Play(acts[0]);
+        Close();
     }
 }
