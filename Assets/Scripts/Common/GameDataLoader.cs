@@ -69,7 +69,8 @@ public static class GameDataLoader
                 monsterId = row.Get("MonsterID"),
                 line = row.Get("Line"),
                 pickedLine = row.Get("PickedLine"),
-                height = row.GetInt("Height", 960)
+                height = row.GetInt("Height", 470),
+                moveDown = row.GetInt("MoveDown", 0)
             });
         return lines;
     }

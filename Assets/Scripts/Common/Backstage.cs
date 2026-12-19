@@ -9,7 +9,8 @@ public class BackstageLine
     public string monsterId;
     public string line;       // 카드에 보이는 말
     public string pickedLine; // 골랐을 때 카드에 보이는 말
-    public int height;        // 카드 안 그림의 높이. 크게 하면 얼굴이 더 크게 보임
+    public int height;        // 카드 안 그림의 높이. 창 높이는 504이고 그림은 창 바닥에 붙음
+    public int moveDown;      // 그림을 아래로 내리는 정도. 크게 키울 때 머리가 올라가지 않게 씀
 }
 
 // 하루 심사가 끝나면 포획한 괴물 중 한 명을 골라 무대에 올림. GameFlow와 같은 오브젝트에 붙임
