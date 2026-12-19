@@ -304,7 +304,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (questionButtons.Count != 4 || questionButtons[2]?.button == null || questionButtons[3]?.button == null) return;
         Button previous = questionButtons[2].button;
         Button last = questionButtons[3].button;
-        var clone = Instantiate(last, last.transform.parent, false);
+        var clone = Instantiate(last.gameObject, last.transform.parent, false).GetComponent<Button>();
         clone.name = "QuestionNewspaper";
         var rect = clone.transform as RectTransform;
         var lastRect = last.transform as RectTransform;
@@ -312,6 +312,7 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (rect != null && lastRect != null && previousRect != null
             && last.transform.parent.GetComponent<UnityEngine.UI.LayoutGroup>() == null)
             rect.anchoredPosition = lastRect.anchoredPosition + (lastRect.anchoredPosition - previousRect.anchoredPosition);
+        clone.transform.SetSiblingIndex(last.transform.GetSiblingIndex() + 1);
         questionButtons.Add(new QuestionButtonBinding { button = clone, label = clone.GetComponentInChildren<TMP_Text>(true) });
     }
 
@@ -327,6 +328,8 @@ public sealed class GuestInterviewController : MonoBehaviour
             if (!visible) { binding.questionId = string.Empty; continue; }
             QuestionData question = gameflow.ActiveQuestions[i];
             binding.questionId = question.id;
+            // 복제한 버튼은 반드시 자신의 자식 라벨을 사용한다.
+            binding.label = binding.button.GetComponentInChildren<TMP_Text>(true);
             if (binding.label != null)
             {
                 binding.label.text = question.text;

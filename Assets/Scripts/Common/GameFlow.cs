@@ -20,13 +20,27 @@ public class GameFlow : MonoBehaviour
 
     public void ConfigureQuestions(GameData data, string featuredNewsId)
     {
-        ActiveQuestions = data.questions.FindAll(q => q.isDefault
-            && (q.id == "Q001" || q.id == "Q002" || q.id == "Q003" || q.id == "Q004"));
-        ActiveQuestions.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+        ActiveQuestions = new List<QuestionData>();
+        string[] basicIds = { "Q001", "Q002", "Q003", "Q004" };
+        foreach (string id in basicIds)
+        {
+            QuestionData question = data.questions.Find(q => q.id == id);
+            if (question == null)
+            {
+                Debug.LogError("기본 질문을 찾을 수 없습니다: " + id);
+                return; // 신문 질문이 기본 질문 자리를 차지하지 않도록 한다.
+            }
+            ActiveQuestions.Add(question);
+        }
         NewsData article = data.news.Find(n => n.id == featuredNewsId);
-        if (article == null || string.IsNullOrEmpty(article.unlockQuestionId)) return;
-        QuestionData question = data.questions.Find(q => q.id == article.unlockQuestionId);
-        if (question != null) ActiveQuestions.Add(question);
+        if (article == null || string.IsNullOrEmpty(article.unlockQuestionId))
+        {
+            Debug.LogWarning("오늘의 기사 질문이 연결되지 않았습니다: " + featuredNewsId);
+            return;
+        }
+        QuestionData extra = data.questions.Find(q => q.id == article.unlockQuestionId);
+        if (extra != null && !ActiveQuestions.Exists(q => q.id == extra.id))
+            ActiveQuestions.Add(extra);
     }
 
     public bool IsDayRunning { get; private set; }
