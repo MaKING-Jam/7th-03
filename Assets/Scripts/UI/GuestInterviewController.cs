@@ -308,21 +308,24 @@ public sealed class GuestInterviewController : MonoBehaviour
 
     private void EnsureQuestionSlot()
     {
-        if (questionButtons.Count != 4 || questionButtons[2]?.button == null || questionButtons[3]?.button == null) return;
-        Button previous = questionButtons[2].button;
-        Button last = questionButtons[3].button;
-        var clone = Instantiate(last.gameObject, last.transform.parent, false).GetComponent<Button>();
-        clone.name = "QuestionNewspaper";
-        var rect = clone.transform as RectTransform;
-        var lastRect = last.transform as RectTransform;
-        var previousRect = previous.transform as RectTransform;
-        if (rect != null && lastRect != null && previousRect != null
-            && last.transform.parent.GetComponent<UnityEngine.UI.LayoutGroup>() == null)
-            rect.anchoredPosition = lastRect.anchoredPosition + (lastRect.anchoredPosition - previousRect.anchoredPosition);
-        clone.transform.SetSiblingIndex(last.transform.GetSiblingIndex() + 1);
-        questionButtons.Add(new QuestionButtonBinding { button = clone, label = clone.GetComponentInChildren<TMP_Text>(true) });
+        // 기본 4개와 날짜별 신문 질문 3개에 사용할 버튼을 준비한다.
+        while (questionButtons.Count >= 2 && questionButtons.Count < 7)
+        {
+            Button previous = questionButtons[questionButtons.Count - 2]?.button;
+            Button last = questionButtons[questionButtons.Count - 1]?.button;
+            if (previous == null || last == null || last.transform.parent == null) return;
+            var clone = Instantiate(last.gameObject, last.transform.parent, false).GetComponent<Button>();
+            clone.name = "QuestionNewspaper_" + (questionButtons.Count + 1);
+            var rect = clone.transform as RectTransform;
+            var lastRect = last.transform as RectTransform;
+            var previousRect = previous.transform as RectTransform;
+            if (rect != null && lastRect != null && previousRect != null
+                && last.transform.parent.GetComponent<UnityEngine.UI.LayoutGroup>() == null)
+                rect.anchoredPosition = lastRect.anchoredPosition + (lastRect.anchoredPosition - previousRect.anchoredPosition);
+            clone.transform.SetSiblingIndex(last.transform.GetSiblingIndex() + 1);
+            questionButtons.Add(new QuestionButtonBinding { button = clone, label = clone.GetComponentInChildren<TMP_Text>(true) });
+        }
     }
-
     private void ApplyQuestionSelection()
     {
         if (gameflow == null || gameflow.ActiveQuestions.Count == 0) return;

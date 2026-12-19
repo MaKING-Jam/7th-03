@@ -8,6 +8,7 @@ public class AudioManager : MonoBehaviour
     public static AudioManager Instance { get; private set; }
 
     private static MusicLibrary tracks;
+    public static AudioClip CircusMusic => tracks != null ? tracks.circusMusic : null;
     private AudioSource firstMusic;
     private AudioSource secondMusic;
     private AudioSource currentMusic;

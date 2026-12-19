@@ -57,7 +57,8 @@ public class Newspaper : MonoBehaviour
             return;
         }
 
-        GameDataLoader.PrepareDay(gameData, dayData, GetComponent<GameFlow>().CapturedMonsterIds);
+        GameDataLoader.PrepareDay(gameData, dayData, GetComponent<GameFlow>().CapturedMonsterIds,
+            GetComponent<GameFlow>().UnlockedQuestionIds);
         Data = gameData;
         Day = newDay;
         todayNews = PickNews(gameData, dayData, dayData.randomNewsCount);
@@ -117,15 +118,14 @@ public class Newspaper : MonoBehaviour
         GameFlow gameFlow = GetComponent<GameFlow>();
 
         DayData dayData = Data.days.Find(d => d.day == Day);
-        gameFlow.ConfigureQuestions(Data, dayData != null ? dayData.featuredNewsId : null);
         var newIds = new List<string>();
-        foreach (NewsData news in todayNews)
-        {
-            if (string.IsNullOrEmpty(news.unlockQuestionId)) continue;
-            if (gameFlow.UnlockedQuestionIds.Add(news.unlockQuestionId)) newIds.Add(news.unlockQuestionId);
-        }
-        if (newIds.Count > 0) QuestionsUnlocked?.Invoke(newIds);
+        NewsData featured = dayData == null ? null : todayNews.Find(n => n.id == dayData.featuredNewsId);
+        if (featured != null && !string.IsNullOrEmpty(featured.unlockQuestionId)
+            && gameFlow.UnlockedQuestionIds.Add(featured.unlockQuestionId))
+            newIds.Add(featured.unlockQuestionId);
 
+        gameFlow.ConfigureQuestions(Data);
+        if (newIds.Count > 0) QuestionsUnlocked?.Invoke(newIds);
         gameFlow.StartDay(Day, Data.GetGuests(Day));
     }
 
