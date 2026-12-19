@@ -17,12 +17,16 @@ public class GameFlow : MonoBehaviour
     public int CurrentDay { get; private set; }
     public bool IsDayRunning { get; private set; }
 
-    public event Action<int, List<GuestData>> DayStarted;
-    public event Action<int, List<GuestResult>> DayEnded;
+    // 신문으로 열린 질문 id. 다음 날에도 유지됨
+    public HashSet<string> UnlockedQuestionIds { get; } = new HashSet<string>();
+
+    public event Action<int, List<GuestData>> DayStarted;   // 섞인 순서의 손님 목록 전달
+    public event Action<int, List<GuestResult>> DayEnded;   // 손님별 심사 결과 전달
 
     private readonly List<GuestResult> results = new List<GuestResult>();
     private int guestCount;
 
+    // 하루 시작. 손님 구성은 그대로 두고 순서만 섞음
     public void StartDay(int day, List<GuestData> guests)
     {
         if (IsDayRunning || guests == null || guests.Count == 0)
@@ -36,9 +40,24 @@ public class GameFlow : MonoBehaviour
         results.Clear();
         IsDayRunning = true;
 
-        DayStarted?.Invoke(day, new List<GuestData>(guests));
+        DayStarted?.Invoke(day, Shuffle(guests));
     }
 
+    // 원래 목록은 바꾸지 않고, 순서를 섞은 새 목록을 돌려줌
+    public static List<GuestData> Shuffle(List<GuestData> guests)
+    {
+        var order = new List<GuestData>(guests);
+        for (int i = order.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            GuestData temp = order[i];
+            order[i] = order[j];
+            order[j] = temp;
+        }
+        return order;
+    }
+
+    // 손님 한 명의 심사가 끝날 때마다 호출
     public void ReportResult(
         GuestData guest,
         GuestData.Decision decision)
@@ -78,9 +97,6 @@ public class GameFlow : MonoBehaviour
 
             case GuestData.GuestType.Monster:
                 return decision == GuestData.Decision.Capture;
-
-            case GuestData.GuestType.Danger:
-                return decision == GuestData.Decision.Reject;
 
             default:
                 return false;
@@ -126,5 +142,22 @@ public class GameFlow : MonoBehaviour
 
         Destroy(human);
         Destroy(monster);
+    }
+
+    [ContextMenu("테스트: 손님 순서 섞기")]
+    private void TestShuffle()
+    {
+        var guests = new List<GuestData>();
+        for (int i = 1; i <= 5; i++)
+        {
+            GuestData guest = ScriptableObject.CreateInstance<GuestData>();
+            guest.id = "손님" + i;
+            guests.Add(guest);
+        }
+
+        for (int i = 1; i <= 3; i++)
+            Debug.Log($"{i}번째: " + string.Join(", ", Shuffle(guests).ConvertAll(g => g.id)));
+
+        guests.ForEach(g => Destroy(g));
     }
 }

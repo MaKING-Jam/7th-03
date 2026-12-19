@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 // 테스트용 임시 데이터. 실제 시트가 들어오면 지움
 public static class SampleData
@@ -11,38 +12,36 @@ public static class SampleData
         data.questions.Add(new QuestionData { id = "Q003", text = "쉬는 날에는 주로 무엇을 하시나요?", isDefault = true });
         data.questions.Add(new QuestionData { id = "Q005", text = "최근에 몸이 아프거나 다친 적이 있으신가요?" });
 
-        data.guests.Add(new GuestData
+        GuestData human = ScriptableObject.CreateInstance<GuestData>();
+        human.id = "sample_human";
+        human.type = GuestData.GuestType.Human;
+        human.ticketName = "임시 손님";
+        human.firstLine = "안녕하세요. 공연 보러 왔어요.";
+        human.warningLine = "저기, 아직 멀었나요?";
+        human.exitLine = "됐어요. 그냥 갈게요.";
+        human.dialogues = new List<DialogueData>
         {
-            id = "sample_human",
-            type = GuestType.Human,
-            ticketName = "임시 손님",
-            firstLine = "안녕하세요. 공연 보러 왔어요.",
-            warningLine = "저기, 아직 멀었나요?",
-            exitLine = "됐어요. 그냥 갈게요.",
-            dialogues = new List<DialogueData>
-            {
-                new DialogueData { questionId = "Q001", answer = "마차를 타고 왔어요." },
-                new DialogueData { questionId = "Q003", answer = "강가에서 낚시를 해요." },
-                new DialogueData { questionId = "Q005", answer = "지난주에 감기를 앓았어요." }
-            }
-        });
+            new DialogueData { questionId = "Q001", answer = "마차를 타고 왔어요." },
+            new DialogueData { questionId = "Q003", answer = "강가에서 낚시를 해요." },
+            new DialogueData { questionId = "Q005", answer = "지난주에 감기를 앓았어요." }
+        };
+        data.guests.Add(human);
 
-        data.guests.Add(new GuestData
+        GuestData harry = ScriptableObject.CreateInstance<GuestData>();
+        harry.id = "sample_harry";
+        harry.type = GuestData.GuestType.Monster;
+        harry.monsterId = "harry";
+        harry.ticketName = "해리";
+        harry.firstLine = "아, 안녕하세요... 입장권 여기 있어요.";
+        harry.warningLine = "저, 이제 들어가도 될까요...?";
+        harry.exitLine = "죄송해요. 돌아갈게요.";
+        harry.dialogues = new List<DialogueData>
         {
-            id = "sample_harry",
-            type = GuestType.Monster,
-            monsterId = "harry",
-            ticketName = "해리",
-            firstLine = "아, 안녕하세요... 입장권 여기 있어요.",
-            warningLine = "저, 이제 들어가도 될까요...?",
-            exitLine = "죄송해요. 돌아갈게요.",
-            dialogues = new List<DialogueData>
-            {
-                new DialogueData { questionId = "Q001", answer = "걸어서 왔어요. 다리는 멀쩡해요." },
-                new DialogueData { questionId = "Q003", answer = "가만히 앉아서 기다려요." },
-                new DialogueData { questionId = "Q005", answer = "손가락이 빠졌는데 다시 끼웠어요." }
-            }
-        });
+            new DialogueData { questionId = "Q001", answer = "걸어서 왔어요. 다리는 멀쩡해요." },
+            new DialogueData { questionId = "Q003", answer = "가만히 앉아서 기다려요." },
+            new DialogueData { questionId = "Q005", answer = "손가락이 빠졌는데 다시 끼웠어요." }
+        };
+        data.guests.Add(harry);
 
         data.news.Add(new NewsData
         {

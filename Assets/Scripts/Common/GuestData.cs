@@ -2,26 +2,44 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// 손님 한 명. Project 창 우클릭 > Create > ADMIT ONE > Guest Data로 생성
 [CreateAssetMenu(menuName = "ADMIT ONE/Guest Data")]
 public class GuestData : ScriptableObject
 {
-    public enum GuestType { Human, Monster, Danger }
+    // 손님의 정체
+    public enum GuestType { Human, Monster }
+
+    // 심사 결과: 입장 허용, 포획, 입장 거부, 자발적 이탈
     public enum Decision { Admit, Capture, Reject, Left }
 
+    // 정체 공개 방식: 공연에서 공개, 포획 직후 특수 연출로 공개
+    public enum RevealType { Normal, Special }
+
     public string id;
-    public int day;
     public GuestType type;
-    public string spriteName;
+    public string monsterId;      // 괴물 종류. 인간이면 비움
+    public string spriteName;     // 시민 외형 (괴물은 위장 외형)
+    public string trueSpriteName; // 괴물 본모습. 인간이면 비움
     public string ticketName;
-    public string firstLine;
-    public List<QuestionData> questions = new List<QuestionData>();
+    public string firstLine;      // 첫인사
+    public string warningLine;    // 인내심 경고 대사
+    public string exitLine;       // 이탈 대사
+    public RevealType revealType;
+    public List<DialogueData> dialogues = new List<DialogueData>();
+
+    // 이 손님의 답변. 해당 질문에 답이 없으면 null
+    public string GetAnswer(string questionId)
+    {
+        DialogueData found = dialogues.Find(d => d.questionId == questionId);
+        return found != null ? found.answer : null;
+    }
 }
 
+// 손님 한 명이 질문 하나에 하는 답변. 질문 내용은 GameData.cs의 QuestionData에 있음
 [Serializable]
-public class QuestionData
+public class DialogueData
 {
-    public string id;
-    public string text;
+    public string questionId;
     public string answer;
-    public string requiredId;
+    public string clueType; // 기획 검수용. 게임에서는 쓰지 않음
 }
