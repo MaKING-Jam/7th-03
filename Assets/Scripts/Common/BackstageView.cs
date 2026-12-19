@@ -24,6 +24,7 @@ public class BackstageView : MonoBehaviour
     private static readonly Color Dimmed = new Color(0.45f, 0.45f, 0.45f);
     private const float CardGap = 560f;
     private const float PickedScale = 1.04f;
+    private const float WindowBottom = 196f; // 카드 아래에서 창 바닥까지의 거리
 
     [SerializeField] private GameObject panel;
     [SerializeField] private List<Card> cards = new List<Card>();
@@ -105,16 +106,18 @@ public class BackstageView : MonoBehaviour
         card.portrait.sprite = sprite;
         card.portrait.enabled = hasSprite;
 
-        // 높이는 CSV 값, 너비는 그림 비율대로
+        // 높이와 위아래 위치는 CSV 값, 너비는 그림 비율대로
         if (!hasSprite) return;
-        float height = FindLine(monster).height;
+        BackstageLine line = FindLine(monster);
+        float height = line.height;
+        card.portrait.rectTransform.anchoredPosition = new Vector2(0f, WindowBottom - line.moveDown);
         card.portrait.rectTransform.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
     }
 
     private BackstageLine FindLine(GuestData monster)
     {
         BackstageLine line = lines.Find(l => l.monsterId == monster.monsterId);
-        return line ?? new BackstageLine { monsterId = monster.monsterId, line = "", pickedLine = "", height = 960 };
+        return line ?? new BackstageLine { monsterId = monster.monsterId, line = "", pickedLine = "", height = 470 };
     }
 
     private void Select(int index)

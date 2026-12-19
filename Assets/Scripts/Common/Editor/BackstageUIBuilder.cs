@@ -111,14 +111,15 @@ public static class BackstageUIBuilder
         window.sprite = B.LoadUI("card_window");
         window.raycastTarget = false;
         window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-        Image portrait = B.CreateImage("Portrait", window.transform, Color.white, 0f, 0f, 316f, 960f);
+        Image portrait = B.CreateImage("Portrait", window.transform, Color.white, 0f, 0f, 313f, 470f);
         portrait.raycastTarget = false;
-        portrait.rectTransform.anchorMin = portrait.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-        portrait.rectTransform.pivot = new Vector2(0.5f, 1f);
-        portrait.rectTransform.anchoredPosition = new Vector2(0f, -80f);
+        // 그림 아래쪽을 창 바닥에 붙임
+        portrait.rectTransform.anchorMin = portrait.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+        portrait.rectTransform.pivot = new Vector2(0.5f, 0f);
+        portrait.rectTransform.anchoredPosition = new Vector2(0f, 196f);
 
-        TMP_Text nameText = B.CreateText("NameText", rect, B.title, "이름", 42f, T.Wine, 60f, 520f, 336f, 56f, TextAlignmentOptions.Center);
-        TMP_Text lineText = B.CreateText("LineText", rect, B.title, "대사", 26f, T.Wine, 62f, 582f, 332f, 96f, TextAlignmentOptions.Center);
+        TMP_Text nameText = B.CreateText("NameText", rect, B.title, "이름", 38f, T.Wine, 60f, 581f, 336f, 50f, TextAlignmentOptions.Center);
+        TMP_Text lineText = B.CreateText("LineText", rect, B.title, "대사", 24f, T.Wine, 58f, 630f, 340f, 68f, TextAlignmentOptions.Center);
 
         card.FindPropertyRelative("root").objectReferenceValue = rect;
         card.FindPropertyRelative("button").objectReferenceValue = T.AddButton(frame);
