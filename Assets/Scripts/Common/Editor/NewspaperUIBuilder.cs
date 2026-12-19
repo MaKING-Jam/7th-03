@@ -110,12 +110,12 @@ public static class NewspaperUIBuilder
         return true;
     }
 
-    // 신문 보기 버튼을 창구 위에 접혀 있는 신문으로 바꿈
+    // 신문 보기 버튼을 창구 위에 눕혀 둔 신문으로 바꿈
     private static void PutFoldedNewspaper(GameObject button)
     {
         Sprite folded = LoadSprite(FoldedPath);
         if (folded == null) return;
-        Place((RectTransform)button.transform, 960f, 757f, 255f, 120f);
+        Place((RectTransform)button.transform, 892f, 796f, 312f, 102f);
         var image = button.GetComponent<Image>();
         image.sprite = folded;
         image.color = Color.white;
