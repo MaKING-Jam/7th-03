@@ -680,7 +680,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5525331699515105005}
   - component: {fileID: 7914027968442444941}
-  - component: {fileID: 3950752160108500667}
   - component: {fileID: 2047009955606799589}
   - component: {fileID: 3349238437020734439}
   - component: {fileID: 6162797705040672517}
@@ -749,22 +748,6 @@ MonoBehaviour:
   answerText: {fileID: 7355118823181123507}
   typewriterSecondsPerCharacter: 0.03
   gameflow: {fileID: 0}
---- !u!114 &3950752160108500667
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6496728719052057397}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94fd4d5721a1cd34096c5fe03a728120, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameFlow: {fileID: 0}
-  guestView: {fileID: 0}
-  interviewController: {fileID: 7914027968442444941}
-  startKey: 289
 --- !u!223 &2047009955606799589
 Canvas:
   m_ObjectHideFlags: 0
