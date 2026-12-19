@@ -46,6 +46,13 @@ public class Settlement : MonoBehaviour
         gameFlow.DayEnded -= Settle;
     }
 
+    // 새 게임을 시작할 때 이전 기록을 지움
+    public void ResetTotal()
+    {
+        Last = null;
+        TotalApplause = 0;
+    }
+
     private void Settle(int day, List<GuestResult> results)
     {
         // 신문 없이 시작한 날(테스트)은 보너스 없이 기본 점수로 계산
