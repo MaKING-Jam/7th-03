@@ -43,6 +43,7 @@ public sealed class ScenePrefabManager : MonoBehaviour
         current = next;
         current.SetActive(true);
         KoreanTextSupport.ApplyAll();
+        AudioManager.PlayForScreen(id);
     }
 
     private void OnDestroy()
