@@ -47,6 +47,7 @@ public class TutorialView : MonoBehaviour
     private NewspaperView newspaperView;
     private AudioSource footsteps;
     private GameObject dialoguePanel;
+    private RemainingGuestsSign remainingSign;
     private Coroutine typing;
     private Transform focus; // 지금 봐야 하는 것. 살짝 커졌다 작아짐
     private Vector2 masterPosition;
@@ -59,6 +60,7 @@ public class TutorialView : MonoBehaviour
         ticketPosition = ((RectTransform)ticketButton.transform).anchoredPosition;
 
         dialoguePanel = lineText.transform.parent.gameObject;
+        remainingSign = RemainingGuestsSign.Create(questionPanel.transform);
         footsteps = gameObject.AddComponent<AudioSource>();
         footsteps.playOnAwake = false;
 
@@ -191,8 +193,14 @@ public class TutorialView : MonoBehaviour
                 SetFocus(patiencePanel.transform);
                 StartCoroutine(DecreasePatience());
                 break;
-            case "ShowDecision": decisionPanel.SetActive(true); break;
-            case "CaptureEffect": StartCoroutine(PlayCapture()); break;
+            case "ShowDecision":
+                decisionPanel.SetActive(true);
+                ShowRemaining(1); // 손님 역할을 맡은 마스터 한 명
+                break;
+            case "CaptureEffect":
+                ShowRemaining(0);
+                StartCoroutine(PlayCapture());
+                break;
             case "":
             case "None": break;
             default: Debug.LogError($"TutorialDialogue: 모르는 Event: {eventName}"); break;
@@ -311,9 +319,15 @@ public class TutorialView : MonoBehaviour
         decisionPanel.SetActive(false);
         flash.gameObject.SetActive(false);
         questionGroup.alpha = 1f;
+        ShowRemaining(0);
         master.sprite = humanSprite;
         PlaceMaster(1f, 0f);
         SetPatience(100f);
+    }
+
+    private void ShowRemaining(int count)
+    {
+        if (remainingSign != null) remainingSign.Show(count);
     }
 
     private void SetPatience(float value)
