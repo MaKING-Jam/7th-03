@@ -96,7 +96,7 @@ public static class TutorialUIBuilder
         Image area = B.CreateImage("ClickArea", p, Color.clear, 0f, 0f, 1920f, 1080f);
         B.Stretch(area.rectTransform);
         Button clickArea = AddButton(area);
-        Button skipButton = CreateArtButton("SkipButton", p, "건너뛰기", "button_cream", 75f, Wine, 1722f, 3f, 176f, 53f, 25f);
+        Button skipButton = CreateArtButton("SkipButton", p, "건너뛰기", "button_cream", 75f, Wine, 1660f, 3f, 176f, 53f, 25f);
 
         Set(view, "panel", back.gameObject);
         Set(view, "clickArea", clickArea);

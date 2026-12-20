@@ -167,7 +167,7 @@ public class Applause : MonoBehaviour
             outlines[i].enabled = false;
         }
 
-        bool isClicked = Input.GetMouseButtonDown(0);
+        bool isClicked = Input.GetMouseButtonDown(0) && !GameMenu.IsOpen;
         foreach (Glove glove in gloves)
         {
             float shownTime = time - glove.appearTime;

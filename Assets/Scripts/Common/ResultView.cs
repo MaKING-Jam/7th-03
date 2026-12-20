@@ -142,11 +142,13 @@ public class ResultView : MonoBehaviour
     private IEnumerator Capture()
     {
         buttonGroup.SetActive(false);
+        GameMenu.SetButtonVisible(false);
         yield return new WaitForEndOfFrame();
         Texture2D image = ScreenCapture.CaptureScreenshotAsTexture();
         byte[] png = image.EncodeToPNG();
         Destroy(image);
         buttonGroup.SetActive(true);
+        GameMenu.SetButtonVisible(true);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         DownloadPng(png, png.Length, ImageName);

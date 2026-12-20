@@ -63,7 +63,7 @@ public static class BackstageUIBuilder
         banner.raycastTarget = false;
         TMP_Text message = B.CreateText("MessageText", banner.transform, B.title, "안내", 30f, T.Wine, 70f, 0f, 660f, 64f, TextAlignmentOptions.Center);
         Button confirm = T.CreateArtButton("ConfirmButton", p, "공연 올리기", "button_purple", 60f, B.Cream, 740f, 950f, 440f, 92f, 38f);
-        Button news = T.CreateArtButton("NewsButton", p, "신문 보기", "button_cream", 75f, T.Wine, 1690f, 18f, 206f, 62f, 27f);
+        Button news = T.CreateArtButton("NewsButton", p, "신문 보기", "button_cream", 75f, T.Wine, 1630f, 5f, 206f, 62f, 27f);
 
         view.FindProperty("panel").objectReferenceValue = back.gameObject;
         view.FindProperty("newsButton").objectReferenceValue = news;
