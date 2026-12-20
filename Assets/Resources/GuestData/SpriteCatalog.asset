@@ -28,7 +28,7 @@ MonoBehaviour:
   - id: MASTER_MONSTER
     sprite: {fileID: 21300000, guid: 8a38d808e87ed4df3afc1bab219bb17b, type: 3}
   - id: CIT_05
-    sprite: {fileID: 21300000, guid: bbbb531d21eb465fbb08df5f013b768a, type: 3}
+    sprite: {fileID: 21300000, guid: cabd282f872567e4397f8125b39baec1, type: 3}
   - id: CIT_03
     sprite: {fileID: 21300000, guid: c4088b95df79488394f85633484ceac7, type: 3}
   - id: CIT_04
