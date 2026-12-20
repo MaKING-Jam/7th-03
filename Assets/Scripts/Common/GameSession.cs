@@ -100,12 +100,12 @@ public class GameSession : MonoBehaviour
     private void End(EndingType ending)
     {
         HasEnded = true;
-        Debug.Log($"{ending} 엔딩, 누적 박수 {settlement.TotalApplause}");
         GameEnded?.Invoke(ending);
     }
 
     public bool IsBusy => gameFlow.IsDayRunning || newspaper.IsMorning || settlement.IsChoosingPerformer;
 
+#if UNITY_EDITOR
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 1, 2, 3 순서로 반복
     [ContextMenu("테스트 1: 새 게임 시작")]
     private void TestStart()
@@ -141,4 +141,5 @@ public class GameSession : MonoBehaviour
     {
         GoNext();
     }
+#endif
 }

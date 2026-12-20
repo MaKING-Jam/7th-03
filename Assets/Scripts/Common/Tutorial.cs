@@ -154,10 +154,12 @@ public class Tutorial : MonoBehaviour
         });
     }
 
+#if UNITY_EDITOR
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행
     [ContextMenu("테스트: 튜토리얼 시작")]
     private void TestStart()
     {
         StartTutorial();
     }
+#endif
 }

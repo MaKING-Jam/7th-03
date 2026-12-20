@@ -47,7 +47,7 @@ public class GameSfx : MonoBehaviour
     private static AudioClip Load(string fileName)
     {
         AudioClip clip = Resources.Load<AudioClip>("Audio/Leveled/" + fileName);
-        if (clip == null) Debug.LogError($"소리 파일을 찾을 수 없음: Resources/Audio/{fileName}");
+        if (clip == null) Debug.LogError($"소리 파일을 찾을 수 없음: Resources/Audio/Leveled/{fileName}");
         return clip;
     }
 

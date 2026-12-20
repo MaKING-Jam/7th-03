@@ -23,12 +23,13 @@ public static class KoreanTextSupport
             if (text.font != null && text.font.HasCharacter('가', true, true)) continue;
             if (fallback == null)
             {
-                Font source = Resources.Load<Font>("Fonts/KoreanFallback");
-                if (source == null) return;
-                fallback = TMP_FontAsset.CreateFontAsset(source);
-                if (fallback == null) return;
-                fallback.name = "Korean runtime fallback";
-                fallback.isMultiAtlasTexturesEnabled = true;
+                // 제목에 쓰는 동적 한글 폰트와 글자 아틀라스를 공유한다.
+                fallback = Resources.Load<TMP_FontAsset>("Fonts/SongMyung-Regular SDF");
+                if (fallback == null)
+                {
+                    Debug.LogError("한글 폰트를 찾을 수 없습니다. Resources/Fonts/SongMyung-Regular SDF");
+                    return;
+                }
             }
             text.font = fallback;
         }

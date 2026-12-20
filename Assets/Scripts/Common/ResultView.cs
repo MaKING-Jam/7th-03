@@ -155,7 +155,6 @@ public class ResultView : MonoBehaviour
 #else
         string path = Path.Combine(Application.persistentDataPath, ImageName);
         File.WriteAllBytes(path, png);
-        Debug.Log($"결과 이미지 저장: {path}");
 #endif
     }
 
@@ -171,6 +170,7 @@ public class ResultView : MonoBehaviour
         GameManager.LoadScene(TitleScene);
     }
 
+#if UNITY_EDITOR
     // 확인용: 예시 점수로 화면만 띄워 봄
     [ContextMenu("테스트: 노말엔딩 미리보기")]
     private void TestPreview()
@@ -196,4 +196,5 @@ public class ResultView : MonoBehaviour
         };
         Show(days, 120, "F");
     }
+#endif
 }

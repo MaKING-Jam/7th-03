@@ -210,6 +210,7 @@ public class Settlement : MonoBehaviour
         return best != null ? best.grade : "F";
     }
 
+#if UNITY_EDITOR
     // 확인용: 실제 진행에는 영향 없이 계산만 해 봄
     [ContextMenu("테스트: 박수 정산")]
     private void TestSettlement()
@@ -246,4 +247,5 @@ public class Settlement : MonoBehaviour
     {
         Debug.Log($"{title}: 관객 {s.audienceCount}명 {s.audienceScore}, 공연진 {s.performerCount}명 {s.performerScore}, 보너스 {s.newsBonus}, 감점 {s.penalty}, 총 {s.total}, 배드엔딩 {s.IsFailed} ({s.failReason})");
     }
+#endif
 }

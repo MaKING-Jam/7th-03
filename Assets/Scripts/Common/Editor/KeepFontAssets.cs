@@ -8,6 +8,7 @@ public class KeepFontAssets : AssetModificationProcessor
 {
     private static string[] OnWillSaveAssets(string[] paths)
     {
-        return Array.FindAll(paths, path => !(path.StartsWith("Assets/Fonts/") && path.EndsWith(" SDF.asset")));
+        return Array.FindAll(paths, path => !(path.EndsWith(" SDF.asset") &&
+            (path.StartsWith("Assets/Fonts/") || path.StartsWith("Assets/Resources/Fonts/"))));
     }
 }

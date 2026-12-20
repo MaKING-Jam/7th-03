@@ -142,6 +142,7 @@ public class GameFlow : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
     [ContextMenu("테스트: 하루 진행")]
     private void TestDay()
     {
@@ -199,4 +200,5 @@ public class GameFlow : MonoBehaviour
 
         guests.ForEach(g => Destroy(g));
     }
+#endif
 }

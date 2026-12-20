@@ -153,6 +153,7 @@ public class Newspaper : MonoBehaviour
         else if (!result.Contains(news)) result.Add(news);
     }
 
+#if UNITY_EDITOR
     // 확인용: 실제 CSV 데이터로 1일차 신문을 펼친 채 둠. 화면에서 직접 닫아 보기
     [ContextMenu("테스트: 1일차 신문 펼치기")]
     private void TestOpen()
@@ -160,7 +161,7 @@ public class Newspaper : MonoBehaviour
         StartMorning(GameDataLoader.Load(), 1);
     }
 
-    // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 임시 데이터로 1, 2일차를 진행
+    // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 실제 CSV로 1, 2일차를 진행
     [ContextMenu("테스트: 신문 흐름")]
     private void TestNewspaper()
     {
@@ -171,7 +172,7 @@ public class Newspaper : MonoBehaviour
             return;
         }
 
-        GameData sample = SampleData.Create();
+        GameData sample = GameDataLoader.Load();
         for (int testDay = 1; testDay <= 2; testDay++)
         {
             StartMorning(sample, testDay);
@@ -185,4 +186,5 @@ public class Newspaper : MonoBehaviour
         gameFlow.UnlockedQuestionIds.Clear();
         todayNews = new List<NewsData>();
     }
+#endif
 }
