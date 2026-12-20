@@ -95,7 +95,7 @@ public static class ResultUIBuilder
         AddRow(p, view, "leftText", "떠난 손님", 690f);
         B.CreateImage("BottomLine", p, T.Wine, 215f, 756f, 570f, 3f);
 
-        B.CreateText("TotalLabel", p, B.title, "총 박수", 46f, T.Wine, 225f, 778f, 260f, 90f, TextAlignmentOptions.Left);
+        B.CreateText("TotalLabel", p, B.title, "총 점수", 46f, T.Wine, 225f, 778f, 260f, 90f, TextAlignmentOptions.Left);
         view.FindProperty("totalText").objectReferenceValue = B.CreateText("TotalText", p, B.title, "0", 72f, T.Wine, 485f, 778f, 290f, 90f, TextAlignmentOptions.Right);
     }
 

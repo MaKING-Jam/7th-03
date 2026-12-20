@@ -62,7 +62,6 @@ public static class FailNewsUIBuilder
         rect.localScale = Vector3.one * NewspaperView.PaperScale;
         Transform sheet = sheetImage.transform;
 
-        B.CreateText("EndingText", sheet, B.title, "배드엔딩", 32f, Blood, 1356f, 164f, 500f, 46f, TextAlignmentOptions.Right);
         Set(view, "dayText", B.CreateText("DayText", sheet, B.title, "18XX년 10월 13일", 32f, Ink, 64f, 164f, 500f, 46f, TextAlignmentOptions.Left));
         Set(view, "headlineText", B.CreateText("HeadlineText", sheet, B.title, "기사 제목", 100f, Blood, 60f, 28f, 1800f, 124f, TextAlignmentOptions.Center));
         Set(view, "articleText", B.CreateText("ArticleText", sheet, B.body, "기사 내용", 40f, Ink, 64f, 820f, 1156f, 212f, TextAlignmentOptions.TopLeft));
