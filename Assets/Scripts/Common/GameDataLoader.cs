@@ -217,7 +217,7 @@ public static class GameDataLoader
         if (monsters.Count < day.monsterCount)
             Debug.LogError($"{day.day}일차 괴물 부족: {monsters.Count}/{day.monsterCount}");
 
-        var humans = PickGuests(data, day.day, GuestData.GuestType.Human, day.citizenCount);
+        var humans = PickCitizens(data, day.day, day.citizenCount, monsters);
         foreach (GuestData guest in monsters) day.guestIds.Add(guest.id);
         foreach (GuestData guest in humans) day.guestIds.Add(guest.id);
         foreach (GuestData monster in monsters)
@@ -237,11 +237,18 @@ public static class GameDataLoader
         return !string.IsNullOrEmpty(news.unlockQuestionId);
     }
 
-    private static List<GuestData> PickGuests(GameData data, int day, GuestData.GuestType type, int count)
+    // 괴물은 짝 시민의 얼굴로 변장하므로, 오늘 나오는 괴물과 얼굴이 같은 시민은 빼고 뽑음. 모자랄 때만 그 시민도 씀
+    // 전날 나온 시민은 일부러 피하지 않음. 피하면 "어제 본 얼굴은 괴물"이라는 힌트가 됨
+    private static List<GuestData> PickCitizens(GameData data, int day, int count, List<GuestData> monsters)
     {
-        List<GuestData> candidates = data.guests.FindAll(g => g.type == type && g.minDay <= day);
-        if (candidates.Count < count) Debug.LogError($"{day}일차: 뽑을 손님이 부족함 ({type} {count}명 필요, {candidates.Count}명 있음)");
-        return PickRandom(candidates, count);
+        List<GuestData> candidates = data.guests.FindAll(g => g.type == GuestData.GuestType.Human && g.minDay <= day);
+        if (candidates.Count < count) Debug.LogError($"{day}일차: 뽑을 시민이 부족함 ({count}명 필요, {candidates.Count}명 있음)");
+
+        List<GuestData> sameFace = candidates.FindAll(g => monsters.Exists(m => m.spriteName == g.spriteName));
+        candidates.RemoveAll(g => sameFace.Contains(g));
+        List<GuestData> citizens = PickRandom(candidates, count);
+        citizens.AddRange(PickRandom(sameFace, count - citizens.Count));
+        return citizens;
     }
 
     private static List<T> PickRandom<T>(List<T> source, int count)
