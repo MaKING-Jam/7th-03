@@ -144,7 +144,7 @@ public static class NewspaperUIBuilder
         Transform paper = root.transform.Find("Panel/Paper");
         Sprite x = LoadUI("button_close");
         if (paper == null || x == null || paper.Find("XButton") != null) return;
-        Image image = CreateImage("XButton", paper, Color.white, 1738f, 42f, 120f, 81f);
+        Image image = CreateImage("XButton", paper, Color.white, 1714f, 30f, 120f, 81f);
         SetArt(image, x);
         Set(view, "xButton", image.gameObject.AddComponent<Button>());
     }
