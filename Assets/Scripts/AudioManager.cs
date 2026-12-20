@@ -16,7 +16,7 @@ public class AudioManager : MonoBehaviour
     private bool effectUsesMixer;
     private Coroutine musicFade;
     private bool musicUsesMixer;
-    private const float MusicFadeSeconds = 0.7f;
+    private const float MusicFadeSeconds = 0.2f;
     private float quietLevel = 1f; // 0이면 배경음악을 잠깐 숨김
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -125,7 +125,7 @@ public class AudioManager : MonoBehaviour
         Instance.StopMusic();
         if (tracks == null || tracks.badEnding == null || Instance.endingEffect == null) return;
         Instance.endingEffect.Stop();
-        Instance.endingEffect.volume = Instance.effectUsesMixer ? 1f : Instance.SFXVolume;
+        Instance.endingEffect.volume = (Instance.effectUsesMixer ? 1f : Instance.SFXVolume) * AudioLevels.BadEndingGain;
         Instance.endingEffect.clip = tracks.badEnding;
         Instance.endingEffect.Play();
     }
@@ -169,11 +169,11 @@ public class AudioManager : MonoBehaviour
             float blend = Mathf.SmoothStep(0f, 1f, t);
             float level = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
             if (previous != null) previous.volume = Mathf.Lerp(startVolume, 0f, blend);
-            next.volume = blend * level;
+            next.volume = blend * level * AudioLevels.MusicGain(next.clip);
             yield return null;
         }
         if (previous != null) { previous.Stop(); previous.volume = 0f; }
-        next.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
+        next.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel * AudioLevels.MusicGain(next.clip);
         musicFade = null;
     }
 
@@ -183,7 +183,7 @@ public class AudioManager : MonoBehaviour
         float target = StageSound.IsPlaying || GameManager.IsBlack ? 0f : 1f;
         quietLevel = Mathf.MoveTowards(quietLevel, target, Time.unscaledDeltaTime / MusicFadeSeconds);
         if (musicFade == null && currentMusic != null)
-            currentMusic.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel;
+            currentMusic.volume = (musicUsesMixer ? 1f : BGMVolume) * quietLevel * AudioLevels.MusicGain(currentMusic.clip);
     }
 
     private void OnDestroy()
@@ -263,7 +263,7 @@ public class AudioManager : MonoBehaviour
         AudioListener.volume = MasterVolume;
 
         if (!musicUsesMixer && currentMusic != null && musicFade == null)
-            currentMusic.volume = BGMVolume * quietLevel;
+            currentMusic.volume = BGMVolume * quietLevel * AudioLevels.MusicGain(currentMusic.clip);
 
         if (audioMixer == null)
             return;

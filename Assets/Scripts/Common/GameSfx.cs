@@ -7,9 +7,9 @@ using UnityEngine.UI;
 // 버튼 소리는 버튼마다 연결하지 않고, 누른 곳에 있는 버튼을 찾아서 냄
 public class GameSfx : MonoBehaviour
 {
-    private const float ButtonVolume = 0.7f;
-    private const float TypingVolume = 0.35f; // 배경음악과 같이 나와도 시끄럽지 않게
-    private const float HandcuffVolume = 0.9f;
+    private const float ButtonVolume = 1f;
+    private const float TypingVolume = 0.65f; // 배경음악과 같이 나와도 시끄럽지 않게
+    private const float HandcuffVolume = 1f;
     private const float TypingFadeSeconds = 0.08f;
 
     private static GameSfx instance;
@@ -46,7 +46,7 @@ public class GameSfx : MonoBehaviour
 
     private static AudioClip Load(string fileName)
     {
-        AudioClip clip = Resources.Load<AudioClip>("Audio/" + fileName);
+        AudioClip clip = Resources.Load<AudioClip>("Audio/Leveled/" + fileName);
         if (clip == null) Debug.LogError($"소리 파일을 찾을 수 없음: Resources/Audio/{fileName}");
         return clip;
     }
