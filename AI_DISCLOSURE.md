@@ -9,6 +9,7 @@ ADMIT ONE 팀은 기획과 연출을 함께 정하고, 제작 과정에서 생�
 | Codex | 프로그래밍 | 손님 등장과 퇴장, 심사, 질문과 인내심, 씬 전환, 셔터와 효과음 재생 코드 작성 보조 |
 | Claude | 프로그래밍 | 게임 진행, 신문, 튜토리얼, 백스테이지, 공연, 정산, 결과 화면 코드 작성 보조와 오류 분석 |
 | Claude | 그래픽, 문서 | 이미지 자르기와 보정, 무대 조명과 업무 일지 배경 제작, 대사 초안, 작업 문서 작성 보조 |
+| Suno | 사운드 | 타이틀 음악, 심사와 튜토리얼 음악 생성 |
 
 ## 팀원이 직접 한 부분
 - 게임 기획, 캐릭터와 연출 방향 결정
@@ -30,3 +31,5 @@ ADMIT ONE 팀은 기획과 연출을 함께 정하고, 제작 과정에서 생�
 | Dark Carnival | Machine | https://opengameart.org/content/dark-carnival | CC BY 3.0 | 백스테이지와 공연 음악 |
 | 100 applause | leo153 | https://freesound.org/people/leo153/sounds/338259/ | CC0 1.0 | 공연 중 관객 박수 (크기 조절) |
 | Rustling a newspaper | freesound_community | Pixabay | Pixabay Content License | 아침 신문 소리 (일부만 잘라 씀) |
+
+서커스, 배드엔딩, 결과 음악과 버튼, 수갑, 타자기 효과음은 출처 표기가 필요 없는 음원을 사용했습니다.
