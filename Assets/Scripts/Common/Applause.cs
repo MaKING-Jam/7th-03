@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -65,6 +66,67 @@ public class Applause : MonoBehaviour
     private Action<bool> onHit;
     private int whiteScore;
     private int rainbowScore;
+
+    // 연습은 공연과 별도 인스턴스에서 장갑 한 쌍만 사용한다.
+    private Button practiceButton;
+
+    public Applause CreatePractice(Transform dialogue)
+    {
+        Hands art = hands.Find(h => h != null && h.open != null && h.near != null && h.closed != null);
+        if (art == null) return null;
+
+        var root = new GameObject("GlovePractice", typeof(RectTransform), typeof(RectMask2D), typeof(Applause));
+        var area = (RectTransform)root.transform;
+        area.SetParent(dialogue, false);
+        // 마스터 오른편, 신문과 대사창 바로 위에서 올라온다.
+        area.anchorMin = area.anchorMax = new Vector2(0.8f, 1f);
+        area.pivot = new Vector2(0.5f, 0f);
+        area.anchoredPosition = new Vector2(0f, 100f);
+        area.sizeDelta = new Vector2(450f, 430f);
+
+        var image = new GameObject("GloveButton", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        var rect = image.rectTransform;
+        rect.SetParent(area, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(380f, 370f);
+
+        Applause practice = root.GetComponent<Applause>();
+        practice.hands.Add(new Hands { image = image, open = art.open, near = art.near, closed = art.closed });
+        practice.staySeconds = float.PositiveInfinity;
+        practice.clapSeconds = clapSeconds;
+        practice.Prepare();
+        practice.outlines[0].raycastTarget = false;
+        Button button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.None;
+        button.onClick.AddListener(() => button.interactable = false);
+        practice.practiceButton = button;
+        root.SetActive(false);
+        return practice;
+    }
+
+    // 시간 제한, 점수 글자, 정산 콜백 없이 기존 대기 및 클릭 연출만 재생한다.
+    public IEnumerator Practice(bool rainbow)
+    {
+        var glove = new Glove { isRainbow = rainbow };
+        gameObject.SetActive(true);
+        practiceButton.interactable = true;
+        for (float t = 0f; practiceButton.interactable; t += Time.deltaTime)
+        {
+            ShowWaiting(glove, t);
+            yield return null;
+        }
+
+        StageSound.PlayPracticeClap();
+        for (float t = 0f; t < fadeSeconds; t += Time.deltaTime)
+        {
+            ShowHit(glove, t);
+            yield return null;
+        }
+        Clear();
+        gameObject.SetActive(false);
+    }
 
     // 지금까지 누른 장갑의 비율 (0~1). 박수 소리 크기에 씀
     public float HitRatio => (float)gloves.FindAll(g => g.IsHit).Count / GloveCount;

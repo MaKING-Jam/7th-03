@@ -25,8 +25,8 @@
 24,그리고 괴물임을 확인하셨다면 포획해 주시지요.,Normal,Next,None,None
 25,그분들께서는 저희 공연에 귀중한 자원이 되어주실 테니까요.,Smile,Next,None,None
 26,밤이 되면 공연이 열립니다. 공연에서 가장 중요한 것은 박수이지요.,Normal,Next,None,None
-27,"객석 아래에서 장갑이 올라오면, 놓치지 말고 눌러 박수를 쳐 주십시오.",Normal,Next,None,None
-28,"신문에 크게 실린 분을 무대에 세우시면, 특별한 장갑도 올라온답니다.",Smile,Next,None,None
+27,"객석 아래에서 장갑이 올라오면, 놓치지 말고 눌러 박수를 쳐 주십시오.",Normal,WaitClick,WhiteGlove,None
+28,"신문에 크게 실린 분을 무대에 세우시면, 특별한 장갑도 올라온답니다.",Smile,WaitClick,RainbowGlove,None
 29,"그럼 마지막으로, 저를 괴물이라고 가정해 보시겠습니까?",Normal,Next,None,None
 30,심사원님께서는 어떤 결정을 내리셔야 할까요?,Normal,WaitClick,Capture,None
 31,훌륭합니다. 정확한 판단이군요.,Monster,Next,None,CaptureEffect
