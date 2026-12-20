@@ -57,15 +57,17 @@ public class BalanceData
     public int humanRejectScore = 0;
     public int humanCaptureScore = -20;
     public int monsterRejectScore = 0;
+    public int clapScore = 2;        // 공연 중 흰 장갑을 누를 때마다
+    public int rainbowClapScore = 5; // 무지개 장갑
     public int leftScore = -10;              // 인내심 고갈
 
-    // 3일 동안 모은 총 박수로 정하는 최종 등급. 만점은 330점(70 + 110 + 150)이고, F는 배드엔딩
+    // 3일 동안 모은 총 박수로 정하는 최종 등급. 만점은 411점(심사 330 + 박수 81)이고, F는 배드엔딩
     public List<GradeData> grades = new List<GradeData>
     {
-        new GradeData { grade = "S", minScore = 330 },
-        new GradeData { grade = "A", minScore = 280 },
-        new GradeData { grade = "B", minScore = 200 },
-        new GradeData { grade = "C", minScore = 150 },
+        new GradeData { grade = "S", minScore = 411 },
+        new GradeData { grade = "A", minScore = 330 },
+        new GradeData { grade = "B", minScore = 240 },
+        new GradeData { grade = "C", minScore = 180 },
         new GradeData { grade = "F", minScore = 0 }
     };
 }

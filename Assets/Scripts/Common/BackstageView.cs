@@ -148,7 +148,7 @@ public class BackstageView : MonoBehaviour
         Refresh();
     }
 
-    // 고른 카드와 마우스를 올린 카드는 빛나고 살짝 커짐. 하나를 고르면 나머지는 어둡게
+    // 고른 카드와 마우스를 올린 카드는 빛나고 살짝 커지고 대사가 바뀜. 하나를 고르면 나머지는 어둡게
     private void Refresh()
     {
         for (int i = 0; i < cards.Count && i < candidates.Count; i++)
@@ -162,7 +162,7 @@ public class BackstageView : MonoBehaviour
             cards[i].frame.color = color;
             cards[i].portrait.color = color;
             cards[i].root.localScale = Vector3.one * (isPicked ? PickedScale : isHovered ? HoverScale : 1f);
-            cards[i].lineText.text = isPicked ? line.pickedLine : line.line;
+            cards[i].lineText.text = isPicked || isHovered ? line.pickedLine : line.line;
         }
         confirmButton.gameObject.SetActive(selected >= 0);
     }

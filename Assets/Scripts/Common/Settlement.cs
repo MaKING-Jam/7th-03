@@ -17,6 +17,7 @@ public class DaySettlement
     public int audienceScore;
     public int performerScore;
     public int newsBonus;      // 무대에 올린 괴물이 오늘 큰 기사에 나왔을 때만
+    public int clapScore;      // 공연 중 장갑을 눌러 얻은 점수
     public int penalty;        // 0 또는 음수
     public int total;          // 총 박수. 0보다 작아지지 않음
 
@@ -106,6 +107,18 @@ public class Settlement : MonoBehaviour
         Last = Calculate(Last.day, dayResults, performer, dayNews, dayBalance);
         Finish();
     }
+
+    // 공연 중 장갑을 누를 때마다 부름. 정산은 공연 전에 끝나므로 나중에 더함
+    public void AddClap(bool isRainbow)
+    {
+        if (Last == null || Last.IsFailed) return;
+        int score = isRainbow ? dayBalance.rainbowClapScore : dayBalance.clapScore;
+        Last.clapScore += score;
+        Last.total += score;
+        TotalApplause += score;
+    }
+
+    public BalanceData Balance => dayBalance ?? new BalanceData();
 
     private void Finish()
     {

@@ -288,6 +288,8 @@ public static class GameDataLoader
                 case "WarningThreshold": balance.warningThreshold = number; break;
                 case "ScoreAudience": balance.humanAdmitScore = score; break;
                 case "ScorePerformer": balance.monsterCaptureScore = score; break;
+                case "ScoreClap": balance.clapScore = score; break;
+                case "ScoreRainbowClap": balance.rainbowClapScore = score; break;
                 case "ScoreNewsBonus": balance.newsBonusScore = score; break;
                 case "PenaltyWrongCapture": balance.humanCaptureScore = -Math.Abs(score); break;
                 case "PenaltyHumanReject": balance.humanRejectScore = -Math.Abs(score); break;
@@ -298,7 +300,7 @@ public static class GameDataLoader
         return balance;
     }
 
-    // 낮은 등급부터 ; 로 구분한 기준 점수 5개. 예: 0;150;200;280;330
+    // 낮은 등급부터 ; 로 구분한 기준 점수 5개. 예: 0;180;240;330;411
     private static void SetGrades(BalanceData balance, string value)
     {
         string[] names = { "F", "C", "B", "A", "S" };

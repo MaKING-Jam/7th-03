@@ -68,11 +68,12 @@ public class PerformanceView : MonoBehaviour
         if (result.IsFailed || session.SkipsPerformance) return; // GameSession이 바로 넘김
         StopAllCoroutines(); // 미리보기 중이었으면 멈춤
         Close();
-        StartCoroutine(PlayThenGoNext(result.performer));
+        StartCoroutine(PlayThenGoNext(result));
     }
 
-    private IEnumerator PlayThenGoNext(GuestData performer)
+    private IEnumerator PlayThenGoNext(DaySettlement result)
     {
+        GuestData performer = result.performer;
         Act act = acts.Find(a => performer != null && a.monsterId == performer.monsterId);
         if (act == null)
         {
@@ -81,7 +82,7 @@ public class PerformanceView : MonoBehaviour
         }
         else
         {
-            yield return Play(act);
+            yield return Play(act, result.matchesNews, settlement.AddClap);
         }
         StageSound.End();
         session.GoNext();
@@ -92,7 +93,8 @@ public class PerformanceView : MonoBehaviour
         Close();
     }
 
-    private IEnumerator Play(Act act)
+    // hasRainbow는 무지개 장갑이 나오는 날인지, onClap은 장갑을 누를 때마다 부를 것
+    private IEnumerator Play(Act act, bool hasRainbow, Action<bool> onClap)
     {
         isPlaying = true;
         Newspaper newspaper = session.GetComponent<Newspaper>();
@@ -100,6 +102,11 @@ public class PerformanceView : MonoBehaviour
 
         panel.SetActive(true);
         StageSound.PlayPerformanceMusic();
+        if (applause != null)
+        {
+            applause.SetScores(settlement.Balance.clapScore, settlement.Balance.rainbowClapScore);
+            applause.Begin(hasRainbow, onClap);
+        }
         for (float time = 0f; time < totalSeconds; time += Time.deltaTime)
         {
             StageSound.SetPerformanceFade((totalSeconds - time) / Mathf.Max(0.8f, fadeSeconds));
@@ -109,12 +116,13 @@ public class PerformanceView : MonoBehaviour
             if (applause != null)
             {
                 applause.SetTime(time);
-                StageSound.SetClaps(applause.GetClappingRatio(time));
+                StageSound.SetClaps(applause.HitRatio);
             }
             SetBlackout(Mathf.Max(1f - time / fadeSeconds, 1f - (totalSeconds - time) / fadeSeconds));
             yield return null;
         }
         SetBlackout(1f);
+        if (applause != null) applause.Clear();
     }
 
     private void Close()
@@ -160,7 +168,7 @@ public class PerformanceView : MonoBehaviour
 
     private IEnumerator Preview(Act act)
     {
-        yield return Play(act);
+        yield return Play(act, true, null); // 미리보기에서는 무지개 장갑도 볼 수 있게 함
         StageSound.End();
         Close();
     }
