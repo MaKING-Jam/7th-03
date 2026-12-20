@@ -44,6 +44,7 @@ public sealed class ScenePrefabManager : MonoBehaviour
         current.SetActive(true);
         KoreanTextSupport.ApplyAll();
         AudioManager.PlayForScreen(id);
+        GameMenu.ShowForScreen(id);
     }
 
     private void OnDestroy()
