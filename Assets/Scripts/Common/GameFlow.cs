@@ -56,6 +56,7 @@ public class GameFlow : MonoBehaviour
 
     private readonly List<GuestResult> results = new List<GuestResult>();
     private int guestCount;
+    private string lastFace; // 전날 마지막 손님의 그림
 
     // 하루 시작. 손님 구성은 그대로 두고 순서만 섞음
     public void StartDay(int day, List<GuestData> guests)
@@ -71,7 +72,20 @@ public class GameFlow : MonoBehaviour
         results.Clear();
         IsDayRunning = true;
 
-        DayStarted?.Invoke(day, Shuffle(guests));
+        List<GuestData> order = Shuffle(guests);
+        AvoidLastFace(order);
+        lastFace = order[order.Count - 1].spriteName;
+        DayStarted?.Invoke(day, order);
+    }
+
+    // 전날 마지막 손님과 같은 얼굴이 바로 이어서 나오지 않게, 첫 손님을 다른 손님과 바꿈
+    private void AvoidLastFace(List<GuestData> order)
+    {
+        if (order.Count < 2 || string.IsNullOrEmpty(lastFace) || order[0].spriteName != lastFace) return;
+        int other = UnityEngine.Random.Range(1, order.Count);
+        GuestData first = order[0];
+        order[0] = order[other];
+        order[other] = first;
     }
 
     // 원래 목록은 바꾸지 않고, 순서를 섞은 새 목록을 돌려줌
