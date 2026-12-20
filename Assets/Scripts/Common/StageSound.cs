@@ -106,6 +106,18 @@ public class StageSound : MonoBehaviour
         else instance.musicTarget = target;
     }
 
+    // 관객 박수의 첫 강한 박자부터 짧게 재생하고 기존 페이드로 줄인다.
+    public static void PlayPracticeClap()
+    {
+        if (instance == null || instance.claps.clip == null) return;
+        instance.claps.Stop();
+        instance.claps.time = 0.58f;
+        instance.clapTarget = 0f;
+        instance.clapLevel = 0.8f;
+        instance.claps.volume = instance.clapLevel * SfxSetting;
+        instance.claps.Play();
+    }
+
     public static void SetClaps(float amount)
     {
         if (instance == null) return;

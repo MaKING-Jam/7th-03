@@ -105,6 +105,7 @@ public class GameSfx : MonoBehaviour
 
         Button button = hits[0].gameObject.GetComponentInParent<Button>();
         if (button == null || !button.IsInteractable()) return false;
+        if (button.GetComponentInParent<Applause>() != null) return false; // 연습 장갑은 박수만 재생
 
         var corners = new Vector3[4];
         ((RectTransform)button.transform).GetWorldCorners(corners); // 화면에 바로 그리는 캔버스라 픽셀 좌표와 같음

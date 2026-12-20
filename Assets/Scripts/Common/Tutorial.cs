@@ -9,11 +9,14 @@ public enum TutorialAction { Next, WaitClick, WaitClose, End }
 [Serializable]
 public class TutorialLine
 {
+    public bool IsGlovePractice => action == TutorialAction.WaitClick &&
+        (target == Tutorial.WhiteGlove || target == Tutorial.RainbowGlove);
+
     public string id;
     public string text;
     public string expression; // Normal, Smile, Monster
     public TutorialAction action;
-    public string target;     // Ticket, Newspaper, Question, Capture
+    public string target;     // WaitClick에서 누를 대상
     public string eventName;  // ShowTicket, ShowQuestion, HighlightPatience, DecreasePatience, ShowDecision, CaptureEffect
 }
 
@@ -23,7 +26,9 @@ public class Tutorial : MonoBehaviour
 {
     private const string DayOneScene = "Day1";
     private const string NewspaperTarget = "Newspaper";
-    private static readonly string[] ClickTargets = { "Ticket", NewspaperTarget, "Question", "Capture" };
+    public const string WhiteGlove = "WhiteGlove";
+    public const string RainbowGlove = "RainbowGlove";
+    private static readonly string[] ClickTargets = { "Ticket", NewspaperTarget, "Question", "Capture", WhiteGlove, RainbowGlove };
 
     [SerializeField] private string newsMonsterId = "M_HARRY"; // 튜토리얼 신문에 나올 괴물
 
@@ -81,7 +86,7 @@ public class Tutorial : MonoBehaviour
         if (CanClickNext) Advance();
     }
 
-    // 티켓, 질문, 포획 버튼을 눌렀을 때. 지금 기다리는 대상이 아니면 무시
+    // 지금 기다리는 대상의 클릭만 처리한다.
     public void Click(string target)
     {
         if (IsRunning && Current.action == TutorialAction.WaitClick && Current.target == target) Advance();

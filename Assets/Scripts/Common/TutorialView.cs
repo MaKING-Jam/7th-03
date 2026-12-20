@@ -49,6 +49,7 @@ public class TutorialView : MonoBehaviour
     private GameObject dialoguePanel;
     private RemainingGuestsSign remainingSign;
     private Coroutine typing;
+    private Applause glovePractice;
     private Transform focus; // 지금 봐야 하는 것. 살짝 커졌다 작아짐
     private Vector2 masterPosition;
     private Vector2 ticketPosition;
@@ -162,7 +163,8 @@ public class TutorialView : MonoBehaviour
         PlayEvent(line.eventName);
 
         bool isWaiting = !tutorial.CanClickNext;
-        clickArea.gameObject.SetActive(!isWaiting);
+        // 연습 대사를 빨리 읽는 클릭은 허용하되, 장갑이 나오면 장갑만 누를 수 있다.
+        clickArea.gameObject.SetActive(!isWaiting || line.IsGlovePractice);
         ticketButton.interactable = isWaiting && line.target == "Ticket";
         questionButton.interactable = isWaiting && line.target == "Question";
         captureButton.interactable = isWaiting && line.target == "Capture";
@@ -296,12 +298,42 @@ public class TutorialView : MonoBehaviour
         if (typing != null) StopCoroutine(typing);
         typing = null;
         lineText.maxVisibleCharacters = int.MaxValue;
+        if (tutorial.IsRunning && tutorial.Current.IsGlovePractice)
+        {
+            clickArea.gameObject.SetActive(false);
+            StartCoroutine(PracticeGlove(tutorial.Current));
+        }
+    }
+
+    private IEnumerator PracticeGlove(TutorialLine line)
+    {
+        if (glovePractice == null)
+        {
+            // 공연 패널은 비활성 상태다. 그림만 참조하고 연습용 버튼을 별도로 만든다.
+            Applause stage = FindObjectOfType<Applause>(true);
+            if (stage != null) glovePractice = stage.CreatePractice(dialoguePanel.transform);
+        }
+
+        if (glovePractice != null)
+        {
+            bool rainbow = line.target == Tutorial.RainbowGlove;
+            hintText.text = rainbow ? "무지개 장갑을 클릭하세요" : "흰 장갑을 클릭하세요";
+            yield return glovePractice.Practice(rainbow);
+        }
+        else
+        {
+            Debug.LogError("공연 장갑을 찾을 수 없어 박수 연습을 건너뜁니다.");
+        }
+
+        if (tutorial.IsRunning && tutorial.Current == line)
+            tutorial.Click(line.target);
     }
 
     private void Hide()
     {
         StopAllCoroutines();
         footsteps.Stop();
+        if (glovePractice != null) glovePractice.gameObject.SetActive(false);
         typing = null;
         SetFocus(null);
         if (newspaperView != null) newspaperView.SetMasterNote(null);
