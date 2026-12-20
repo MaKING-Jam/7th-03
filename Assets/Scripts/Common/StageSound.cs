@@ -4,10 +4,11 @@ using UnityEngine;
 public class StageSound : MonoBehaviour
 {
     private const string MusicPath = "Audio/stage_music";
-    private const string ClapPath = "Audio/stage_applause";
-    private const float MusicVolume = 0.5f;
+    private const string ClapPath = "Audio/Leveled/stage_applause";
+    private const float MusicVolume = 1f;
     private const float ClapVolume = 1f;
-    private const float FadeSeconds = 0.8f;
+    private const float MusicFadeSeconds = 0.2f;
+    private const float ClapFadeSeconds = 0.8f;
 
     private static StageSound instance;
     private AudioSource music;
@@ -59,10 +60,10 @@ public class StageSound : MonoBehaviour
 
     private void Update()
     {
-        float step = Time.unscaledDeltaTime / FadeSeconds;
-        musicLevel = Fade(music, musicLevel, musicTarget, step, BgmSetting);
-        performanceLevel = Fade(performanceMusic, performanceLevel, performanceTarget, step, BgmSetting);
-        clapLevel = Fade(claps, clapLevel, clapTarget, step, SfxSetting);
+        float step = Time.unscaledDeltaTime / MusicFadeSeconds;
+        musicLevel = Fade(music, musicLevel, musicTarget, step, BgmSetting * AudioLevels.MusicGain(music.clip));
+        performanceLevel = Fade(performanceMusic, performanceLevel, performanceTarget, step, BgmSetting * AudioLevels.MusicGain(performanceMusic.clip));
+        clapLevel = Fade(claps, clapLevel, clapTarget, Time.unscaledDeltaTime / ClapFadeSeconds, SfxSetting);
     }
 
     private static float Fade(AudioSource source, float level, float target, float step, float setting)

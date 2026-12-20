@@ -23,13 +23,13 @@ public static class GameAudio
         source.Stop();
         source.clip = clip;
         source.pitch = Mathf.Clamp(clip.length / Mathf.Max(0.01f, duration), 0.5f, 2f);
-        source.volume = 1f;
+        source.volume = StageSound.SfxSetting;
         source.Play();
     }
 
     public static void PlayNewspaper(AudioSource source)
     {
-        AudioClip clip = Resources.Load<AudioClip>("Audio/newspaper_rustle");
+        AudioClip clip = Resources.Load<AudioClip>("Audio/Leveled/newspaper_rustle");
         if (source != null && clip != null) source.PlayOneShot(clip, StageSound.SfxSetting);
     }
 
@@ -39,11 +39,11 @@ public static class GameAudio
         if (!stepsLoaded)
         {
             stepsLoaded = true;
-            footstep = Extract(Resources.Load<AudioClip>("Audio/footstep"), 0.22f, false);
+            footstep = Extract(Resources.Load<AudioClip>("Audio/footstep"), 0.22f, false, true);
         }
         if (footstep == null) return;
         source.pitch = 1f;
-        source.PlayOneShot(footstep, 0.45f);
+        source.PlayOneShot(footstep, 0.85f * StageSound.SfxSetting);
     }
 
     private static AudioClip Extract(AudioClip original, float seconds, bool reverse, bool normalize = false)
@@ -88,12 +88,17 @@ public static class GameAudio
         }
         if (normalize)
         {
-            float peak = 0f;
-            foreach (float sample in samples) peak = Mathf.Max(peak, Mathf.Abs(sample));
-            if (peak > 0.0001f)
+            double sampleEnergy = 0;
+            foreach (float sample in samples) sampleEnergy += sample * sample;
+            float rms = Mathf.Sqrt((float)(sampleEnergy / Mathf.Max(1, samples.Length)));
+            float gain = Mathf.Min(4f, 0.0708f / Mathf.Max(0.000001f, rms));
+            for (int i = 0; i < samples.Length; i++)
             {
-                float gain = Mathf.Min(4f, 0.95f / peak);
-                for (int i = 0; i < samples.Length; i++) samples[i] *= gain;
+                float value = samples[i] * gain;
+                float magnitude = Mathf.Abs(value);
+                if (magnitude > 0.6f)
+                    value = Mathf.Sign(value) * (0.6f + 0.15f * (float)System.Math.Tanh((magnitude - 0.6f) / 0.15f));
+                samples[i] = value;
             }
         }
         var clip = AudioClip.Create(original.name + (reverse ? " reverse" : " excerpt"),
