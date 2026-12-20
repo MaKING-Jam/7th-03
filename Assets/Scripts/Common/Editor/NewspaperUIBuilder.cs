@@ -16,7 +16,7 @@ public static class NewspaperUIBuilder
     internal const string BackgroundPath = "Assets/Sprites/TicketScene_Background_Dark.png"; // 신문 뒤 배경
     private const string FoldedPath = "Assets/Sprites/newspaper_folded.png";
     private const string BodyFontPath = "Assets/Fonts/GowunBatang-Regular"; // 본문: 고운바탕
-    private const string TitleFontPath = "Assets/Fonts/SongMyung-Regular";  // 제목: 송명
+    private const string TitleFontPath = "Assets/Resources/Fonts/SongMyung-Regular";  // 제목: 송명
 
     private static readonly Color Wine = new Color32(60, 9, 10, 255);
     internal static readonly Color Cream = new Color32(248, 209, 165, 255);

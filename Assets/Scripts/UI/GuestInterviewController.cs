@@ -86,10 +86,8 @@ public sealed class GuestInterviewController : MonoBehaviour
         if (ticketOnDesk != null)
         {
             Image deskImage = ticketOnDesk.GetComponent<Image>();
-            Sprite flat = Resources.Load<Sprite>("Art/UI/ticket_flat");
-            if (deskImage != null && flat != null)
+            if (deskImage != null)
             {
-                deskImage.sprite = flat;
                 deskImage.color = Color.white;
                 deskImage.raycastTarget = false;
             }

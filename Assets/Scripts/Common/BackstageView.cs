@@ -183,6 +183,7 @@ public class BackstageView : MonoBehaviour
         panel.SetActive(false);
     }
 
+#if UNITY_EDITOR
     // 확인용: Play 중 컴포넌트 우클릭 메뉴에서 실행. 공연 올리기를 누르면 그 괴물의 공연까지 보임
     [ContextMenu("테스트: 새 괴물 3명 보기")]
     private void TestNewMonsters()
@@ -195,4 +196,5 @@ public class BackstageView : MonoBehaviour
     {
         if (backstage != null) backstage.Preview("M_MARGO");
     }
+#endif
 }

@@ -25,7 +25,9 @@ public class Backstage : MonoBehaviour
 
     private Settlement settlement;
     private List<GuestData> candidates = new List<GuestData>();
+#if UNITY_EDITOR
     private bool isPreview;
+#endif
 
     private void Awake()
     {
@@ -51,18 +53,19 @@ public class Backstage : MonoBehaviour
 
         IsOpen = false;
         Closed?.Invoke();
+#if UNITY_EDITOR
         if (isPreview)
         {
+            isPreview = false;
             PerformanceView performance = FindObjectOfType<PerformanceView>();
             if (performance != null) performance.PreviewMonster(performer.monsterId);
+            return;
         }
-        else
-        {
-            settlement.SetPerformer(performer);
-        }
-        isPreview = false;
+#endif
+        settlement.SetPerformer(performer);
     }
 
+#if UNITY_EDITOR
     // 확인용: 점수에 영향 없이 화면만 띄워 봄. 이어서 눌러도 바로 바뀜
     [ContextMenu("테스트: 괴물 1명 미리보기")]
     private void TestOne()
@@ -97,4 +100,5 @@ public class Backstage : MonoBehaviour
         isPreview = true;
         Open(monsters.GetRange(0, Mathf.Min(count, monsters.Count)));
     }
+#endif
 }

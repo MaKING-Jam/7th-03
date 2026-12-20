@@ -10,6 +10,7 @@ public sealed class GameManager : MonoBehaviour
 {
     private static GameManager instance;
     private CanvasGroup curtain;
+    private Image blackout;
     private Button chapterButton;
     private TextMeshProUGUI chapterLabel;
     private Action chapterAction;
@@ -39,7 +40,9 @@ public sealed class GameManager : MonoBehaviour
         }
     }
 
-    public static bool LoadScene(string scene, Action whenBlack = null)
+    // 완전히 어두워진 뒤 기존 화면을 내리기 전까지 연출을 재생할 수 있다.
+    public static bool LoadScene(string scene, Action whenBlack = null,
+        float fadeSeconds = FadeSeconds, Func<Image, IEnumerator> whileBlack = null)
     {
         var manager = Manager;
         if (manager.busy) return false;
@@ -56,7 +59,7 @@ public sealed class GameManager : MonoBehaviour
             return false;
         }
         manager.busy = true;
-        manager.StartCoroutine(manager.LoadRoutine(scene, whenBlack));
+        manager.StartCoroutine(manager.LoadRoutine(scene, whenBlack, fadeSeconds, whileBlack));
         return true;
     }
 
@@ -90,11 +93,13 @@ public sealed class GameManager : MonoBehaviour
         return true;
     }
 
-    private IEnumerator LoadRoutine(string scene, Action whenBlack)
+    private IEnumerator LoadRoutine(string scene, Action whenBlack, float fadeSeconds,
+        Func<Image, IEnumerator> whileBlack)
     {
-        yield return Fade(1f);
+        yield return Fade(1f, fadeSeconds);
         yield return new WaitForEndOfFrame();
         yield return null;
+        if (whileBlack != null) yield return whileBlack(blackout);
         whenBlack?.Invoke();
         Time.timeScale = 1f;
         if (ScenePrefabManager.Instance != null)
@@ -110,7 +115,7 @@ public sealed class GameManager : MonoBehaviour
         yield return null;
         SetChapterFont();
         yield return PlayDayCard();
-        yield return Fade(0f);
+        yield return Fade(0f, fadeSeconds);
         busy = false;
     }
 
@@ -176,13 +181,13 @@ public sealed class GameManager : MonoBehaviour
         dayLabel.alpha = to;
     }
 
-    private IEnumerator Fade(float target)
+    private IEnumerator Fade(float target, float seconds = FadeSeconds)
     {
         curtain.blocksRaycasts = true;
         float from = curtain.alpha;
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / FadeSeconds)
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
         {
-            curtain.alpha = Mathf.Lerp(from, target, Mathf.SmoothStep(0f, 1f, t));
+            curtain.alpha = Mathf.SmoothStep(from, target, t / seconds);
             yield return null;
         }
         curtain.alpha = target;
@@ -212,7 +217,8 @@ public sealed class GameManager : MonoBehaviour
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
-        black.GetComponent<Image>().color = Color.black;
+        blackout = black.GetComponent<Image>();
+        blackout.color = Color.black;
 
         var buttonObject = new GameObject("Next chapter", typeof(RectTransform), typeof(Image), typeof(Button));
         buttonObject.transform.SetParent(black.transform, false);

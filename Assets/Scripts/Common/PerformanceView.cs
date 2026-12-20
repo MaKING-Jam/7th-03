@@ -42,7 +42,6 @@ public class PerformanceView : MonoBehaviour
 
     private GameSession session;
     private Settlement settlement;
-    private bool isPlaying;
 
     private void Awake()
     {
@@ -77,7 +76,6 @@ public class PerformanceView : MonoBehaviour
         Act act = acts.Find(a => performer != null && a.monsterId == performer.monsterId);
         if (act == null)
         {
-            Debug.Log("공연 그림이 없어서 바로 넘어감");
             yield return null; // 정산을 받는 다른 화면들이 끝난 뒤에 넘어감
         }
         else
@@ -96,7 +94,6 @@ public class PerformanceView : MonoBehaviour
     // hasRainbow는 무지개 장갑이 나오는 날인지, onClap은 장갑을 누를 때마다 부를 것
     private IEnumerator Play(Act act, bool hasRainbow, Action<bool> onClap)
     {
-        isPlaying = true;
         Newspaper newspaper = session.GetComponent<Newspaper>();
         if (newspaper != null) newspaper.HideReopenButton(); // 창구에 놓인 신문이 무대를 가리지 않게 함
 
@@ -128,7 +125,6 @@ public class PerformanceView : MonoBehaviour
     private void Close()
     {
         panel.SetActive(false);
-        isPlaying = false;
     }
 
     // 그림이 바뀌면 조명이 이전 자리에서 새 자리로 따라감
@@ -151,6 +147,7 @@ public class PerformanceView : MonoBehaviour
         blackout.color = new Color(0f, 0f, 0f, Mathf.Clamp01(alpha));
     }
 
+#if UNITY_EDITOR
     // 확인용: 게임 진행에는 영향 없이 공연만 봄
     [ContextMenu("테스트: 첫 번째 공연 미리보기")]
     private void TestPlay()
@@ -162,7 +159,7 @@ public class PerformanceView : MonoBehaviour
     public void PreviewMonster(string monsterId)
     {
         Act act = acts.Find(a => a.monsterId == monsterId);
-        if (isPlaying || act == null) return;
+        if (panel.activeSelf || act == null) return;
         StartCoroutine(Preview(act));
     }
 
@@ -172,4 +169,5 @@ public class PerformanceView : MonoBehaviour
         StageSound.End();
         Close();
     }
+#endif
 }
