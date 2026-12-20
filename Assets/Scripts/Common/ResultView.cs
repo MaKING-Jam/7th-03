@@ -180,7 +180,7 @@ public class ResultView : MonoBehaviour
             new DaySettlement { day = 2, audienceCount = 5, performerCount = 2, wrongRejectCount = 1, total = 65, performer = monsters[1] },
             new DaySettlement { day = 3, audienceCount = 7, performerCount = 3, leftCount = 1, newsBonus = 5, total = 100, performer = monsters[2] }
         };
-        Show(days, 220, "A");
+        Show(days, 220, "B");
     }
 
     [ContextMenu("테스트: 배드엔딩 미리보기")]

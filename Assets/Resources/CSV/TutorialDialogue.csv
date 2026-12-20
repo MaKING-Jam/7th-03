@@ -24,14 +24,17 @@
 23,입장이 적절하지 않다고 판단되신다면 돌려보내셔도 좋습니다.,Normal,Next,None,None
 24,그리고 괴물임을 확인하셨다면 포획해 주시지요.,Normal,Next,None,None
 25,그분들께서는 저희 공연에 귀중한 자원이 되어주실 테니까요.,Smile,Next,None,None
-26,"그럼 마지막으로, 저를 괴물이라고 가정해 보시겠습니까?",Normal,Next,None,None
-27,심사원님께서는 어떤 결정을 내리셔야 할까요?,Normal,WaitClick,Capture,None
-28,훌륭합니다. 정확한 판단이군요.,Monster,Next,None,CaptureEffect
-29,물론 저를 포획하시는 것은 이번 한 번으로 충분하겠지요.,Smile,Next,None,None
-30,이것으로 준비된 업무 교육은 모두 마쳤습니다.,Normal,Next,None,None
-31,"다만, 한 가지는 기억해 주시길 바랍니다.",Normal,Next,None,None
-32,"관객은 객석으로, 단원은 무대로.",Normal,Next,None,None
-33,저희는 그저 모든 손님께 가장 어울리는 자리를 마련해 드리는 것뿐입니다.,Smile,Next,None,None
-34,"그럼, 슬슬 개장 시간이군요.",Normal,Next,None,None
-35,당신의 활약을 기대하고 있겠습니다.,Smile,Next,None,None
-36,부디 훌륭한 공연이 될 수 있기를.,Smile,End,None,None
+26,밤이 되면 공연이 열립니다. 공연에서 가장 중요한 것은 박수이지요.,Normal,Next,None,None
+27,"객석 아래에서 장갑이 올라오면, 놓치지 말고 눌러 박수를 쳐 주십시오.",Normal,Next,None,None
+28,"신문에 크게 실린 분을 무대에 세우시면, 특별한 장갑도 올라온답니다.",Smile,Next,None,None
+29,"그럼 마지막으로, 저를 괴물이라고 가정해 보시겠습니까?",Normal,Next,None,None
+30,심사원님께서는 어떤 결정을 내리셔야 할까요?,Normal,WaitClick,Capture,None
+31,훌륭합니다. 정확한 판단이군요.,Monster,Next,None,CaptureEffect
+32,물론 저를 포획하시는 것은 이번 한 번으로 충분하겠지요.,Smile,Next,None,None
+33,이것으로 준비된 업무 교육은 모두 마쳤습니다.,Normal,Next,None,None
+34,"다만, 한 가지는 기억해 주시길 바랍니다.",Normal,Next,None,None
+35,"관객은 객석으로, 단원은 무대로.",Normal,Next,None,None
+36,저희는 그저 모든 손님께 가장 어울리는 자리를 마련해 드리는 것뿐입니다.,Smile,Next,None,None
+37,"그럼, 슬슬 개장 시간이군요.",Normal,Next,None,None
+38,당신의 활약을 기대하고 있겠습니다.,Smile,Next,None,None
+39,부디 훌륭한 공연이 될 수 있기를.,Smile,End,None,None
