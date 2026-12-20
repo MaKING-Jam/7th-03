@@ -18,7 +18,7 @@ public sealed class GuestQueueController : MonoBehaviour
     private Coroutine shutterRoutine;
     private RemainingGuestsSign remainingSign;
 
-    // 포획 연출 중이면 true. 그동안 창구에 놓인 신문을 숨김
+    // 포획 연출 중이면 true. 그동안 창구에 놓인 신문을 누를 수 없음
     public bool IsShutterMoving => shutterRoutine != null;
 
     private void OnEnable()
