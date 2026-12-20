@@ -300,7 +300,7 @@ public static class GameDataLoader
         return balance;
     }
 
-    // 낮은 등급부터 ; 로 구분한 기준 점수 5개. 예: 0;180;240;330;411
+    // 낮은 등급부터 ; 로 구분한 기준 점수 5개. 예: 0;165;220;300;381
     private static void SetGrades(BalanceData balance, string value)
     {
         string[] names = { "F", "C", "B", "A", "S" };

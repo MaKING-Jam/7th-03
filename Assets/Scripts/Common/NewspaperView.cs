@@ -60,7 +60,7 @@ public class NewspaperView : MonoBehaviour
         newspaper.Closed += Hide;
         newspaper.AvailableChanged += ShowReopenButton;
         gameFlow.DayEnded += HideAll;
-        gameFlow.ResultReported += HideBehindShutter;
+        gameFlow.ResultReported += LockDuringShutter;
     }
 
     // 아침 신문은 평소에 가만히 있다가, 마우스를 올리면 살짝 움직여서 누를 수 있다고 알려 줌
@@ -90,23 +90,23 @@ public class NewspaperView : MonoBehaviour
         }
         if (gameFlow == null) return;
         gameFlow.DayEnded -= HideAll;
-        gameFlow.ResultReported -= HideBehindShutter;
+        gameFlow.ResultReported -= LockDuringShutter;
     }
 
-    // 접힌 신문은 심사 화면보다 앞에 있어서, 포획 셔터가 움직이는 동안 잠깐 숨김
-    private void HideBehindShutter(GuestResult result)
+    // 포획 셔터가 접힌 신문까지 덮었다가 올라감. 움직이는 동안에는 신문을 펼칠 수 없음
+    private void LockDuringShutter(GuestResult result)
     {
         if (result.decision != GuestData.Decision.Capture || !gameFlow.IsDayRunning) return;
         StopAllCoroutines();
-        StartCoroutine(HideReopenButton());
+        StartCoroutine(LockReopenButton());
     }
 
-    private IEnumerator HideReopenButton()
+    private IEnumerator LockReopenButton()
     {
-        reopenButton.gameObject.SetActive(false);
+        reopenButton.image.raycastTarget = false;
         yield return null;
         while (guestQueue != null && guestQueue.IsShutterMoving) yield return null;
-        if (gameFlow.IsDayRunning && !panel.activeSelf) reopenButton.gameObject.SetActive(newspaper.ShowsReopenButton);
+        reopenButton.image.raycastTarget = true;
     }
 
     private void Show(IReadOnlyList<NewsData> articles)

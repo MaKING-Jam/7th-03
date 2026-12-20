@@ -6,7 +6,9 @@ public sealed class GuestShutter : MonoBehaviour
 {
     private RectTransform shutter;
     private AudioSource audioSource;
+    private Canvas canvas;
     private const float Duration = 2f;
+    private const int SortingOrder = 11; // 접힌 신문이 있는 NewspaperUI(10)보다 앞. 셔터가 신문까지 덮음
 
     public void Initialize(RectTransform window)
     {
@@ -23,6 +25,8 @@ public sealed class GuestShutter : MonoBehaviour
         image.sprite = Resources.Load<Sprite>("Art/UI/shutter_gray");
         image.color = image.sprite != null ? Color.white : new Color(0.36f, 0.37f, 0.39f);
         image.raycastTarget = true;
+        canvas = go.AddComponent<Canvas>();
+        go.AddComponent<GraphicRaycaster>(); // 셔터에 가려진 버튼이 눌리지 않게 함
         go.SetActive(false);
     }
 
@@ -30,6 +34,8 @@ public sealed class GuestShutter : MonoBehaviour
     {
         if (shutter == null) yield break;
         shutter.gameObject.SetActive(true);
+        canvas.overrideSorting = true; // 꺼져 있는 동안에는 적용되지 않아서 켠 뒤에 정함
+        canvas.sortingOrder = SortingOrder;
         shutter.SetAsLastSibling();
         yield return Move(true);
     }

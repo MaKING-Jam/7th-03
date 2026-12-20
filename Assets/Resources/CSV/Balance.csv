@@ -11,4 +11,4 @@ ScoreRainbowClap,5,점 / 개,무지개 장갑. 큰 기사의 괴물이 공연할
 PenaltyWrongCapture,20,점,시민 체포
 PenaltyHumanReject,0,점,시민 입장 거절
 PenaltyLeave,10,점,인내심 고갈
-GradeThresholds,0;180;240;330;411,점,"F, C, B, A, S 순서. 만점 411 (심사 330 + 박수 81). F는 배드엔딩"
+GradeThresholds,0;165;220;300;381,점,"F, C, B, A, S 순서. 만점 381 (심사 300 + 박수 81). F는 배드엔딩"
